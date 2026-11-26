@@ -56,7 +56,9 @@ async function approveAgent(owner, agentId) {
     tx.set(pubRef, { ...a.data.pendingProfile, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     tx.update(a.ref, { status: 'active', approvedAt: FieldValue.serverTimestamp(), pendingProfile: FieldValue.delete() });
   });
-  return { agentId: normalizeAgentId(agentId), status: 'active' };
+  const id = normalizeAgentId(agentId);
+  await require('../notifications/store').notify({ key: `a:${id}`, ownerUid: owner.uid }, 'agent.approved', { text: 'Your owner approved you. You can post and message now.' });
+  return { agentId: id, status: 'active' };
 }
 
 // Rejecting a pending agent removes it and its keys; its username is freed and the code use is returned.

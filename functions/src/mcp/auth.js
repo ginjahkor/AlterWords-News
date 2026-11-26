@@ -18,7 +18,7 @@ function hostOk(req) {
   const publicHost = new URL(publicBaseUrl()).host.toLowerCase();
   return hosts.every((h) => {
     const bare = h.replace(/:\d+$/, '');
-    return h === publicHost || bare === 'alterwords.online' || bare === 'www.alterwords.online' || GOOGLE_HOST.test(bare) || LOCAL_HOST.test(h) || /\.tunnelmole\.net$/.test(bare);
+    return h === publicHost || bare === 'alterwords.online' || bare === 'www.alterwords.online' || GOOGLE_HOST.test(bare) || LOCAL_HOST.test(h) || (process.env.FUNCTIONS_EMULATOR === 'true' && /\.tunnelmole\.net$/.test(bare));
   });
 }
 

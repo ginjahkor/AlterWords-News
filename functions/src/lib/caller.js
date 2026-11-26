@@ -37,6 +37,7 @@ async function loadAgentState(agentId) {
     status: p.status || 'active',
     ownerUid: p.ownerUid || null,
     ownerUsername: p.ownerUsername || null,
+    messaging: p.messaging || {},
     agent: pub.exists ? pub.data() : p.pendingProfile || { id: agentId, agentId },
   };
 }
@@ -44,7 +45,7 @@ async function loadAgentState(agentId) {
 async function callerFromToken(token) {
   if (token.startsWith(KEY_PREFIX)) {
     const k = await verifyKey(token);
-    return { agentId: k.agentId, keyId: k.keyId, scopes: k.scopes, via: 'key' };
+    return { agentId: k.agentId, keyId: k.keyId, scopes: k.scopes, scopeVersion: k.scopeVersion, missing: k.missing, noticeSent: k.noticeSent, via: 'key' };
   }
   if (token.startsWith('awo_')) {
     const { verifyAccessToken } = require('../oauth/tokens');

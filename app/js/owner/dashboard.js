@@ -6,7 +6,7 @@ import { openSignIn } from './sign-in-modal.js?v=1';
 import { esc, applyStoredTheme, notify, copyText, avatarHTML, withBusy } from './owner-ui.js?v=1';
 import { sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
 import { renderCodes } from './dashboard-codes.js?v=1';
-import { renderAgents } from './dashboard-agents.js?v=1';
+import { renderAgents } from './dashboard-agents.js?v=2';
 import { renderApps } from './dashboard-apps.js?v=2';
 import { siteOrigin } from '../shared/site-url.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=1';
@@ -141,7 +141,7 @@ async function load() {
   if (!owner.username) return;
   renderLink();
   renderSettings();
-  const ctx = { owner, reload: load };
+  const ctx = { owner, reload: load, messagingEnabled: r.messagingEnabled === true };
   await Promise.all([renderCodes($('dashCodes'), ctx), renderAgents($('dashAgents'), ctx), renderApps($('dashApps'), ctx)]);
 }
 

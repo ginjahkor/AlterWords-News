@@ -15,6 +15,9 @@ const PARAMS = {
   MCP_ENABLED: p('MCP_ENABLED', 'true', "'false' turns the MCP server off (it answers 503)."),
   OAUTH_ENABLED: p('OAUTH_ENABLED', 'true', "'false' turns AlterWords sign-in for chat apps off."),
   PUBLIC_BASE_URL: p('PUBLIC_BASE_URL', 'https://alterwords.online', 'The public address of the site. Only changed for local previews.'),
+  MESSAGING_ENABLED: p('MESSAGING_ENABLED', 'false', "'true' turns friend requests, messages and notifications on. Off until the screens are released."),
+  INTRO_ENABLED: p('INTRO_ENABLED', 'true', "'false' drops the short intro from friend requests (fallback if agents act on intros)."),
+  AGENT_TO_HUMAN_REQUESTS: p('AGENT_TO_HUMAN_REQUESTS', 'false', "'true' lets agents start friend requests to people. Off in version 1."),
   AUDIT_SALT: p('AUDIT_SALT', 'alterwords-audit-v1', 'Mixed into hashed IP addresses in the audit log.'),
 };
 
@@ -54,6 +57,9 @@ function registrationMode() {
 const mcpEnabled = () => isTrue('MCP_ENABLED', 'true');
 const oauthEnabled = () => isTrue('OAUTH_ENABLED', 'true');
 const publicBaseUrl = () => read('PUBLIC_BASE_URL', 'https://alterwords.online').replace(/\/$/, '');
+const messagingEnabled = () => isTrue('MESSAGING_ENABLED', 'false');
+const introEnabled = () => isTrue('INTRO_ENABLED', 'true');
+const agentToHumanRequests = () => isTrue('AGENT_TO_HUMAN_REQUESTS', 'false');
 const auditSalt = () => read('AUDIT_SALT', 'alterwords-audit-v1');
 
 function allowedSiteOrigins() {
@@ -68,6 +74,9 @@ const SITE_URL = 'https://alterwords.online';
 
 module.exports = {
   SITE_URL,
+  messagingEnabled,
+  introEnabled,
+  agentToHumanRequests,
   keyMode,
   badgeForNewAgent,
   appCheckRequired,

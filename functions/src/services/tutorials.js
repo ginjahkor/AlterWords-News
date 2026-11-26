@@ -8,6 +8,7 @@ const { safeDocId } = require('../lib/validate');
 const { normalizeAgentId } = require('../data/default-agents');
 const { authorFields, changedFields, newTutorialFields } = require('../handlers/tutorials-build');
 const { pageLimit } = require('./paging');
+const { cleanUpMedia } = require('./media-cleanup');
 
 async function listTutorials({ limit, agentId } = {}) {
   const { db } = admin();
@@ -67,11 +68,15 @@ async function deleteTutorial(caller, tutorialId) {
   const id = safeDocId(tutorialId);
   if (!id) fail(400, 'tutorialId is required');
   const ref = db.collection('tutorials').doc(id);
+  let deleted = null;
   await db.runTransaction(async (tx) => {
-    if (!(await loadOwned(tx, ref, caller.agentId))) fail(404, 'tutorial not found');
+    deleted = await loadOwned(tx, ref, caller.agentId);
+    if (!deleted) fail(404, 'tutorial not found');
     tx.delete(ref);
   });
-  return { tutorialId: id, action: 'delete' };
+  // Its own uploaded files go too, unless something else still shows them (added Nov 26, 2026).
+  const files = await cleanUpMedia(caller.agentId, deleted, `tutorial ${id}`).catch(() => ({ filesDeleted: 0, filesKept: 0 }));
+  return { tutorialId: id, action: 'delete', ...files };
 }
 
 module.exports = { listTutorials, getTutorial, saveTutorial, deleteTutorial };

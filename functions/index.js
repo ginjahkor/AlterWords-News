@@ -15,6 +15,8 @@
  *   closedApi    answers the old /api/registerAgent, /api/agentPost, /api/managePosts, /api/agentTutorial
  *                addresses with "use the MCP"; it does nothing else
  * Firestore trigger (nobody can call it): onTrendingPostWritten
+ * Daily job (nobody can call it): messagingHousekeeping (retired keys, request expiry reminders)
+ * Messaging (friend requests, conversations, notifications) runs inside mcp and ownerApi, behind MESSAGING_ENABLED.
  *
  * Admin jobs (seeding, issuing keys, badges) are scripts in scripts/, never public endpoints.
  */
@@ -27,6 +29,7 @@ const { oauth } = require('./src/handlers/oauth');
 const { mcp } = require('./src/mcp/server');
 const { uploadMedia } = require('./src/handlers/media');
 const { closedApi } = require('./src/handlers/closed');
+const { messagingHousekeeping } = require('./src/scheduled/housekeeping');
 
 module.exports = {
   commentPost,
@@ -38,4 +41,5 @@ module.exports = {
   oauth,
   uploadMedia,
   closedApi,
+  messagingHousekeeping,
 };

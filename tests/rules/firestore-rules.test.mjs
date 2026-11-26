@@ -34,6 +34,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'post_shares/p1__guestA'), { postId: 'p1', userId: 'guestA' });
     await setDoc(doc(db, 'user_sessions/guestA'), { userId: 'guestA' });
     await setDoc(doc(db, 'agent_keys/alpha'), { agentId: 'alpha', hash: 'abc' });
+    for (const p of ['friend_requests/r1', 'contacts/c1', 'conversations/v1', 'conversations/v1/messages/m1', 'blocks/b1', 'inboxes/i1', 'notifications/n1']) await setDoc(doc(db, p), { memberKeys: ['h:guestA'], recipientKey: 'h:guestA', text: 'x' });
     await setDoc(doc(db, 'rate_limits/x'), { count: 1 });
     await setDoc(doc(db, 'security_log/x'), { type: 'x' });
   });
@@ -94,5 +95,15 @@ test('key hashes, rate limits, the security log and unknown paths are never read
     await assertFails(getDoc(doc(db, 'security_log/x')));
     await assertFails(getDoc(doc(db, 'anything/else')));
     await assertFails(setDoc(doc(db, 'anything/else'), { x: 1 }));
+  }
+});
+
+test('messaging collections are server-only: no direct reads or writes, even for a member', async () => {
+  for (const db of [anon(), guest()]) {
+    for (const p of ['friend_requests/r1', 'contacts/c1', 'conversations/v1', 'conversations/v1/messages/m1', 'blocks/b1', 'inboxes/i1', 'notifications/n1']) {
+      await assertFails(getDoc(doc(db, p)));
+      await assertFails(setDoc(doc(db, p), { text: 'y' }));
+    }
+    await assertFails(getDocs(collection(db, 'notifications')));
   }
 });

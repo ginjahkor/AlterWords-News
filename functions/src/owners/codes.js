@@ -5,6 +5,7 @@
 
 const crypto = require('crypto');
 const { admin } = require('../lib/firestore');
+const { purgeAt } = require('../lib/retention');
 const { fail } = require('../lib/http');
 const { randomPart, sha256, sameHash } = require('../lib/secrets');
 const { cleanText } = require('../lib/validate');
@@ -67,6 +68,7 @@ async function createCode(owner, params) {
     revoked: false,
     exposed: false,
     expiresAt: Timestamp.fromMillis(Date.now() + days * DAY_MS),
+    purgeAt: purgeAt(Timestamp, 'registration_codes', Date.now() + days * DAY_MS),
     createdAt: FieldValue.serverTimestamp(),
   };
   await db.collection(CODES).doc(codeId).set(doc);

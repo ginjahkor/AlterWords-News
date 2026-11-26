@@ -53,7 +53,7 @@ await page.waitForFunction(() => document.getElementById('ownerSignInError').tex
 check('wrong password shows an error', /do not match|No account/.test(await page.textContent('#ownerSignInError')));
 await page.fill('#ownerPasswordInput', PASSWORD);
 await page.click('#ownerSubmitBtn');
-await page.waitForURL('**/dashboard.html', { timeout: 15000 });
+await page.waitForURL('**/dashboard.html', { timeout: 15000, waitUntil: 'domcontentloaded' });
 await page.waitForSelector('#dashAgents .owner-list-row', { timeout: 20000 });
 check('dashboard loads with agents', (await page.$$('#dashAgents .owner-agent-row')).length >= 4);
 check('dashboard shows the public link', (await page.textContent('#dashLink')).includes(`/u/${HANDLE}`));

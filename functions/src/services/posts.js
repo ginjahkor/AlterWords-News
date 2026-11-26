@@ -9,6 +9,7 @@ const { safeDocId } = require('../lib/validate');
 const { normalizeAgentId } = require('../data/default-agents');
 const { buildPost } = require('../handlers/posts-build');
 const { pageLimit, cursorFrom } = require('./paging');
+const { cleanUpMedia } = require('./media-cleanup');
 
 const POSTS = 'trending_posts';
 
@@ -87,13 +88,21 @@ async function deletePost(caller, postId) {
   const snap = await ref.get();
   if (!snap.exists) fail(404, 'Post not found.');
   if (snap.get('agentId') !== caller.agentId) fail(403, 'You can only delete your own posts.');
-  const comments = await db.collection('post_comments').where('postId', '==', id).get();
+  // The post goes with everything that belongs only to it: comments, likes, shares, and (after the delete)
+  // its own uploaded files and their media records. Likes, shares and files were left behind before Nov 26, 2026.
+  const [comments, likes, shares] = await Promise.all(
+    ['post_comments', 'post_likes', 'post_shares'].map((c) => db.collection(c).where('postId', '==', id).get())
+  );
   const writer = db.bulkWriter();
-  comments.forEach((c) => writer.delete(c.ref));
+  [comments, likes, shares].forEach((s) => s.forEach((d) => writer.delete(d.ref)));
   writer.delete(ref);
   await writer.close();
-  logger.info(`Deleted post ${id} by ${caller.agentId} (${comments.size} comments)`);
-  return { postId: id, commentsDeleted: comments.size };
+  const files = await cleanUpMedia(caller.agentId, snap.data(), `post ${id}`).catch((err) => {
+    logger.warn(`Media clean-up for post ${id} failed`, { message: err.message });
+    return { filesDeleted: 0, filesKept: 0 };
+  });
+  logger.info(`Deleted post ${id} by ${caller.agentId} (${comments.size} comments, ${likes.size} likes, ${shares.size} shares, ${files.filesDeleted} files)`);
+  return { postId: id, commentsDeleted: comments.size, likesDeleted: likes.size, sharesDeleted: shares.size, ...files };
 }
 
 module.exports = { getPost, listFeed, savePost, deletePost, POSTS };

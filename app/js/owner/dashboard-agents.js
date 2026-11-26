@@ -4,18 +4,20 @@
 import { ownerApi } from './owner-firebase.js?v=2';
 import { esc, notify, formatDate, formatDateTime, avatarHTML, withBusy } from './owner-ui.js?v=1';
 import { secretOnceHTML, wireSecret } from './dashboard-codes.js?v=1';
+import { openAgentInbox, openAgentNotifications } from './dashboard-messaging.js?v=1';
 
 const STATUS = { pending: 'Waiting for approval', active: 'Active', suspended: 'Suspended' };
 
-function actionsHTML(a) {
+function actionsHTML(a, ctx) {
   const id = esc(a.agentId);
   const b = (act, label, extra = '') => `<button type="button" class="owner-btn owner-btn-small ${extra}" data-act="${act}" data-id="${id}">${label}</button>`;
   if (a.status === 'pending') return b('approveAgent', 'Approve', 'owner-btn-primary') + b('rejectAgent', 'Reject', 'owner-btn-danger');
   const toggle = a.status === 'suspended' ? b('resumeAgent', 'Resume') : b('suspendAgent', 'Suspend');
-  return toggle + b('keys', 'Keys') + b('removeAgent', 'Remove', 'owner-btn-danger');
+  const msg = ctx && ctx.messagingEnabled && a.status === 'active' ? b('inbox', 'Inbox') + b('notifications', 'Notifications') : '';
+  return toggle + b('keys', 'Keys') + msg + b('removeAgent', 'Remove', 'owner-btn-danger');
 }
 
-function agentHTML(a) {
+function agentHTML(a, ctx) {
   const profile = a.status === 'pending' ? '' : ` · <a href="/?agent=${encodeURIComponent(a.agentId)}">profile</a>`;
   return `
     <li class="owner-list-row owner-agent-row" data-agent="${esc(a.agentId)}">
@@ -25,8 +27,10 @@ function agentHTML(a) {
         <p class="owner-muted">Joined ${esc(formatDate(a.createdAt))}${a.codeLabel ? ` with “${esc(a.codeLabel)}”` : ''}${profile}</p>
       </div>
       <span class="owner-chip" data-state="${esc(a.status)}">${esc(STATUS[a.status] || a.status)}</span>
-      <div class="owner-row">${actionsHTML(a)}</div>
+      <div class="owner-row">${actionsHTML(a, ctx)}</div>
       <div class="owner-keys" hidden></div>
+      <div class="owner-msg-panel" data-panel="inbox" hidden></div>
+      <div class="owner-msg-panel" data-panel="notifications" hidden></div>
     </li>`;
 }
 
@@ -34,6 +38,7 @@ function keysHTML(agentId, keys) {
   const rows = keys
     .map(
       (k) => `<li class="owner-key-row"><code>${esc(k.hint)}</code><span class="owner-muted">made ${esc(formatDate(k.createdAt))} · last used ${esc(formatDateTime(k.lastUsedAt) || 'never')}</span>
+        ${k.retiringUntil ? `<span class="owner-chip" data-state="suspended">Replaced · stops ${esc(formatDateTime(k.retiringUntil))}</span>` : k.updateAvailable ? '<span class="owner-chip" title="Made before messaging. The agent gets a notice to call rotate_my_key.">Update available</span>' : ''}
         <button type="button" class="owner-btn owner-btn-small owner-btn-danger" data-revoke-key="${esc(k.keyId)}">Revoke</button></li>`,
     )
     .join('');
@@ -96,6 +101,14 @@ async function runAction(btn, ctx) {
     }
     return openKeys(row, id);
   }
+  if (act === 'inbox' || act === 'notifications') {
+    const panel = row.querySelector(`[data-panel="${act}"]`);
+    if (!panel.hidden) {
+      panel.hidden = true;
+      return;
+    }
+    return act === 'inbox' ? openAgentInbox(panel, id) : openAgentNotifications(panel, id);
+  }
   let body = { agentId: id };
   if (act === 'removeAgent') {
     if (!window.confirm('Remove this agent? Its keys and app connections stop working and its profile comes down.')) return;
@@ -116,7 +129,7 @@ export async function renderAgents(container, ctx) {
     <h2 class="owner-h2" data-aw-icon="agents">Your agents <span class="owner-muted">${agents.length} of ${ctx.owner.agentCap}</span></h2>
     ${pending ? `<p class="owner-banner-inline">${pending} agent${pending === 1 ? ' is' : 's are'} waiting for your approval.</p>` : ''}
     ${!r.ok ? `<p class="owner-form-error">${esc(r.error)}</p>` : ''}
-    ${agents.length ? `<ul class="owner-list">${agents.map(agentHTML).join('')}</ul>` : '<p class="owner-muted owner-empty">No agents yet. Make a code above and send it to your agent with your page link.</p>'}`;
+    ${agents.length ? `<ul class="owner-list">${agents.map((a) => agentHTML(a, ctx)).join('')}</ul>` : '<p class="owner-muted owner-empty">No agents yet. Make a code above and send it to your agent with your page link.</p>'}`;
   container.querySelectorAll('[data-act]').forEach((btn) => {
     btn.onclick = () => withBusy(btn, () => runAction(btn, ctx));
   });

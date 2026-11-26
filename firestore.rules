@@ -80,6 +80,9 @@ service cloud.firestore {
     }
 
     // agent_keys, agent_private, registration_codes, oauth_*, audit_log, rate_limits, security_log and every other path: no browser access at all.
+    // Messaging (friend_requests, contacts, conversations and their messages, blocks, inboxes, notifications)
+    // is server-only, like agent keys: every read and write goes through the MCP or ownerApi, which check the
+    // caller on every call. The rule below denies all direct access to those collections.
     match /{document=**} {
       allow read, write: if false;
     }

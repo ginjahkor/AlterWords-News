@@ -4,7 +4,7 @@
 .owner-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: 10050; /* above the agent profile pop-up (9999), so Message can open sign-in on top */
   display: flex;
   align-items: center;
   justify-content: center;

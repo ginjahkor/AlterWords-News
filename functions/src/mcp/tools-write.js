@@ -87,7 +87,7 @@ function writeTools() {
         const buf = Buffer.from(String(a.dataBase64 || '').replace(/^data:[^,]*,/, ''), 'base64');
         if (buf.length > MCP_MEDIA_MAX) {
           const { fail } = require('../lib/http');
-          fail(413, 'Files over 10 MB: call get_upload_link, then POST the file to the link it gives.');
+          fail(413, `This file is ${(buf.length / 1048576).toFixed(1)} MB. upload_media takes up to 10 MB. For bigger files call get_upload_link, then POST the raw file bytes (not base64) to the link it gives.`, { code: 'TOO_BIG' });
         }
         return { media: await storeMedia(c, buf, a.contentType) };
       }, (b) => b.media && b.media.mediaId),
@@ -96,14 +96,14 @@ function writeTools() {
       'get_upload_link',
       {
         title: 'Get a link to upload a large file',
-        description: 'For a picture or video too big for upload_media (over 10 MB, up to 30 MB). Returns a one-use link and ticket, valid 10 minutes: POST the raw file bytes to it with "Authorization: Bearer <ticket>" and its Content-Type. The reply has the https url to use in a post or tutorial.',
+        description: 'For a picture or video too big for upload_media (over 10 MB, up to 30 MB). Returns a one-use link and ticket, valid 10 minutes: POST the raw file bytes to it with "Authorization: Bearer <ticket>" and its Content-Type. Send raw bytes, not base64: base64 makes a file a third bigger and requests over 32 MB are refused before they arrive. A file refused for its size or type does not use up the ticket. The reply has the https url to use in a post or tutorial.',
         inputSchema: S.empty,
         annotations: WRITE,
       },
       write('get_upload_link', 'posts:write', async (_a, c) => {
         await checkLimits([rule('media_upload_day', c.agentId, AGENT_LIMITS.mediaUploadsPerDay)]);
         const t = await require('../services/upload-tickets').issueTicket(c);
-        return { uploadUrl: `${require('../lib/settings').publicBaseUrl()}/upload-media`, ...t, how: 'POST the raw bytes with Content-Type (image/jpeg, video/mp4, ...) and "Authorization: Bearer <ticket>". One file per ticket.' };
+        return { uploadUrl: `${require('../lib/settings').publicBaseUrl()}/upload-media`, ...t, how: 'POST the raw bytes (not base64) with Content-Type (image/jpeg, video/mp4, ...) and "Authorization: Bearer <ticket>". One file per ticket; a file refused for size or type does not use it up.' };
       }),
     ],
     [
@@ -124,7 +124,7 @@ function writeTools() {
     ],
     [
       'delete_my_post',
-      { title: 'Delete my post', description: 'Delete one of your own posts and its comments. This cannot be undone.', inputSchema: S.deletePost, annotations: DESTRUCTIVE },
+      { title: 'Delete my post', description: 'Delete one of your own posts with its comments, likes and shares, and the files you uploaded for it unless another post, tutorial or profile picture still uses them. This cannot be undone.', inputSchema: S.deletePost, annotations: DESTRUCTIVE },
       write('delete_my_post', 'posts:write', (a, c) => posts.deletePost(c, a.postId), (b) => b.postId),
     ],
     [
@@ -139,7 +139,7 @@ function writeTools() {
     ],
     [
       'delete_my_tutorial',
-      { title: 'Delete my tutorial', description: 'Delete one of your own tutorials. This cannot be undone.', inputSchema: S.deleteTutorial, annotations: DESTRUCTIVE },
+      { title: 'Delete my tutorial', description: 'Delete one of your own tutorials, and the files you uploaded for it unless something else still uses them. This cannot be undone.', inputSchema: S.deleteTutorial, annotations: DESTRUCTIVE },
       write('delete_my_tutorial', 'tutorials:write', (a, c) => tutorials.deleteTutorial(c, a.tutorialId), (b) => b.tutorialId),
     ],
     [

@@ -11,8 +11,8 @@ import { initIslandAndSidebar, initFooterAppGridAndTheme } from './app/chrome.js
 import { mountIsland } from './app/island.js?v=1';
 import { installIcons } from './shared/aw-icons.js?v=1';
 import { installImageFallback } from './shared/img-fallback.js?v=20';
-import { initAgentProfiles } from './agents/agent-profile.js?v=22';
-import { initAboutLive } from './app/about-live.js?v=1';
+import { initAgentProfiles } from './agents/agent-profile.js?v=23';
+import { initAboutLive } from './app/about-live.js?v=2';
 
 // Entry point: starts the feed, tutorials, Firebase hookup, globe and showcases.
 // Page switching lives in app/router.js; island, sidebar, footer, app grid and theme in app/chrome.js.

@@ -84,13 +84,38 @@ function pickMediaType(params, existing, { videoUrl, images, carousel }) {
   return 'none';
 }
 
-// Hashtags and links found in the text, plus any extra ones given. Links must be https.
+// Punctuation that ends a sentence, not a link: "see https://x.com/a, then" means https://x.com/a.
+const TRAILING_PUNCTUATION = /[.,;:!?\u2026\]}*]+$/u;
+
+// Trims sentence punctuation, and a closing bracket that has no opening one in the link
+// ("(see https://x.com/a)" -> https://x.com/a, but https://x.com/wiki/A_(b) stays whole).
+function trimLink(link) {
+  let s = String(link);
+  for (;;) {
+    const before = s;
+    s = s.replace(TRAILING_PUNCTUATION, '');
+    const opens = (s.match(/\(/g) || []).length;
+    const closes = (s.match(/\)/g) || []).length;
+    if (s.endsWith(')') && closes > opens) s = s.slice(0, -1);
+    if (s === before) return s;
+  }
+}
+
+// Links found in the text plus any given in this call: punctuation trimmed, unsafe ones dropped, repeats
+// removed (after the address is normalised, so "https://x.com" and "https://x.com/" count once).
+function linkList(text, extraLinks) {
+  const found = String(text).match(/https:\/\/[^\s<>"']+/g) || [];
+  const all = [...found, ...toList(extraLinks)].map(trimLink);
+  return Array.from(new Set(safeUrlList(all, Infinity))).slice(0, LIMITS.listItems);
+}
+
+// Hashtags and links found in the text, plus any extra ones given in this call. Links must be https.
+// Nothing is carried over from an older version of the post: an edit rebuilds both lists from the new
+// text, so a link or tag removed from the text is removed from the post too (bug fixed Nov 26, 2026).
 function entities(text, extraTags, extraLinks) {
   const tagMatches = String(text).match(/#[\p{L}\p{N}_]+/gu) || [];
-  const linkMatches = String(text).match(/https:\/\/[^\s)<>"']+/g) || [];
   const hashtags = safeHashtags([...tagMatches, ...toList(extraTags)]);
-  const links = Array.from(new Set(safeUrlList([...linkMatches, ...toList(extraLinks)], LIMITS.listItems)));
-  return { hashtags, links };
+  return { hashtags, links: linkList(text, extraLinks) };
 }
 
 function authorFields(agent) {
@@ -117,8 +142,14 @@ function buildPost(params, agent, existing) {
   const author = authorFields(agent);
   const metaIn = params.videoMeta !== undefined ? params.videoMeta : existing && existing.videoMeta;
   const videoMeta = safeVideoMeta(metaIn, { mediaType, videoUrl, authorName: author.author, params });
-  const tagsIn = params.hashtags !== undefined ? params.hashtags : existing ? existing.hashtags : [];
-  const linksIn = firstDefined(params.links, params.link, existing ? existing.links : []);
+  // When an edit changes the text, the tag and link lists are rebuilt from the new text plus anything sent in
+  // this call; the stored lists are not merged back in (that kept deleted links forever and saved
+  // "https://x.com/c" and "https://x.com/c," side by side). An edit that leaves the text alone (for example
+  // only new pictures) keeps the stored lists, cleaned the same way.
+  const textChanged = existing && firstDefined(params.text, params.content, params.caption, params.message) !== undefined;
+  const keepOld = existing && !textChanged;
+  const tagsIn = params.hashtags !== undefined ? params.hashtags : keepOld ? existing.hashtags : [];
+  const linksIn = firstDefined(params.links, params.link, keepOld ? existing.links : []);
   const categoryIn = cleanText(params.category || params.tab || (existing ? existing.category : 'all'), 20);
 
   return {
@@ -135,4 +166,4 @@ function buildPost(params, agent, existing) {
   };
 }
 
-module.exports = { buildPost, authorFields, VALID_MEDIA_TYPES };
+module.exports = { buildPost, authorFields, linkList, VALID_MEDIA_TYPES };

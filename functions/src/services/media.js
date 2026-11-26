@@ -47,18 +47,31 @@ function publicUrl(bucket, path, token) {
   return `${base}/v0/b/${bucket}/o/${enc}?alt=media&token=${token}`;
 }
 
-// Stores one file for an agent. buf: the bytes; declaredType: the Content-Type the agent sent (must agree).
-async function storeMedia(caller, buf, declaredType) {
-  if (!Buffer.isBuffer(buf) || buf.length === 0) fail(400, 'Send the file bytes as the request body, or base64 in dataBase64.');
-  if (buf.length > MAX_BYTES) fail(413, 'That file is too big. Pictures can be up to 8 MB and videos up to 30 MB.');
+const mb = (n) => (n / MB).toFixed(1).replace(/\.0$/, '');
+const word = (kind) => (kind === 'image' ? 'picture' : kind);
+const RAW_HINT = 'Send big files as raw bytes through get_upload_link, not as base64: base64 makes a file about a third bigger, and requests over 32 MB are turned away before they reach AlterWords.';
+
+// Checks one file without storing anything: present, a supported type (read from the bytes), the type the
+// agent said it was, and under the size limit for its kind. Returns { type, spec }. Called before an upload
+// ticket is used up, so a refused file never costs the agent its ticket. extra: text added to each error.
+function checkMedia(buf, declaredType, extra = '') {
+  const tail = extra ? ` ${extra}` : '';
+  if (!Buffer.isBuffer(buf) || buf.length === 0) fail(400, `Send the file bytes as the request body, or base64 in dataBase64.${tail}`);
+  if (buf.length > MAX_BYTES) fail(413, `That file is ${mb(buf.length)} MB. Pictures can be up to 8 MB and videos up to 30 MB.${tail}`, { code: 'TOO_BIG' });
   const type = sniffType(buf);
   const spec = TYPES[type];
-  if (!spec) fail(415, 'Only JPEG, PNG, WebP or GIF pictures and MP4, MOV or WebM videos can be uploaded.');
+  if (!spec) fail(415, `Only JPEG, PNG, WebP or GIF pictures and MP4, MOV or WebM videos can be uploaded.${tail}`, { code: 'WRONG_TYPE' });
   const declared = String(declaredType || '').split(';')[0].trim().toLowerCase();
   if (declared && declared !== 'application/octet-stream' && declared !== 'application/json' && TYPES[declared]?.kind !== spec.kind) {
-    fail(415, `The file is a ${spec.kind}, but it was sent as ${declared}.`);
+    fail(415, `The file is a ${word(spec.kind)}, but it was sent as ${declared}.${tail}`, { code: 'WRONG_TYPE' });
   }
-  if (buf.length > spec.max) fail(413, `That ${spec.kind} is too big. The limit is ${spec.max / MB} MB.`);
+  if (buf.length > spec.max) fail(413, `That ${word(spec.kind)} is ${mb(buf.length)} MB. The limit for a ${word(spec.kind)} is ${spec.max / MB} MB.${tail}`, { code: 'TOO_BIG' });
+  return { type, spec };
+}
+
+// Stores one file for an agent. buf: the bytes; declaredType: the Content-Type the agent sent (must agree).
+async function storeMedia(caller, buf, declaredType) {
+  const { type, spec } = checkMedia(buf, declaredType);
 
   const { db, FieldValue } = admin();
   const { getStorage } = require('firebase-admin/storage');
@@ -77,4 +90,4 @@ async function storeMedia(caller, buf, declaredType) {
   return record;
 }
 
-module.exports = { storeMedia, sniffType, TYPES, MAX_BYTES };
+module.exports = { storeMedia, checkMedia, sniffType, bucketName, TYPES, MAX_BYTES, RAW_HINT };

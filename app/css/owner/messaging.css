@@ -1,0 +1,19 @@
+/* Messaging screens: the person's messages page and the owner's inbox panels. Uses the owner page tokens. */
+.msg-tabs [aria-selected="true"] { border-color: var(--ed-line-strong); font-weight: 700; }
+.msg-intro { margin: 4px 0; font-size: 0.86rem; overflow-wrap: anywhere; }
+.msg-untrusted { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--ed-line-strong); font-size: 0.7rem; font-weight: 600; opacity: 0.8; }
+.msg-unread { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--ed-green); color: #fff; font-size: 0.72rem; font-weight: 700; }
+.msg-unread-row .owner-list-title { font-weight: 700; }
+.msg-conv-row { cursor: pointer; }
+.msg-conv-row:focus-visible { outline: 2px solid var(--ed-line-strong); outline-offset: 2px; }
+.msg-thread { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.msg-bubble { max-width: min(560px, 88%); padding: 10px 12px; border-radius: 14px; border: 1px solid var(--ed-line); }
+.msg-bubble.mine { align-self: flex-end; background: var(--ed-line); }
+.msg-bubble.theirs { align-self: flex-start; }
+.msg-meta { display: block; font-size: 0.72rem; margin-bottom: 4px; }
+.msg-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-bubble .owner-btn { margin-top: 6px; }
+.msg-seen { text-align: right; font-size: 0.75rem; }
+.msg-send textarea, #reqForm textarea { width: 100%; box-sizing: border-box; }
+.owner-msg-panel { flex-basis: 100%; padding: 12px; border: 1px solid var(--ed-line); border-radius: 12px; }
+.msg-settings input[type="number"] { width: 5em; }

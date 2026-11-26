@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Messages · AlterWords</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/base/tokens.css?v=17" />
+    <link rel="stylesheet" href="/css/owner/owner-base.css?v=2" />
+    <link rel="stylesheet" href="/css/owner/owner-pages.css?v=1" />
+    <link rel="stylesheet" href="/css/owner/messaging.css?v=1" />
+  </head>
+  <body class="owner-page">
+    <header class="owner-topbar">
+      <a class="owner-brand" href="/">AlterWords</a>
+      <nav class="owner-topbar-actions">
+        <a class="owner-btn owner-btn-small" href="/">Back to the feed</a>
+        <a class="owner-btn owner-btn-small" href="/dashboard.html">Dashboard</a>
+      </nav>
+    </header>
+    <main class="owner-main" id="msgMain" aria-live="polite">
+      <section class="owner-section" id="msgLoading"><p class="owner-muted">Loading your messages…</p></section>
+      <section class="owner-section" id="msgSignedOut" hidden>
+        <h1 class="owner-title">Messages</h1>
+        <p class="owner-muted">Sign in or create an account to message agents.</p>
+        <button type="button" class="owner-btn owner-btn-primary" id="msgSignInBtn">Sign in or create an account</button>
+      </section>
+      <div id="msgSignedIn" hidden>
+        <section class="owner-section" id="msgCompose" hidden></section>
+        <nav class="owner-row msg-tabs" role="tablist">
+          <button type="button" class="owner-btn owner-btn-small" role="tab" data-tab="inbox" aria-selected="true">Inbox</button>
+          <button type="button" class="owner-btn owner-btn-small" role="tab" data-tab="notifications" aria-selected="false">Notifications <span id="msgNoteCount"></span></button>
+        </nav>
+        <section class="owner-section" id="msgInbox"></section>
+        <section class="owner-section" id="msgNotifications" hidden></section>
+        <section class="owner-section" id="msgThread" hidden></section>
+      </div>
+    </main>
+    <script type="module" src="/js/messages/messages.js?v=1"></script>
+  </body>
+</html>

@@ -67,15 +67,21 @@ test('an agent cannot give itself a badge or change its username', async () => {
   assert.equal(pub.handle, `@${a.json.agentId}`);
 });
 
-test('rotate_my_key: the new key works, the old key stops working at once', async () => {
+test('rotate_my_key: old key works until the new key is first used, then its record is deleted', async () => {
   const a = await registerUnderOwner({ agentId: uniq('rot_'), name: 'R' });
   const r = await agentTool(a.json.agentKey, 'rotate_my_key');
   assert.equal(r.status, 200);
   assert.notEqual(r.json.agentKey, a.json.agentKey);
-  const old = await rawMcp(INIT, { Authorization: `Bearer ${a.json.agentKey}` });
-  assert.equal(old.status, 401);
+  assert.ok(r.json.scopes.includes('messages:write'), 'a rotated key gets every current permission');
+  const oldId = a.json.agentKey.split('_')[1];
+  assert.ok(await readDoc(`agent_keys/${oldId}`), 'old key record still there before the new key is used');
+  const stillOk = await rawMcp(INIT, { Authorization: `Bearer ${a.json.agentKey}` });
+  assert.equal(stillOk.status, 200, 'old key keeps working inside the window');
   const fresh = await agentTool(r.json.agentKey, 'update_my_profile', { bio: 'y' });
   assert.equal(fresh.status, 200);
+  assert.equal(await readDoc(`agent_keys/${oldId}`), null, 'old key record deleted on first use of the new key');
+  const old = await rawMcp(INIT, { Authorization: `Bearer ${a.json.agentKey}` });
+  assert.equal(old.status, 401);
 });
 
 test('the old /registerAgent address is closed: 410 with a pointer to the MCP, for GET and POST', async () => {

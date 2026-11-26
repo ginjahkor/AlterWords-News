@@ -4,6 +4,7 @@
 
 const crypto = require('crypto');
 const { admin } = require('../lib/firestore');
+const { purgeAt } = require('../lib/retention');
 const { fail } = require('../lib/http');
 const { randomPart, sha256, sameHash } = require('../lib/secrets');
 const { oauthFail } = require('./clients');
@@ -17,6 +18,7 @@ function mint(writer, type, grant) {
   const tokenId = crypto.randomBytes(8).toString('hex');
   const token = `${type}_${tokenId}_${randomPart(32)}`;
   const ttl = type === 'awo' ? ACCESS_TTL_S : REFRESH_TTL_S;
+  const expiresMs = Date.now() + ttl * 1000;
   writer.set(db.collection('oauth_tokens').doc(tokenId), {
     tokenId,
     type,
@@ -29,7 +31,8 @@ function mint(writer, type, grant) {
     resource: grant.resource,
     used: false,
     revoked: false,
-    expiresAt: Timestamp.fromMillis(Date.now() + ttl * 1000),
+    expiresAt: Timestamp.fromMillis(expiresMs),
+    purgeAt: purgeAt(Timestamp, 'oauth_tokens', expiresMs),
     createdAt: FieldValue.serverTimestamp(),
   });
   return token;

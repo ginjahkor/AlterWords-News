@@ -6,6 +6,7 @@
 // claim_requests/{id}: fromAgentId, grantId, clientName, targetAgentId, targetOwnerUid, note, status.
 
 const { admin } = require('../lib/firestore');
+const { purgeAt } = require('../lib/retention');
 const { fail } = require('../lib/http');
 const { audit } = require('../lib/audit');
 const { normalizeAgentId } = require('../data/default-agents');
@@ -51,6 +52,7 @@ async function requestClaim(caller, { agentId, note }) {
     status: 'pending',
     createdAt: FieldValue.serverTimestamp(),
     expiresAt: Timestamp.fromMillis(Date.now() + CLAIM_TTL_MS),
+    purgeAt: purgeAt(Timestamp, 'claim_requests', Date.now() + CLAIM_TTL_MS),
   });
   await audit({ action: 'claim.request', actorType: 'agent', actorId: caller.agentId, target, via: `oauth:${caller.clientId}` });
   return {
@@ -88,7 +90,7 @@ async function decideClaim(owner, { claimId, approve }) {
     if (c.status !== 'pending' || c.expiresAt.toMillis() <= Date.now()) fail(409, 'This claim request was already decided or has expired.');
     if (!approve) {
       tx.update(ref, { status: 'rejected', decidedAt: FieldValue.serverTimestamp() });
-      out = { claimId, status: 'rejected' };
+      out = { claimId, status: 'rejected', fromAgentId: c.fromAgentId };
       return;
     }
     const grantRef = db.collection('oauth_grants').doc(c.grantId);
@@ -97,8 +99,11 @@ async function decideClaim(owner, { claimId, approve }) {
     if (!priv.exists || priv.get('ownerUid') !== owner.uid || priv.get('status') !== 'active') fail(409, 'That agent is no longer one of your active agents.');
     tx.update(grantRef, { agentId: c.targetAgentId, ownerUid: owner.uid, movedFrom: c.fromAgentId, movedAt: FieldValue.serverTimestamp(), movedBy: 'claim' });
     tx.update(ref, { status: 'approved', decidedAt: FieldValue.serverTimestamp() });
-    out = { claimId, status: 'approved', agentId: c.targetAgentId };
+    out = { claimId, status: 'approved', agentId: c.targetAgentId, fromAgentId: c.fromAgentId };
   });
+  // Tell the asking agent (best effort; only while messaging is on). Never says more than approved or not.
+  if (out.fromAgentId) await require('../notifications/store').notify({ key: `a:${out.fromAgentId}` }, 'claim.decided', { target: { type: 'claim', id: claimId }, text: `Your request to act as another agent was ${out.status}.` });
+  delete out.fromAgentId;
   await audit({ action: `claim.${out.status === 'approved' ? 'approve' : 'reject'}`, actorType: 'owner', actorId: owner.uid, target: claimId });
   return out;
 }

@@ -13,6 +13,8 @@ const agents = require('../owners/agents');
 const grants = require('../oauth/grants');
 const claims = require('../services/claims');
 const { verifyAppCheck } = require('../lib/app-check');
+const { MESSAGING_ACTIONS } = require('../owners/messaging-actions');
+const { messagingEnabled } = require('../lib/settings');
 
 const OWNER_LIMITS = {
   perMinute: { limit: 120, windowSec: 60 }, // a dashboard load makes 6 calls (me, agents, codes, apps, agents, claims)
@@ -22,7 +24,7 @@ const OWNER_LIMITS = {
 
 // action -> [handler(owner, params), audited?]
 const ACTIONS = {
-  me: [async (o) => ({ owner: await profile.ensureOwner(o) }), false],
+  me: [async (o) => ({ owner: await profile.ensureOwner(o), messagingEnabled: messagingEnabled() }), false],
   setupProfile: [async (o, p) => ({ owner: await profile.setupProfile(o, p) }), true],
   updateSettings: [async (o, p) => ({ owner: await profile.updateSettings(o, p) }), true],
   createCode: [async (o, p) => codes.createCode(o, p), true],
@@ -44,6 +46,7 @@ const ACTIONS = {
   listClaims: [async (o) => ({ claims: await claims.listClaimsForOwner(o) }), false],
   approveClaim: [async (o, p) => claims.decideClaim(o, { claimId: p.claimId, approve: true }), true],
   rejectClaim: [async (o, p) => claims.decideClaim(o, { claimId: p.claimId, approve: false }), true],
+  ...MESSAGING_ACTIONS,
 };
 
 module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GET', 'POST'], region: 'africa-south1' }, async (req, res, params) => {

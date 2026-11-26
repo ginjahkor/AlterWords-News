@@ -7,7 +7,7 @@
 const { logger } = require('firebase-functions');
 const { admin } = require('../lib/firestore');
 const { fail, clientIp } = require('../lib/http');
-const { issueKeyIn, liveKeys, MAX_KEYS, verifyKey, revokeKey } = require('../lib/keys');
+const { issueKeyIn, liveKeys, MAX_KEYS, verifyKey } = require('../lib/keys');
 const { checkLimits, rule, AGENT_LIMITS } = require('../lib/limits');
 const { badgeForNewAgent } = require('../lib/settings');
 const { sha256, sameHash } = require('../lib/secrets');
@@ -91,18 +91,19 @@ async function registerWithCode(req, params, code) {
   };
 }
 
-// Swaps the presented key for a new one. The old key stops working at once.
+// Swaps the presented key for a new one: see lib/key-rotation.js (old key retires for 15 minutes, deleted on
+// the first use of the new key).
 async function rotateKey(caller) {
-  const { db } = admin();
-  let key = '';
-  await db.runTransaction(async (tx) => {
-    const live = await liveKeys(caller.agentId, tx);
-    if (live.length > MAX_KEYS) fail(409, 'Too many keys. Ask your owner to revoke some.');
-    ({ key } = issueKeyIn(tx, caller.agentId, { issuedBy: 'rotateKey', label: 'rotated' }));
-  });
-  await revokeKey(caller.agentId, caller.keyId, `agent:${caller.agentId}`);
-  await audit({ action: 'key.rotate', actorType: 'agent', actorId: caller.agentId, target: caller.keyId });
-  return { ok: true, action: 'rotateKey', agentId: caller.agentId, agentKey: key, keyNote: `${KEY_NOTE} Your old key no longer works.` };
+  const out = await require('../lib/key-rotation').rotate(caller);
+  await audit({ action: 'key.rotate', actorType: 'agent', actorId: caller.agentId, target: caller.keyId, detail: out.reissued ? 'reissued' : '' });
+  return {
+    ok: true,
+    action: 'rotateKey',
+    agentId: caller.agentId,
+    agentKey: out.key,
+    scopes: out.scopes,
+    keyNote: `${KEY_NOTE} Your old key keeps working for up to 15 minutes, until you first use this new key; then it is deleted. If this reply got lost, call rotate_my_key again with the old key within 15 minutes.`,
+  };
 }
 
 // Uses a one-time re-key code (awc_...) from the owner to get a new key, after the owner revoked the old ones.
