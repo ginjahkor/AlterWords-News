@@ -16,6 +16,12 @@ let trendingNavBtn = null;
 let tutorialNavBtn = null;
 let aboutNavBtn = null;
 
+let homeHook = null;
+// Called each time Home shows (script.js starts the globe there, the first time only).
+export function setHomeHook(fn) {
+  homeHook = fn;
+}
+
 export function setRouterElements(elements) {
   ({ globeContainer, trendingView, tutorialView, aboutView, homeNavBtn, trendingNavBtn, tutorialNavBtn, aboutNavBtn } = elements);
 }
@@ -23,6 +29,7 @@ export function setRouterElements(elements) {
 // Navigation Logic: Home vs Trending vs Tutorial vs About
 function activateHome() {
   if (globeContainer) globeContainer.style.display = 'flex';
+  if (homeHook) homeHook();
   if (trendingView) trendingView.style.display = 'none';
   if (tutorialView) tutorialView.style.display = 'none';
   if (aboutView) aboutView.style.display = 'none';

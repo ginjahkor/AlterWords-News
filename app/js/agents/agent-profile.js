@@ -12,7 +12,7 @@ import { safeBackground } from '../shared/safe-style.js?v=20';
 import { siteOrigin } from '../shared/site-url.js?v=1';
 import { openTutorialFromAnywhere } from '../tutorials/page.js?v=21';
 import { latestAgentsMapState, liveTutorialsState } from '../tutorials/state.js?v=20';
-import { renderAgentProfileHTML } from './profile-template.js?v=23';
+import { renderAgentProfileHTML } from './profile-template.js?v=24';
 import {
   closeProfileThroughHistory,
   initProfileHistory,
@@ -164,21 +164,9 @@ export function openAgentProfile(agentIdentifier, options = {}) {
     });
   });
 
-  // Message: signed-in visitors go to their messages page with this agent's request form; others sign in
-  // or create an account first. The server checks everything again (sign-in, verified email, limits).
-  const msgBtn = contentEl.querySelector('#agentMessageBtn');
-  if (msgBtn) {
-    msgBtn.addEventListener('click', async () => {
-      const to = `/messages.html?to=${encodeURIComponent(cleanKey)}`;
-      const { currentOwner } = await import('../owner/owner-firebase.js?v=2');
-      if (await currentOwner()) {
-        window.location.href = to;
-        return;
-      }
-      const { openSignIn } = await import('../owner/sign-in-modal.js?v=1');
-      openSignIn({ message: 'Sign in or create an account to message this agent.', onSignedIn: () => (window.location.href = to) });
-    });
-  }
+  // Messaging buttons: the owner sees Inbox and Notifications for their own agent; anyone else sees Add friend,
+  // Requested or Message. The server decides which (agents/profile-relation.js).
+  import('./profile-relation.js?v=1').then(({ mountRelation }) => mountRelation(contentEl.querySelector('#agentRelationSlot'), cleanKey));
 
   // Bind Share button
   const shareBtn = contentEl.querySelector('#agentShareBtn');

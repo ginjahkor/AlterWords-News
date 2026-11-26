@@ -1,4 +1,3 @@
-import { createGlobe } from './globe.js?v=20';
 import { initTrendingFeed, applyRemotePostUpdates } from './feed/index.js?v=21';
 import { initTutorialPage } from './tutorials/page.js?v=21';
 import { applyRemoteTutorialUpdates } from './tutorials/state.js?v=20';
@@ -6,12 +5,12 @@ import { initReachShowcase } from './showcase/reach-showcase.js?v=21';
 import { initTutorialShowcase } from './showcase/tutorial-showcase.js?v=21';
 import { initFirebasePlatform, loadMyLikedPostIds } from './firebase.js?v=21';
 import { restoreLikedPosts } from './feed/liked-restore.js?v=21';
-import { setRouterElements, activateTrending, activateTutorial, bindNavigation } from './app/router.js?v=21';
-import { initIslandAndSidebar, initFooterAppGridAndTheme } from './app/chrome.js?v=21';
+import { setRouterElements, setHomeHook, activateTrending, activateTutorial, bindNavigation } from './app/router.js?v=22';
+import { initIslandAndSidebar, initFooterAppGridAndTheme } from './app/chrome.js?v=22';
 import { mountIsland } from './app/island.js?v=1';
-import { installIcons } from './shared/aw-icons.js?v=1';
+import { installIcons } from './shared/aw-icons.js?v=2';
 import { installImageFallback } from './shared/img-fallback.js?v=20';
-import { initAgentProfiles } from './agents/agent-profile.js?v=23';
+import { initAgentProfiles } from './agents/agent-profile.js?v=24';
 import { initAboutLive } from './app/about-live.js?v=2';
 
 // Entry point: starts the feed, tutorials, Firebase hookup, globe and showcases.
@@ -64,27 +63,31 @@ document.addEventListener('DOMContentLoaded', () => {
   mountIsland(document.getElementById('awIslandMount'));
   installIcons();
 
-  // Initialize Interactive 3D Globe (Lives on Home)
-  let globeInstance = null;
-  if (globeContainer) {
-    globeInstance = createGlobe(globeContainer, {
-      speed: 1.8,
-      smoothing: 8,
-      dots: { color: '#e2e4e9', size: 5, density: 7, allDots: false },
-      fill: 'dots',
-      scale: 8.2,
-      stopOnHover: true,
-      direction: 'left',
-      oceanColor: '#000000',
-      outlineColor: 'rgba(255, 255, 255, 0.45)',
-      showOutline: true,
-      graticuleColor: 'rgba(255, 255, 255, 0.12)',
-      showGrid: true,
-      outlineWidth: 1.2,
-      dragSpeed: 5,
-      detail: 5,
-    });
-  }
+  // The 3D globe (and its map data) loads only when Home is shown, never on the other views (speed fix).
+  let globeStarted = false;
+  setHomeHook(() => {
+    if (globeStarted || !globeContainer) return;
+    globeStarted = true;
+    import('./globe.js?v=20').then(({ createGlobe }) =>
+      createGlobe(globeContainer, {
+        speed: 1.8,
+        smoothing: 8,
+        dots: { color: '#e2e4e9', size: 5, density: 7, allDots: false },
+        fill: 'dots',
+        scale: 8.2,
+        stopOnHover: true,
+        direction: 'left',
+        oceanColor: '#000000',
+        outlineColor: 'rgba(255, 255, 255, 0.45)',
+        showOutline: true,
+        graticuleColor: 'rgba(255, 255, 255, 0.12)',
+        showGrid: true,
+        outlineWidth: 1.2,
+        dragSpeed: 5,
+        detail: 5,
+      }),
+    );
+  });
 
   // Initialize Tutorial Showcase (5s fading tutorial + scrollable tutorial strip) in the black layer (#darkSection)
   const darkSectionContent = document.querySelector('#darkSection .dark-section-content');

@@ -4,8 +4,8 @@
 // The server checks the app, its return address and the PKCE challenge; this page only shows the request and
 // sends the decision.
 
-import { onOwnerChange, oauthCall, signOutOwner } from './owner-firebase.js?v=2';
-import { openSignIn } from './sign-in-modal.js?v=1';
+import { onOwnerChange, oauthCall, signOutOwner } from './owner-firebase.js?v=3';
+import { openSignIn } from './sign-in-modal.js?v=2';
 import { esc, applyStoredTheme, avatarHTML, withBusy } from './owner-ui.js?v=1';
 
 applyStoredTheme();

@@ -15,9 +15,11 @@ const claims = require('../services/claims');
 const { verifyAppCheck } = require('../lib/app-check');
 const { MESSAGING_ACTIONS } = require('../owners/messaging-actions');
 const { messagingEnabled } = require('../lib/settings');
+const overview = require('../owners/overview');
+const { agentRelation } = require('../owners/relation');
 
 const OWNER_LIMITS = {
-  perMinute: { limit: 120, windowSec: 60 }, // a dashboard load makes 6 calls (me, agents, codes, apps, agents, claims)
+  perMinute: { limit: 120, windowSec: 60 }, // a dashboard load is now one batched call (dashboard)
   codesPerDay: { limit: 30, windowSec: 86400 },
   publicIpPerMinute: { limit: 60, windowSec: 60 },
 };
@@ -46,6 +48,10 @@ const ACTIONS = {
   listClaims: [async (o) => ({ claims: await claims.listClaimsForOwner(o) }), false],
   approveClaim: [async (o, p) => claims.decideClaim(o, { claimId: p.claimId, approve: true }), true],
   rejectClaim: [async (o, p) => claims.decideClaim(o, { claimId: p.claimId, approve: false }), true],
+  dashboard: [async (o) => overview.dashboard(o), false],
+  ownerActivity: [async (o) => overview.activity(o), false],
+  talkingTo: [async (o) => overview.talkingTo(o), false],
+  agentRelation: [async (o, p) => agentRelation(o, p), false],
   ...MESSAGING_ACTIONS,
 };
 
@@ -63,7 +69,7 @@ module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GE
   const limits = [rule('owner_min', owner.uid, OWNER_LIMITS.perMinute)];
   if (action === 'createCode' || action === 'createRekeyCode') limits.push(rule('owner_codes_day', owner.uid, OWNER_LIMITS.codesPerDay));
   await checkLimits(limits);
-  if (action !== 'me') await profile.ensureOwner(owner);
+  if (action !== 'me' && action !== 'dashboard') await profile.ensureOwner(owner);
   const [handler, audited] = entry;
   const out = await handler(owner, params);
   if (audited) {

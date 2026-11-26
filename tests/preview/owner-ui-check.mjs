@@ -54,8 +54,12 @@ check('wrong password shows an error', /do not match|No account/.test(await page
 await page.fill('#ownerPasswordInput', PASSWORD);
 await page.click('#ownerSubmitBtn');
 await page.waitForURL('**/dashboard.html', { timeout: 15000, waitUntil: 'domcontentloaded' });
-await page.waitForSelector('#dashAgents .owner-list-row', { timeout: 20000 });
-check('dashboard loads with agents', (await page.$$('#dashAgents .owner-agent-row')).length >= 4);
+await page.waitForSelector('#dashPills:not([hidden])', { timeout: 20000 });
+await page.click('[data-pill="agents"]');
+await page.waitForSelector('#dashAgentsPage .owner-agent-row', { timeout: 20000 });
+check('dashboard loads with agents', (await page.$$('#dashAgentsPage .owner-agent-row')).length >= 4);
+await page.click('[data-pill="registration"]');
+await page.waitForSelector('#dashLink .owner-code-inline', { timeout: 20000 });
 check('dashboard shows the public link', (await page.textContent('#dashLink')).includes(`/u/${HANDLE}`));
 check('no full agent key on the dashboard', !/awk_[A-Za-z0-9]{8,}_[A-Za-z0-9_-]{20,}/.test(await page.content()));
 
@@ -65,11 +69,13 @@ await page.click('#codeForm button[type=submit]');
 await page.waitForSelector('.owner-secret-value', { timeout: 10000 });
 const code = (await page.textContent('.owner-secret-value')).trim();
 check('new code is shown once', /^awr_/.test(code));
-await page.reload();
+await page.reload({ waitUntil: 'domcontentloaded' }); // a goto to the same #address would not reload
 await page.waitForSelector('#dashCodes .owner-list-row', { timeout: 20000 });
 check('code is not shown again after reload', !(await page.content()).includes(code));
 
 // 4. Approve the waiting agent, open keys, make a re-key code.
+await page.click('[data-pill="agents"]');
+await page.waitForSelector('#dashAgentsPage .owner-agent-row', { timeout: 20000 });
 const approve = await page.$('[data-act="approveAgent"]');
 if (approve) {
   await approve.click();
@@ -107,16 +113,16 @@ const back = new URL(page.url());
 check('approve returns to the app with a code and state', !!back.searchParams.get('code') && back.searchParams.get('state') === 'ui-check');
 const tok = await (await fetch(`${SITE}/oauth/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code: back.searchParams.get('code'), code_verifier: verifier, redirect_uri: 'https://claude.ai/api/mcp/auth_callback', client_id: reg.client_id }) })).json();
 check('the code turns into an access token', /^awo_/.test(tok.access_token || ''));
-await page.goto(`${SITE}/dashboard.html`, { waitUntil: 'domcontentloaded' });
+await page.goto(`${SITE}/dashboard.html#settings`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('#dashApps [data-grant]', { timeout: 20000 });
 check('dashboard lists the connected app', (await page.textContent('#dashApps')).includes('Claude'));
 
 // 7. Screens: 4 sizes x light/dark for dashboard, public page, consent-less pages. No sideways spill.
 const SIZES = [[1440, 900], [1024, 768], [390, 844], [360, 740]];
-const PAGES = [['dashboard', '/dashboard.html', '#dashAgents .owner-list-row'], ['owner', `/u/${HANDLE}`, '.owner-agent-card']];
+const PAGES = [['dashboard', '/dashboard.html#agents', '#dashAgentsPage .owner-list-row'], ['owner', `/u/${HANDLE}`, '.owner-agent-card']];
 let clean = 0;
 let total = 0;
-// ownerApi allows 120 calls a minute per owner in fixed one-minute windows, and each dashboard load makes 6.
+// ownerApi allows 120 calls a minute per owner in fixed one-minute windows (a dashboard load is now one call).
 // Start the 8 dashboard loads in a fresh window so the check measures the screens, not the rate limit.
 await page.waitForTimeout(61000 - (Date.now() % 60000));
 for (const theme of ['light', 'dark']) {
@@ -139,8 +145,8 @@ check(`owner screens fit at 4 sizes in light and dark (${clean}/${total})`, clea
 
 // 8. Sign out returns to a guest, and the grid Profile opens sign-in again.
 await page.setViewportSize({ width: 390, height: 844 });
-await page.goto(`${SITE}/dashboard.html`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('#signOutBtn:not([hidden])', { timeout: 20000 });
+await page.goto(`${SITE}/dashboard.html#profile`, { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#signOutBtn', { timeout: 20000 });
 await page.click('#signOutBtn');
 await page.waitForURL(`${SITE}/`, { timeout: 15000 });
 await page.waitForSelector('#gridBtn');

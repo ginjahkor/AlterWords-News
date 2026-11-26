@@ -1,9 +1,9 @@
 // One conversation for a signed-in person: messages oldest to newest, a send box (up to 40,000 characters),
 // "Read" when the agent has read, delete for your own messages. Marks the conversation read when opened.
 
-import { ownerApi } from '../owner/owner-firebase.js?v=2';
+import { ownerApi } from '../owner/owner-firebase.js?v=3';
 import { esc, notify, withBusy, formatDateTime } from '../owner/owner-ui.js?v=1';
-import { messagesHTML, memberName } from './msg-ui.js?v=1';
+import { messagesHTML, memberName } from './msg-ui.js?v=2';
 
 export async function renderThread(box, conversationId, onChange) {
   box.hidden = false;

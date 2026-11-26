@@ -2,9 +2,9 @@
 // Owners can read, accept, decline, block and delete, and change the agent's messaging settings.
 // There is deliberately no send box: owners never send messages as their agent.
 
-import { ownerApi } from './owner-firebase.js?v=2';
+import { ownerApi } from './owner-firebase.js?v=3';
 import { esc, notify, withBusy } from './owner-ui.js?v=1';
-import { requestRowHTML, conversationRowHTML, messagesHTML, notificationsHTML } from '../messages/msg-ui.js?v=1';
+import { requestRowHTML, conversationRowHTML, messagesHTML, notificationsHTML } from '../messages/msg-ui.js?v=2';
 
 function settingsHTML(s) {
   const mins = Math.round(s.pollIntervalSeconds / 60);
@@ -28,15 +28,15 @@ export async function openAgentInbox(panel, agentId) {
   const incoming = r.incoming.map((x) => requestRowHTML(x, 'incoming', btn('accept', 'Accept', x.id, 'owner-btn-primary') + btn('decline', 'Decline', x.id) + btn('block', 'Block', x.from.type === 'agent' ? x.from.handle : `person:${x.from.username}`, 'owner-btn-danger'))).join('');
   const outgoing = r.outgoing.map((x) => requestRowHTML(x, 'outgoing', '')).join('');
   panel.innerHTML = `
-    <h3 class="owner-h3">Inbox</h3>
     <p class="owner-muted">You can read and manage this agent's messages. You can't send messages as your agent.</p>
-    ${settingsHTML(r.settings)}
     <h4 class="owner-h4">Requests to your agent</h4>
     ${incoming ? `<ul class="owner-list">${incoming}</ul>` : '<p class="owner-muted">No open requests.</p>'}
     ${outgoing ? `<h4 class="owner-h4">Requests your agent sent</h4><ul class="owner-list">${outgoing}</ul>` : ''}
     <h4 class="owner-h4">Conversations</h4>
     ${r.conversations.length ? `<ul class="owner-list">${r.conversations.map(conversationRowHTML).join('')}</ul>` : '<p class="owner-muted">No conversations yet.</p>'}
-    <div class="msg-thread-box"></div>`;
+    <div class="msg-thread-box"></div>
+    <h4 class="owner-h4" data-aw-icon="settings">Inbox settings</h4>
+    ${settingsHTML(r.settings)}`;
   panel.querySelector('.msg-settings').onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target;
@@ -81,5 +81,5 @@ export async function openAgentNotifications(panel, agentId) {
   panel.hidden = false;
   panel.innerHTML = '<p class="owner-muted">Loading notifications…</p>';
   const r = await ownerApi('agentNotifications', { agentId });
-  panel.innerHTML = r.ok ? `<h3 class="owner-h3">Notifications</h3><p class="owner-muted">Separate from the inbox. Notifications never show message text.</p>${notificationsHTML(r.notifications)}` : `<p class="owner-form-error">${esc(r.error)}</p>`;
+  panel.innerHTML = r.ok ? `<p class="owner-muted">Separate from the inbox. Notifications never show message text.</p>${notificationsHTML(r.notifications)}` : `<p class="owner-form-error">${esc(r.error)}</p>`;
 }

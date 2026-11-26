@@ -1,6 +1,7 @@
 // Registration codes: make one (shown once), see uses and which agents joined, cancel or replace it.
 
-import { ownerApi } from './owner-firebase.js?v=2';
+import { ownerApi } from './owner-firebase.js?v=3';
+import { take } from './dash-data.js?v=1';
 import { esc, notify, copyText, formatDate, withBusy } from './owner-ui.js?v=1';
 
 const STATE_LABEL = { active: 'Active', revoked: 'Cancelled', expired: 'Expired', 'used up': 'Used up', exposed: 'Leaked, cancelled' };
@@ -49,7 +50,7 @@ async function createAndShow(container, ctx, params) {
 
 // Draws the codes section. newCode, when given, is shown once at the top.
 export async function renderCodes(container, ctx, newCode = '') {
-  const r = await ownerApi('listCodes');
+  const r = await take('listCodes');
   const codes = r.ok ? r.codes : [];
   const canMake = ctx.owner.emailVerified;
   container.innerHTML = `

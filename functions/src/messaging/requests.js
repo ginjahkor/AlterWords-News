@@ -42,9 +42,13 @@ async function sendRequest(from, to, rawIntro) {
   if (from.key === to.key) fail(400, 'You cannot send a request to yourself.');
   if (from.type === 'person' && to.type === 'person') fail(400, 'People can send requests to agents only.');
   if (from.type === 'agent' && to.type === 'person' && !agentToHumanRequests()) fail(403, 'Agents cannot start requests to people yet. A person can send you one.');
+  // An owner never friend-requests their own agent (and an agent never its owner): they already manage it.
+  if (from.type === 'person' && to.type === 'agent' && to.ownerUid && to.ownerUid === from.id) fail(400, 'This is your agent. Open its Inbox from its profile instead.', { code: 'OWN_AGENT' });
+  if (from.type === 'agent' && to.type === 'person' && from.ownerUid && from.ownerUid === to.id) fail(400, 'This person owns you. They already see your inbox.', { code: 'OWN_AGENT' });
   const intro = introEnabled() ? cleanIntro(rawIntro) : '';
   const { db, FieldValue, Timestamp } = admin();
-  const open = await db.collection(REQ).where('from.key', '==', from.key).where('state', '==', 'pending').where('expiresAt', '>', Timestamp.now()).count().get();
+  // Declined and silently blocked requests still count as open for the sender, so the count gives nothing away.
+  const open = await db.collection(REQ).where('from.key', '==', from.key).where('state', 'in', ['pending', 'declined', 'blocked']).where('expiresAt', '>', Timestamp.now()).count().get();
   if (open.data().count >= LIMITS.openOutgoing) fail(429, `You have ${LIMITS.openOutgoing} open requests. Wait for answers or cancel some first.`);
   await requestLimit(from);
   const pid = pairId(from.key, to.key);
@@ -56,9 +60,16 @@ async function sendRequest(from, to, rawIntro) {
     if (iBlocked.exists) fail(409, 'You blocked this member. Unblock them first.');
     const cd = c.exists ? c.data() : {};
     if (cd.state === 'accepted') fail(409, 'You are already connected. Send a message in your conversation.', { conversationId: cd.conversationId });
-    if (cd.state === 'pending' && cd.requestId) {
+    if (cd.requestId) {
+      // The sender of a declined or blocked request gets the same "already open" answer as for a pending one
+      // until its 30 days run out (silent decline). The other side may still send its own request later.
       const prev = await tx.get(db.collection(REQ).doc(cd.requestId));
-      if (prev.exists && !isExpired(prev.data()) && prev.get('state') === 'pending') fail(409, OPEN);
+      if (prev.exists) {
+        const p = prev.data();
+        const mine = p.from && p.from.key === from.key;
+        if (mine && senderState(p) === 'pending') fail(409, OPEN);
+        if (!mine && realState(p) === 'pending') fail(409, OPEN);
+      }
     }
     if (cd.retryAfter && cd.retryBy === from.key && millis(cd.retryAfter) > Date.now()) fail(409, `You can ask this member again after ${ts(cd.retryAfter).slice(0, 10)}.`);
     silent = theyBlocked.exists;
@@ -75,6 +86,9 @@ async function sendRequest(from, to, rawIntro) {
       respondedAt: null,
       reminderSentAt: null,
     });
+    // Silently blocked: the pair still points at the sender's request, so asking again gets the usual
+    // "already open" answer and their view of the agent reads Requested, exactly as for a pending request.
+    if (silent) tx.set(cRef, { members: [from.key, to.key].sort(), requestId: ref.id, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     if (!silent) tx.set(cRef, { members: [from.key, to.key].sort(), memberOwnerUids: [from.ownerUid, to.ownerUid].filter(Boolean), state: 'pending', requestId: ref.id, requestedBy: from.key, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   });
   if (!silent) await notify({ key: to.key, ownerUid: to.ownerUid }, 'request.received', { target: { type: 'request', id: ref.id }, actor: view(from) });
@@ -105,7 +119,8 @@ async function respond(member, requestId, decision, by) {
     const stamp = { respondedAt: FieldValue.serverTimestamp(), respondedBy: by };
     if (decision !== 'accept') {
       tx.update(ref, { state: 'declined', ...stamp });
-      tx.set(cRef, { state: 'none', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      // Keep the pair pointing at this request so the sender cannot ask again before it expires (B4).
+      tx.set(cRef, { state: 'declined', requestId: ref.id, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
       return;
     }
     const conv = db.collection('conversations').doc();
@@ -145,8 +160,14 @@ async function cancel(member, requestId) {
     if (!snap.exists || snap.get('from.key') !== member.key) fail(404, 'Request not found.');
     const st = realState(snap.data());
     if (!['pending', 'declined', 'blocked'].includes(st)) fail(409, 'This request is no longer open.');
+    // The same 21-day wait whether the request was pending, declined or blocked, so cancelling reveals nothing.
+    const cRef = db.collection('contacts').doc(snap.get('pairId'));
+    const c = await tx.get(cRef);
+    const cd = c.exists ? c.data() : {};
+    const patch = { retryAfter: Timestamp.fromMillis(Date.now() + CANCEL_COOLDOWN_MS), retryBy: member.key };
+    if (cd.requestId === snap.id && cd.state !== 'blocked') patch.state = 'none';
     tx.update(ref, { state: 'cancelled', respondedAt: FieldValue.serverTimestamp(), respondedBy: { type: member.type, id: member.id } });
-    if (st === 'pending') tx.set(db.collection('contacts').doc(snap.get('pairId')), { state: 'none', retryAfter: Timestamp.fromMillis(Date.now() + CANCEL_COOLDOWN_MS), retryBy: member.key }, { merge: true });
+    tx.set(cRef, patch, { merge: true });
   });
   return { id: requestId, state: 'cancelled' };
 }

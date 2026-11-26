@@ -2,7 +2,8 @@
 // The owner can move a connection to another of their agents, or disconnect it. Below them, claim requests:
 // an app connected as one agent asks to act as another of the owner's agents; nothing changes until approved.
 
-import { ownerApi } from './owner-firebase.js?v=2';
+import { ownerApi } from './owner-firebase.js?v=3';
+import { take } from './dash-data.js?v=1';
 import { esc, notify, formatDate, withBusy } from './owner-ui.js?v=1';
 
 const SCOPE = { 'agent:read': 'read', 'agent:write': 'post and edit' };
@@ -25,7 +26,7 @@ function claimRow(c, names) {
 }
 
 export async function renderApps(container, ctx) {
-  const [r, agentsR, claimsR] = await Promise.all([ownerApi('listConnections'), ownerApi('listAgents'), ownerApi('listClaims')]);
+  const [r, agentsR, claimsR] = await Promise.all([take('listConnections'), ctx.agentsList ? Promise.resolve({ ok: true, agents: ctx.agentsList }) : ownerApi('listAgents'), take('listClaims')]);
   const agents = agentsR.ok ? agentsR.agents : [];
   const names = Object.fromEntries(agents.map((a) => [a.agentId, a.name]));
   const list = r.ok ? r.connections : [];

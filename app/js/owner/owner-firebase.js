@@ -15,10 +15,45 @@ import { startAppCheck, appCheckHeaders } from '../shared/app-check.js?v=1';
 
 let authPromise = null;
 
+const CONFIG_CACHE = 'alterwords_fb_config_v1'; // same key as firebase.js
+const HINT = 'aw-owner-hint';
+
+// Site settings: the copy the home page saved in this browser when there is one (refreshed in the background),
+// else one fetch. Saves a round trip before every owner page can start (speed fix).
 async function loadConfig() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CONFIG_CACHE) || 'null');
+    if (cached && cached.apiKey && cached.projectId && !cached.emulator) {
+      fetch('/api/config', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fresh) => fresh && fresh.apiKey && !fresh.emulator && localStorage.setItem(CONFIG_CACHE, JSON.stringify(fresh)))
+        .catch(() => {});
+      return cached;
+    }
+  } catch (_) {}
   const res = await fetch('/api/config', { cache: 'no-store' });
   if (!res.ok) throw new Error('Could not load the site settings.');
-  return res.json();
+  const config = await res.json();
+  try {
+    if (config && config.apiKey && !config.emulator) localStorage.setItem(CONFIG_CACHE, JSON.stringify(config));
+  } catch (_) {}
+  return config;
+}
+
+// A hint (no secret) that this browser was signed in last time, so a tap can open the dashboard at once
+// instead of waiting for sign-in to start. The dashboard itself still checks the real sign-in.
+export function ownerHint() {
+  try {
+    return localStorage.getItem(HINT) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+function setHint(on) {
+  try {
+    if (on) localStorage.setItem(HINT, '1');
+    else localStorage.removeItem(HINT);
+  } catch (_) {}
 }
 
 function withoutFlag(config) {
@@ -54,18 +89,23 @@ export function isOwnerUser(user) {
 export async function onOwnerChange(callback) {
   const auth = await getOwnerAuth();
   await auth.authStateReady();
-  return onAuthStateChanged(auth, (user) => callback(isOwnerUser(user) ? user : null));
+  return onAuthStateChanged(auth, (user) => {
+    setHint(isOwnerUser(user));
+    callback(isOwnerUser(user) ? user : null);
+  });
 }
 
 export async function currentOwner() {
   const auth = await getOwnerAuth();
   await auth.authStateReady();
+  setHint(isOwnerUser(auth.currentUser));
   return isOwnerUser(auth.currentUser) ? auth.currentUser : null;
 }
 
 // Signs the owner out. They go back to being a guest, which needs no sign-in at all.
 export async function signOutOwner() {
   const auth = await getOwnerAuth();
+  setHint(false);
   await signOut(auth);
 }
 

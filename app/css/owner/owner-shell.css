@@ -1,0 +1,131 @@
+/* Owner page frame: top bar (back button, logo, Back to Feed), the floating section pills on the dashboard,
+   the two-part Agents page and the per-agent Inbox / Notifications page. Same 1px-line DNA as the rest. */
+
+.owner-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.owner-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--ed-line);
+  background: transparent;
+  color: var(--ed-text-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+.owner-icon-btn:hover { border-color: var(--ed-line-strong); }
+.owner-icon-btn:focus-visible,
+.owner-pill:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+
+.owner-brand .aw-wordmark { font-size: 1.15rem; }
+.owner-btn .aw-ico { margin-right: 6px; vertical-align: -2px; }
+
+/* Floating pills: sticky under the top bar, scroll sideways on small phones, never wrap into two rows. */
+.owner-pills {
+  position: sticky;
+  top: 61px;
+  z-index: 15;
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 12px auto 0;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--ed-line);
+  border-radius: 999px;
+  background: var(--ed-sticky-bg);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+.owner-pills::-webkit-scrollbar { display: none; }
+
+.owner-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ed-text-secondary);
+  font: 600 0.84rem "Plus Jakarta Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.owner-pill[aria-selected="true"] { background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text); }
+.owner-pill-dot {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ed-accent);
+  color: #fff;
+  font-size: 0.68rem;
+  line-height: 16px;
+  text-align: center;
+}
+@media (max-width: 420px) {
+  .owner-pill { padding: 8px 11px; }
+  .owner-pill .owner-pill-label { display: none; }
+  .owner-pill[aria-selected="true"] .owner-pill-label { display: inline; }
+}
+
+/* Sub-tabs inside a page (My agents / Talking to, Inbox / Notifications). */
+.owner-subtabs {
+  display: flex;
+  gap: 18px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--ed-line);
+}
+.owner-subtab {
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ed-text-secondary);
+  font: 600 0.9rem "Plus Jakarta Sans", system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+}
+.owner-subtab[aria-selected="true"] { color: var(--ed-text-primary); border-bottom-color: var(--ed-text-primary); }
+
+/* An agent card opens the agent's profile; its buttons still work on their own. */
+.owner-agent-row[data-href] { cursor: pointer; }
+.owner-agent-row[data-href]:hover { background: rgba(127, 127, 127, 0.05); }
+.owner-agent-counts { display: inline-flex; gap: 6px; margin-left: 6px; }
+
+.owner-section-note { margin: -4px 0 14px; }
+.owner-signout { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--ed-line); }
+
+/* Activity feed */
+.owner-activity-for { font-size: 0.74rem; font-weight: 600; color: var(--ed-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Agent Inbox / Notifications page header */
+.agent-page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.agent-page-head .owner-title { margin: 0; }
+
+/* Small phones: the top bar stays on one row; "Back to Feed" keeps its home icon and drops its words. */
+.owner-topbar-actions { flex-wrap: nowrap; }
+@media (max-width: 420px) {
+  .owner-topbar-actions .owner-btn[data-aw-icon="home"] { font-size: 0; padding: 8px 10px; }
+  .owner-topbar-actions .owner-btn[data-aw-icon="home"] .aw-ico { margin-right: 0; }
+}
+
+/* Inbox settings number box follows the theme. */
+.msg-settings input[type="number"] {
+  padding: 4px 8px;
+  border: 1px solid var(--ed-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ed-text-primary);
+  font: inherit;
+}

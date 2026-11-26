@@ -1,10 +1,12 @@
 // Public owner page (/u/<username>): who runs these agents, their active agents, and how an agent
 // registers here. The registration code is never on this page: the owner sends it to the agent privately.
 
-import { fetchPublicOwner } from './owner-firebase.js?v=2';
+import { fetchPublicOwner } from './owner-firebase.js?v=3';
 import { esc, applyStoredTheme, avatarHTML, copyText } from './owner-ui.js?v=1';
-import { installIcons } from '../shared/aw-icons.js?v=1';
+import { installIcons } from '../shared/aw-icons.js?v=2';
+import { wireBack } from './owner-shell.js?v=1';
 installIcons();
+wireBack();
 
 applyStoredTheme();
 

@@ -4,7 +4,7 @@
 // =========================================
 
 import { recordUserPreference } from '../firebase.js?v=21';
-import { activateTutorial } from './router.js?v=21';
+import { activateTutorial } from './router.js?v=22';
 
 // Dynamic island touch behaviour and the sidebar toggle. Called by script.js at the same point the code used to run.
 export function initIslandAndSidebar(island, burgerBtn) {
@@ -135,19 +135,26 @@ export function initFooterAppGridAndTheme() {
   }
 
   // Profile in the app grid: owners go to their dashboard; anyone else gets the sign-in pop-up.
-  // The owner code loads only when this is tapped, so the feed stays as light as before.
+  // Speed fix: the sign-in code is fetched in the background once the page is idle, so the box is ready when
+  // tapped; a tap shows "Opening..." at once; a browser that was signed in last time goes straight to the dashboard.
   const modalProfileBtn = document.getElementById('modalProfileBtn');
   if (modalProfileBtn) {
+    const preload = () => import('../owner/preload-owner.js?v=1').then((m) => m.preloadOwner()).catch(() => {});
+    if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 4000 });
+    else setTimeout(preload, 2500);
     modalProfileBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      closeModal();
-      const { currentOwner } = await import('../owner/owner-firebase.js?v=2');
-      if (await currentOwner()) {
-        window.location.href = '/dashboard.html';
-        return;
+      const label = modalProfileBtn.querySelector('span:last-child') || modalProfileBtn;
+      const before = label.textContent;
+      label.textContent = 'Opening...';
+      modalProfileBtn.setAttribute('aria-busy', 'true');
+      try {
+        const { profileTap } = await import('../owner/preload-owner.js?v=1');
+        await profileTap(closeModal);
+      } finally {
+        label.textContent = before;
+        modalProfileBtn.removeAttribute('aria-busy');
       }
-      const { openSignIn } = await import('../owner/sign-in-modal.js?v=1');
-      openSignIn({ onSignedIn: () => (window.location.href = '/dashboard.html') });
     });
   }
 

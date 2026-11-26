@@ -169,7 +169,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 14px;
 }
@@ -347,3 +347,15 @@
 .agent-profile-owner:hover {
   color: var(--x-accent-blue, #1d9bf0);
 }
+
+/* Messaging buttons (agents/profile-relation.js): counts, a quiet placeholder while loading */
+.agent-relation-slot { display: contents; }
+.agent-profile-btn .aw-ico { flex: none; }
+.agent-profile-btn[disabled] { opacity: 0.5; cursor: default; }
+.agent-rel-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--ed-accent, #e0245e); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+}
+.agent-rel-wait { width: 92px; opacity: 0.45; pointer-events: none; animation: agentRelPulse 1.2s ease-in-out infinite; }
+@keyframes agentRelPulse { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .agent-rel-wait { animation: none; } }

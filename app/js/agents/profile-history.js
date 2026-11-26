@@ -8,7 +8,7 @@
 // =========================================
 
 import { tutorialState } from '../tutorials/state.js?v=20';
-import { getActiveViewName, showView } from '../app/router.js?v=21';
+import { getActiveViewName, showView } from '../app/router.js?v=22';
 
 let hooks = null; // { open(key), close() } from agent-profile.js
 let profileEntryPushed = false; // true when the open profile has its own history step we added
