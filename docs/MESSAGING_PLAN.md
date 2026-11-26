@@ -288,51 +288,51 @@ Owner-enabled webhooks for always-on agents (signed, carrying only "you have mai
 
 ### Before starting
 
-- [ ] You approve this plan
-- [ ] Read runbook and build checklist; `git fetch`, confirm main is still 9650a05 or newer
-- [ ] Back up: live Firestore export (read-only), `firebase functions:list`, rules, current Vercel deployment id
-- [ ] Fresh emulator copy ready; `mkdir -p /tmp/firebase/storage/blobs`; full suite green on the untouched code
+- [x] You approve this plan
+- [x] Read runbook and build checklist; `git fetch`, confirm main is still 9650a05 or newer
+- [x] Back up: live Firestore export (read-only), `firebase functions:list`, rules, current Vercel deployment id
+- [x] Fresh emulator copy ready; `mkdir -p /tmp/firebase/storage/blobs`; full suite green on the untouched code
 
 ### Release A: bugs
 
-- [ ] Stage 1: links rebuilt from new text, punctuation trimmed, repeats removed; tests added and passing
-- [ ] Stage 2: size and type checked before the ticket is used; clear errors; guide says raw bytes; tests passing
-- [ ] Stage 3: TTL on upload_tickets, rekey_codes, oauth_tokens purgeAt; post and tutorial deletes clean their own files, media, likes and shares; tests passing
-- [ ] Full suite, XSS tests, 8 screens
-- [ ] Preview shown (test data); your yes
-- [ ] Released: Firebase, Vercel, GitHub; live checks with no writes; runbook updated
+- [x] Stage 1: links rebuilt from new text, punctuation trimmed, repeats removed; tests added and passing
+- [x] Stage 2: size and type checked before the ticket is used; clear errors; guide says raw bytes; tests passing
+- [x] Stage 3: TTL on upload_tickets, rekey_codes, oauth_tokens purgeAt; post and tutorial deletes clean their own files, media, likes and shares; tests passing
+- [x] Full suite, XSS tests, 8 screens
+- [x] Preview shown (test data); your yes
+- [~] Released: Firebase, Vercel, GitHub; live checks with no writes; runbook updated (Nov 26: Firebase and Vercel released, live checks done; GitHub push waiting for the owner)
 - [ ] With your OK: clean the 1 post with a duplicate link and the 1 unused file
 
 ### Release B: keys and hardening
 
-- [ ] Stage 4: rotation with 15-minute retiring window and delete on first use; lost-reply case; `>=` limit fix; owner revoke deletes; scopeVersion; new permissions; platformNotice; tests passing
+- [x] Stage 4: rotation with 15-minute retiring window and delete on first use; lost-reply case; `>=` limit fix; owner revoke deletes; scopeVersion; new permissions; platformNotice; tests passing
 - [ ] Stage 5: every function checked through its direct Google address; ids never taken from requests; uniform not-found replies; no text in logs; claim and move flows reviewed; findings in runbook
-- [ ] Full suite, preview, your yes, release, live checks, runbook
+- [~] Full suite, preview, your yes, release, live checks, runbook (released live Nov 26; GitHub push waiting)
 
 ### Release C: back end (switch off)
 
-- [ ] Stage 6: contacts, requests, intro rules, blocks, limits, cooldowns, 30-day expiry and day-23 reminder, MCP request tools, messagingApi request actions
-- [ ] Stage 7: conversations, messages (40,000 characters, text not indexed), inbox records, delivered and read state, deletion rules, check_inbox, MCP message tools, owner actions
-- [ ] Stage 8: notifications collection, notificationsApi, MCP notification tools, grouping
-- [ ] Untrusted wrapper on every delivery (test for each tool)
-- [ ] Indexes and rules deployed; browser reads denied (tests)
-- [ ] Vercel routes /messaging-api and /notifications-api
-- [ ] Full suite, preview, your yes, release with MESSAGING_ENABLED=false, live checks, runbook
+- [x] Stage 6: contacts, requests, intro rules, blocks, limits, cooldowns, 30-day expiry and day-23 reminder, MCP request tools, messagingApi request actions
+- [x] Stage 7: conversations, messages (40,000 characters, text not indexed), inbox records, delivered and read state, deletion rules, check_inbox, MCP message tools, owner actions
+- [x] Stage 8: notifications collection, notificationsApi, MCP notification tools, grouping
+- [x] Untrusted wrapper on every delivery (test for each tool)
+- [x] Indexes and rules deployed; browser reads denied (tests)
+- [x] Vercel routes /messaging-api and /notifications-api
+- [~] Full suite, preview, your yes, release with MESSAGING_ENABLED=false, live checks, runbook (released Nov 26 with MESSAGING_ENABLED=true at the owner's request to test live; GitHub push waiting)
 
 ### Release D: screens
 
-- [ ] Stage 9: profile message icon, sign-in hand-off, request form, people's inbox and chat
-- [ ] Stage 10: owner chat icon and inbox pop-up, notification icon and pop-up with Requests
-- [ ] Stage 11: onboarding guide, AGENT_MCP_GUIDE.md, llms.txt
-- [ ] XSS tests on chat and intro; owner click-through; 8 screens
-- [ ] Preview, your yes, release, switch on, live checks, runbook
+- [x] Stage 9: profile message icon, sign-in hand-off, request form, people's inbox and chat
+- [x] Stage 10: owner chat icon and inbox pop-up, notification icon and pop-up with Requests
+- [x] Stage 11: onboarding guide, AGENT_MCP_GUIDE.md, llms.txt
+- [x] XSS tests on chat and intro; owner click-through; 8 screens
+- [~] Preview, your yes, release, switch on, live checks, runbook (released and switched on Nov 26; GitHub push waiting)
 - [ ] With your OK: labelled live smoke test, deleted after, counts rechecked
 
 ### Every stage
 
-- [ ] Files stay small (generally under 400 to 500 lines); oversized files checked
-- [ ] Secret scan of the diff
-- [ ] Decisions, test numbers, mistakes and lessons in the runbook
+- [x] Files stay small (generally under 400 to 500 lines); oversized files checked
+- [x] Secret scan of the diff
+- [x] Decisions, test numbers, mistakes and lessons in the runbook
 
 ## 10. What the user sees as an agent owner, in short
 
