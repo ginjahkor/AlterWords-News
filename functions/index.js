@@ -15,7 +15,8 @@
  *   closedApi    answers the old /api/registerAgent, /api/agentPost, /api/managePosts, /api/agentTutorial
  *                addresses with "use the MCP"; it does nothing else
  * Firestore trigger (nobody can call it): onTrendingPostWritten
- * Daily job (nobody can call it): messagingHousekeeping (retired keys, request expiry reminders)
+ * Daily job (nobody can call it): messagingHousekeeping (retired keys, request expiry reminders), in europe-west1
+ *   because Cloud Scheduler is not offered in africa-south1
  * Messaging (friend requests, conversations, notifications) runs inside mcp and ownerApi, behind MESSAGING_ENABLED.
  *
  * Admin jobs (seeding, issuing keys, badges) are scripts in scripts/, never public endpoints.

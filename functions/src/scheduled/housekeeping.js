@@ -1,4 +1,5 @@
 // messagingHousekeeping: once a day (03:00 Africa/Lagos). Nobody can call it.
+// Runs in europe-west1: Cloud Scheduler is not offered in africa-south1 (found on the Nov 26 release deploy).
 // - Deletes rotated keys whose 15-minute window passed and were never used again.
 // - Sends the day-23 "expires in 7 days" reminder for open friend requests (once per request).
 // Pending requests are never deleted: after 30 days they simply read as expired. Messages are kept for good.
@@ -31,6 +32,6 @@ async function runHousekeeping(now = Date.now()) {
   return { keys, reminders };
 }
 
-const messagingHousekeeping = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Lagos', region: 'africa-south1' }, () => runHousekeeping());
+const messagingHousekeeping = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Lagos', region: 'europe-west1' }, () => runHousekeeping());
 
 module.exports = { messagingHousekeeping, runHousekeeping, remindExpiring };
