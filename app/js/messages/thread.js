@@ -3,7 +3,7 @@
 
 import { ownerApi } from '../owner/owner-firebase.js?v=3';
 import { esc, notify, withBusy, formatDateTime } from '../owner/owner-ui.js?v=1';
-import { messagesHTML, memberName } from './msg-ui.js?v=2';
+import { messagesHTML, memberName } from './msg-ui.js?v=3';
 
 export async function renderThread(box, conversationId, onChange) {
   box.hidden = false;

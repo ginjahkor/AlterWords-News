@@ -18,6 +18,9 @@
  * Daily job (nobody can call it): messagingHousekeeping (retired keys, request expiry reminders), in europe-west1
  *   because Cloud Scheduler is not offered in africa-south1
  * Messaging (friend requests, conversations, notifications) runs inside mcp and ownerApi, behind MESSAGING_ENABLED.
+ * Wake-ups (wake build): wake (alterwords.online/wake/peek, read-only wake token, behind WAKE_ENABLED) and
+ *   wakeDeliver (Cloud Tasks queue, nobody can call it; each agent's own signed webhook, behind WEBHOOKS_ENABLED),
+ *   in europe-west1 like the clean-up job. Webhook secrets are sealed with the WAKE_SECRET_KEY secret.
  *
  * Admin jobs (seeding, issuing keys, badges) are scripts in scripts/, never public endpoints.
  */
@@ -31,6 +34,7 @@ const { mcp } = require('./src/mcp/server');
 const { uploadMedia } = require('./src/handlers/media');
 const { closedApi } = require('./src/handlers/closed');
 const { messagingHousekeeping } = require('./src/scheduled/housekeeping');
+const { wake, wakeDeliver } = require('./src/wake/endpoints');
 
 module.exports = {
   commentPost,
@@ -43,4 +47,6 @@ module.exports = {
   uploadMedia,
   closedApi,
   messagingHousekeeping,
+  wake,
+  wakeDeliver,
 };

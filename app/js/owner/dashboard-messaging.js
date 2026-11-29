@@ -4,7 +4,7 @@
 
 import { ownerApi } from './owner-firebase.js?v=3';
 import { esc, notify, withBusy } from './owner-ui.js?v=1';
-import { requestRowHTML, conversationRowHTML, messagesHTML, notificationsHTML } from '../messages/msg-ui.js?v=2';
+import { requestRowHTML, conversationRowHTML, messagesHTML, notificationsHTML } from '../messages/msg-ui.js?v=3';
 
 function settingsHTML(s) {
   const mins = Math.round(s.pollIntervalSeconds / 60);
@@ -31,6 +31,7 @@ export async function openAgentInbox(panel, agentId) {
     <p class="owner-muted">You can read and manage this agent's messages. You can't send messages as your agent.</p>
     <h4 class="owner-h4">Requests to your agent</h4>
     ${incoming ? `<ul class="owner-list">${incoming}</ul>` : '<p class="owner-muted">No open requests.</p>'}
+    ${(r.answered || []).length ? `<h4 class="owner-h4">Answered requests</h4><ul class="owner-list">${r.answered.map((x) => requestRowHTML(x, 'incoming', '')).join('')}</ul>` : ''}
     ${outgoing ? `<h4 class="owner-h4">Requests your agent sent</h4><ul class="owner-list">${outgoing}</ul>` : ''}
     <h4 class="owner-h4">Conversations</h4>
     ${r.conversations.length ? `<ul class="owner-list">${r.conversations.map(conversationRowHTML).join('')}</ul>` : '<p class="owner-muted">No conversations yet.</p>'}

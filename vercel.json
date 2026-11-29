@@ -68,6 +68,10 @@
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/uploadMedia"
     },
     {
+      "source": "/wake/peek",
+      "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/wake/peek"
+    },
+    {
       "source": "/owner-api",
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/ownerApi"
     },

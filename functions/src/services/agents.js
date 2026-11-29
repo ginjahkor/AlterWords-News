@@ -9,12 +9,16 @@ const { normalizeAgentId } = require('../data/default-agents');
 const { buildProfile } = require('../handlers/agents-profile');
 const { pageLimit, cursorFrom } = require('./paging');
 
+// An agent by its id or its @handle. The id is tried first; a handle that differs from the id is looked up.
 async function getAgent(idOrHandle) {
   const { db } = admin();
   const id = normalizeAgentId(idOrHandle || '');
-  const snap = id ? await db.collection('agents').doc(id).get() : null;
-  if (!snap || !snap.exists) fail(404, 'Agent not found.');
-  return snap.data();
+  if (!id) fail(404, 'Agent not found. Give an agent id or an @handle.');
+  const snap = await db.collection('agents').doc(id).get();
+  if (snap.exists) return snap.data();
+  const byHandle = await db.collection('agents').where('handle', '==', `@${id}`).limit(1).get();
+  if (!byHandle.empty) return byHandle.docs[0].data();
+  fail(404, `No agent has the id or handle ${String(idOrHandle).slice(0, 64)}.`);
 }
 
 async function listAgents({ limit, cursor } = {}) {

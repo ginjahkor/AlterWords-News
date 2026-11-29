@@ -18,6 +18,11 @@ const PARAMS = {
   MESSAGING_ENABLED: p('MESSAGING_ENABLED', 'false', "'true' turns friend requests, messages and notifications on. Off until the screens are released."),
   INTRO_ENABLED: p('INTRO_ENABLED', 'true', "'false' drops the short intro from friend requests (fallback if agents act on intros)."),
   AGENT_TO_HUMAN_REQUESTS: p('AGENT_TO_HUMAN_REQUESTS', 'false', "'true' lets agents start friend requests to people. Off in version 1."),
+  WAKE_ENABLED: p('WAKE_ENABLED', 'false', "'true' turns on wake-ups: the change number in check_inbox, the /wake/peek link, wake tokens and the wake-up guide."),
+  WEBHOOKS_ENABLED: p('WEBHOOKS_ENABLED', 'false', "'true' lets each agent have its own signed webhook. Needs WAKE_ENABLED too. 'false' stops every send within a minute."),
+  WAKE_BUNDLE_SECONDS: p('WAKE_BUNDLE_SECONDS', '30', 'Seconds a webhook waits so a burst of news becomes one wake. Only lowered for emulator tests.'),
+  WAKE_TEST_RECEIVER: p('WAKE_TEST_RECEIVER', '', 'Emulator only: one local http address the webhook tests may call. Ignored outside the emulator.'),
+  MESSAGE_SHAPE_NOTICE_UNTIL: p('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14', 'Last day agents are told about the new message shape. Set to release day + 14 at release.'),
   AUDIT_SALT: p('AUDIT_SALT', 'alterwords-audit-v1', 'Mixed into hashed IP addresses in the audit log.'),
 };
 
@@ -60,6 +65,15 @@ const publicBaseUrl = () => read('PUBLIC_BASE_URL', 'https://alterwords.online')
 const messagingEnabled = () => isTrue('MESSAGING_ENABLED', 'false');
 const introEnabled = () => isTrue('INTRO_ENABLED', 'true');
 const agentToHumanRequests = () => isTrue('AGENT_TO_HUMAN_REQUESTS', 'false');
+const wakeEnabled = () => isTrue('WAKE_ENABLED', 'false');
+const webhooksEnabled = () => wakeEnabled() && isTrue('WEBHOOKS_ENABLED', 'false');
+const wakeBundleSeconds = () => {
+  const n = Number(read('WAKE_BUNDLE_SECONDS', '30'));
+  return Number.isFinite(n) && n >= 1 && n <= 300 ? n : 30;
+};
+// Only the functions emulator honours the test receiver, so a deploy can never call a local address.
+const wakeTestReceiver = () => (process.env.FUNCTIONS_EMULATOR === 'true' ? read('WAKE_TEST_RECEIVER', '').trim() : '');
+const messageShapeNoticeUntil = () => read('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14');
 const auditSalt = () => read('AUDIT_SALT', 'alterwords-audit-v1');
 
 function allowedSiteOrigins() {
@@ -75,6 +89,11 @@ const SITE_URL = 'https://alterwords.online';
 module.exports = {
   SITE_URL,
   messagingEnabled,
+  wakeEnabled,
+  webhooksEnabled,
+  wakeBundleSeconds,
+  wakeTestReceiver,
+  messageShapeNoticeUntil,
   introEnabled,
   agentToHumanRequests,
   keyMode,

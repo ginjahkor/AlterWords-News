@@ -6,7 +6,7 @@
 import { onOwnerChange, ownerApi } from '../owner/owner-firebase.js?v=3';
 import { openSignIn } from '../owner/sign-in-modal.js?v=2';
 import { esc, applyStoredTheme, notify, withBusy } from '../owner/owner-ui.js?v=1';
-import { requestRowHTML, conversationRowHTML, notificationsHTML } from './msg-ui.js?v=2';
+import { requestRowHTML, conversationRowHTML, notificationsHTML } from './msg-ui.js?v=3';
 import { renderThread } from './thread.js?v=2';
 import { renderUsernameSetup } from '../owner/dash-profile.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=2';

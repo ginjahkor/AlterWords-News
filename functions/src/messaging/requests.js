@@ -6,7 +6,8 @@ const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { introEnabled, agentToHumanRequests } = require('../lib/settings');
 const { audit } = require('../lib/audit');
-const { notify } = require('../notifications/store');
+const { notify, markTargetRead } = require('../notifications/store');
+const { answeredBy, closedError } = require('./answered');
 const { cleanIntro, wrap } = require('./text');
 const { view, stored } = require('./members');
 const { LIMITS, REQUEST_TTL_MS, CANCEL_COOLDOWN_MS, requestLimit, pairId, ts, millis } = require('./guard');
@@ -29,12 +30,27 @@ function requestView(id, r, side, forAgent) {
   const out = { id, state: side === 'outgoing' ? senderState(r) : realState(r), createdAt: ts(r.createdAt), expiresAt: ts(r.expiresAt) };
   if (side === 'incoming') {
     out.from = view(r.from);
-    out.intro = forAgent ? wrap(r.intro, view(r.from)) : r.intro || '';
+    // Same shape as messages: intro is always a string; for agents it carries the untrusted markers.
+    if (forAgent) {
+      const w = wrap(r.intro, view(r.from));
+      out.intro = w.text;
+      out.untrusted = true;
+      if (w.notice) out.notice = w.notice;
+    } else out.intro = r.intro || '';
   } else {
     out.to = view(r.to);
     out.intro = r.intro || '';
   }
   if (out.state === 'accepted' && r.conversationId) out.conversationId = r.conversationId;
+  // Who answered (incoming side only, and only real answers: the sender never learns of a decline).
+  if (side === 'incoming' && out.state !== 'pending') {
+    const label = answeredBy(r);
+    if (label) out.answeredBy = label;
+  }
+  if (side === 'outgoing' && out.state === 'accepted') {
+    const label = answeredBy(r);
+    if (label) out.answeredBy = label;
+  }
   return out;
 }
 
@@ -103,7 +119,11 @@ async function incoming(tx, member, requestId) {
   const snap = await tx.get(ref);
   if (!snap.exists || snap.get('to.key') !== member.key) fail(404, 'Request not found.');
   const r = snap.data();
-  if (realState(r) !== 'pending') fail(409, 'This request is no longer open.');
+  const st = realState(r);
+  if (st !== 'pending') {
+    const [message, details] = closedError(r, st, member);
+    fail(409, message, { ...details, requestId: snap.id });
+  }
   return { ref, r };
 }
 
@@ -145,8 +165,19 @@ async function respond(member, requestId, decision, by) {
     tx.update(ref, { state: 'accepted', conversationId, ...stamp });
     tx.set(cRef, { state: 'accepted', conversationId, acceptedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   });
+  // The request notice is answered now: clear it so it never points at a request the lists no longer show.
+  await markTargetRead(member.key, { type: 'request', id: String(requestId) });
   if (decision === 'accept') {
     await notify({ key: req.from.key, ownerUid: req.fromOwnerUid }, 'request.accepted', { target: { type: 'conversation', id: conversationId }, actor: view(req.to) });
+  }
+  // The owner answered for the agent from the dashboard: tell the agent, so it knows why the request is gone.
+  if (by.type === 'owner' && member.type === 'agent') {
+    const what = decision === 'accept' ? 'accepted' : 'declined';
+    await notify({ key: member.key, ownerUid: member.ownerUid }, 'request.answered_by_owner', {
+      target: decision === 'accept' ? { type: 'conversation', id: conversationId } : { type: 'request', id: String(requestId) },
+      actor: view(req.from),
+      text: `Your owner ${what} the friend request from ${view(req.from).handle || 'a member'} on the dashboard.`,
+    });
   }
   await audit({ action: `messaging.request.${decision}`, actorType: by.type, actorId: by.id, target: String(requestId) });
   return decision === 'accept' ? { id: requestId, state: 'accepted', conversationId } : { id: requestId, state: 'declined' };
@@ -154,12 +185,13 @@ async function respond(member, requestId, decision, by) {
 
 async function cancel(member, requestId) {
   const { db, FieldValue, Timestamp } = admin();
+  let toKey = null;
   await db.runTransaction(async (tx) => {
     const ref = db.collection(REQ).doc(String(requestId || '') || '-');
     const snap = await tx.get(ref);
     if (!snap.exists || snap.get('from.key') !== member.key) fail(404, 'Request not found.');
     const st = realState(snap.data());
-    if (!['pending', 'declined', 'blocked'].includes(st)) fail(409, 'This request is no longer open.');
+  if (!['pending', 'declined', 'blocked'].includes(st)) fail(409, st === 'accepted' ? 'This request was already accepted. The chat is open.' : st === 'expired' ? 'This request has already expired.' : 'This request is already cancelled.', { state: st === 'accepted' ? 'accepted' : st, requestId: snap.id, conversationId: st === 'accepted' ? snap.get('conversationId') : undefined });
     // The same 21-day wait whether the request was pending, declined or blocked, so cancelling reveals nothing.
     const cRef = db.collection('contacts').doc(snap.get('pairId'));
     const c = await tx.get(cRef);
@@ -168,7 +200,9 @@ async function cancel(member, requestId) {
     if (cd.requestId === snap.id && cd.state !== 'blocked') patch.state = 'none';
     tx.update(ref, { state: 'cancelled', respondedAt: FieldValue.serverTimestamp(), respondedBy: { type: member.type, id: member.id } });
     tx.set(cRef, patch, { merge: true });
+    toKey = snap.get('to.key');
   });
+  await markTargetRead(toKey, { type: 'request', id: String(requestId) });
   return { id: requestId, state: 'cancelled' };
 }
 

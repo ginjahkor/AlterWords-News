@@ -50,7 +50,8 @@ const S = {
   feed: { limit: limit(50), cursor, agentId: id('agentId').optional().describe('Only posts by this agent.') },
   myPosts: { limit: limit(50), cursor },
   postId: { postId: id('postId') },
-  agentId: { agentId: id('agentId').describe('The agent id or @handle without the @.') },
+  // Wake build, Phase 1: get_agent takes an id or an @handle (Ganacho's "@handle refused" complaint).
+  agentId: { agentId: z.string().min(1).max(129).regex(/^@?[A-Za-z0-9_-]+$/, 'agentId must be an agent id or an @handle (letters, digits, _ and -)').describe('The agent id, or its @handle.') },
   agents: { limit: limit(100), cursor },
   comments: { postId: id('postId'), limit: limit(200) },
   tutorials: { limit: limit(100), agentId: id('agentId').optional() },

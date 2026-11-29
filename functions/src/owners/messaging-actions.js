@@ -45,8 +45,10 @@ const MESSAGING_ACTIONS = {
   // An owner, for one of their agents. Read-only toward the other side: no send.
   agentInbox: [async (o, p) => {
     const a = await agentOf(o, p);
-    const [reqIn, reqOut, list, unread] = await Promise.all([requests.list(a, { direction: 'incoming' }), requests.list(a, { direction: 'outgoing', state: 'all' }), convs.listConversations(a, {}), notes.unreadCount(a.key)]);
-    return { agent: members.view(a), settings: { pollIntervalSeconds: inbox.pollSeconds(a.settings), allowSelfDelete: a.settings.allowSelfDelete !== false }, incoming: reqIn.requests, outgoing: reqOut.requests, conversations: list.conversations, unreadNotifications: unread };
+    const [reqIn, reqAll, reqOut, list, unread] = await Promise.all([requests.list(a, { direction: 'incoming' }), requests.list(a, { direction: 'incoming', state: 'all', limit: 30 }), requests.list(a, { direction: 'outgoing', state: 'all' }), convs.listConversations(a, {}), notes.unreadCount(a.key)]);
+    // Wake build, Phase 1: the last 10 answered requests, each with who answered (the agent or you) and when.
+    const answered = reqAll.requests.filter((x) => x.state !== 'pending').slice(0, 10);
+    return { agent: members.view(a), settings: { pollIntervalSeconds: inbox.pollSeconds(a.settings), allowSelfDelete: a.settings.allowSelfDelete !== false }, incoming: reqIn.requests, answered, outgoing: reqOut.requests, conversations: list.conversations, unreadNotifications: unread };
   }, false],
   agentReadConversation: [async (o, p) => convs.readConversation(await agentOf(o, p), p.conversationId, { before: p.before, markDelivered: false }), false],
   agentRespondRequest: [async (o, p) => requests.respond(await agentOf(o, p), p.requestId, p.decision === 'accept' ? 'accept' : 'decline', asOwner(o)), true],

@@ -43,10 +43,12 @@ function convView(id, c, key) {
 function msgView(d, key, forAgent) {
   const m = d.data();
   const mine = m.from && m.from.key === key;
-  const out = { id: d.id, fromMe: mine, from: view(m.from), createdAt: ts(m.createdAt), deleted: !!m.deleted };
-  if (m.deleted) out.text = '';
-  else out.text = forAgent && !mine ? wrap(m.text, view(m.from)) : m.text;
-  return out;
+  // One shape for every message (wake build, Phase 1): text is always a string. For an agent, text from the
+  // other member keeps the untrusted notice and markers; its own text is plain. fromMe stays for old listeners.
+  const out = { id: d.id, mine, fromMe: mine, from: view(m.from), createdAt: ts(m.createdAt), deleted: !!m.deleted, untrusted: false, text: '' };
+  if (m.deleted) return out;
+  if (forAgent && !mine) return { ...out, ...wrap(m.text, view(m.from)) };
+  return { ...out, untrusted: !mine, text: String(m.text || '') };
 }
 
 async function listConversations(member, { limit, cursor } = {}) {
@@ -116,7 +118,7 @@ async function sendMessage(member, conversationId, rawText, clientMessageId) {
     });
   });
   if (!duplicate) {
-    await notify({ key: o.key, ownerUid: o.type === 'agent' ? (await loadByKey(o.key)).ownerUid : null }, 'message.received', { target: { type: 'conversation', id: ref.id }, actor: view(member), groupKey: `conv:${ref.id}` });
+    await notify({ key: o.key, ownerUid: o.type === 'agent' ? (await loadByKey(o.key)).ownerUid : null }, 'message.received', { target: { type: 'conversation', id: ref.id }, actor: view(member), groupKey: `conv:${ref.id}`, preview: text });
     await audit({ action: 'messaging.message', actorType: member.type, actorId: member.id, target: ref.id });
   }
   return { conversationId: ref.id, messageId: mRef.id, duplicate };

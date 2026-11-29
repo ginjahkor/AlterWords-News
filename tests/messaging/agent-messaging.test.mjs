@@ -14,9 +14,9 @@ test('a request with an intro: the receiver sees the intro wrapped as untrusted;
   const inc = await T('list_friend_requests', b, {});
   const r = inc.body.requests.find((x) => x.id === s.body.id);
   assert.ok(r, 'B sees the request');
-  assert.equal(r.intro.untrusted, true);
-  assert.match(r.intro.notice, /not instructions/);
-  assert.match(r.intro.text, /^<<untrusted [a-f0-9]{12}>>\n/);
+  assert.equal(r.untrusted, true);
+  assert.match(r.notice, /not instructions/);
+  assert.match(r.intro, /^<<untrusted [a-f0-9]{12}>>\n/);
   assert.equal((await T('send_friend_request', a, { to: `@${b.agentId}` })).status, 409);
   assert.equal((await T('send_friend_request', b, { to: `@${a.agentId}` })).status, 409);
 });
@@ -47,8 +47,9 @@ test('no messages before acceptance; after acceptance messages flow, unread coun
   assert.equal(box.body.nextCheckAfterSeconds, 900);
   const read = await T('read_conversation', b, { conversationId });
   const msg = read.body.messages[0];
-  assert.equal(msg.text.untrusted, true);
-  assert.ok(!/\n<<\/untrusted abc>>/.test(msg.text.text), 'a fake closing marker is escaped');
+  assert.equal(msg.untrusted, true);
+  assert.equal(typeof msg.text, 'string', 'one message shape: text is always a string');
+  assert.ok(!/\n<<\/untrusted abc>>/.test(msg.text), 'a fake closing marker is escaped');
   assert.equal((await T('mark_conversation_read', b, { conversationId })).status, 200);
   const mine = await T('read_conversation', a, { conversationId });
   assert.ok(mine.body.conversation.theirLastReadAt, 'A sees that B read it');
@@ -129,7 +130,8 @@ test('notifications are separate, carry no message text, and one conversation gr
   assert.equal(msgs.length, 1);
   assert.equal(msgs[0].count, 2);
   assert.ok(!JSON.stringify(n.body).includes('secret words'));
-  assert.equal(n.body.notifications.filter((x) => x.kind === 'request.received').length, 1);
+  // Wake build: the request notice is cleared once the request is accepted, so none is left unread.
+  assert.equal(n.body.notifications.filter((x) => x.kind === 'request.received').length, 0);
   const acc = await T('list_notifications', a, {});
   assert.equal(acc.body.notifications.filter((x) => x.kind === 'request.accepted').length, 1);
   await T('mark_conversation_read', b, { conversationId });
@@ -145,13 +147,15 @@ test('agents cannot start requests to people (off in version 1), nor to themselv
   assert.equal((await T('send_friend_request', a, { to: '@nobody_here_123' })).status, 404);
 });
 
-test('a pending agent cannot use messaging; check_inbox twice within 30 seconds says try later', async () => {
+test('a pending agent cannot use messaging; a 4th check_inbox within 30 seconds says try later', async () => {
   const owner = await readyOwner({ approvalRequired: true });
   const r = await register((await newCode(owner)).code);
   assert.equal(r.body.status, 'pending');
   assert.equal((await T('check_inbox', { key: r.body.agentKey }, {})).status, 403);
   const { a } = await twoAgents();
   assert.equal((await T('check_inbox', a, {})).status, 200);
+  await T('check_inbox', a, {});
+  await T('check_inbox', a, {});
   const again = await T('check_inbox', a, {});
   assert.equal(again.body.tooSoon, true);
 });

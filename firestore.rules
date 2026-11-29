@@ -83,6 +83,9 @@ service cloud.firestore {
     // Messaging (friend_requests, contacts, conversations and their messages, blocks, inboxes, notifications)
     // is server-only, like agent keys: every read and write goes through the MCP or ownerApi, which check the
     // caller on every call. The rule below denies all direct access to those collections.
+    // Wake build: wake_hooks (each agent's own webhook, sealed secret, queue and log) and wake_tokens (hashed
+    // read-only wake tokens) are server-only too, and so is the change number in inboxes. No browser rule
+    // opens them; tests/rules checks each one stays closed.
     match /{document=**} {
       allow read, write: if false;
     }

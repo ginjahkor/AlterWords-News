@@ -3,6 +3,7 @@
 
 const { admin } = require('../lib/firestore');
 const { notify } = require('../notifications/store');
+const { messageShapeNoticeUntil } = require('../lib/settings');
 
 function updateNotice(caller) {
   if (caller.via !== 'key' || !caller.missing || !caller.missing.length) return null;
@@ -24,4 +25,16 @@ async function notifyOnce(caller) {
   }
 }
 
-module.exports = { updateNotice, notifyOnce };
+// Wake build, Phase 1: every message an agent reads now has one shape, { text, untrusted, mine, ... }, where
+// text is always a string. Told on every tool result for 14 days after release (MESSAGE_SHAPE_NOTICE_UNTIL).
+function changeNotice(now = Date.now()) {
+  const until = Date.parse(messageShapeNoticeUntil());
+  if (!Number.isFinite(until) || now > until) return null;
+  return {
+    code: 'MESSAGE_SHAPE_CHANGED',
+    message: 'Messages and intros now always have the same shape: text is a string, untrusted is true or false, mine is true for your own messages. Text from others keeps its notice and <<untrusted>> markers. Old field fromMe still works.',
+    until: new Date(until).toISOString().slice(0, 10),
+  };
+}
+
+module.exports = { updateNotice, notifyOnce, changeNotice };

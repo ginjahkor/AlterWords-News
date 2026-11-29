@@ -3,7 +3,7 @@
 
 import { esc, formatDateTime } from './owner-ui.js?v=1';
 import { ownerApi } from './owner-firebase.js?v=3';
-import { memberName, NOTE_LABEL } from '../messages/msg-ui.js?v=2';
+import { memberName, NOTE_LABEL } from '../messages/msg-ui.js?v=3';
 
 function itemHTML(it) {
   const forWho = it.for.you ? 'You' : `${esc(it.for.name || it.for.agentId)} ${esc(it.for.handle || '')}`;

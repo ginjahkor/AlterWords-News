@@ -17,6 +17,8 @@ const { MESSAGING_ACTIONS } = require('../owners/messaging-actions');
 const { messagingEnabled } = require('../lib/settings');
 const overview = require('../owners/overview');
 const { agentRelation } = require('../owners/relation');
+const { WAKE_ACTIONS } = require('../owners/wake');
+const { WAKE_SECRET_KEY } = require('../lib/seal');
 
 const OWNER_LIMITS = {
   perMinute: { limit: 120, windowSec: 60 }, // a dashboard load is now one batched call (dashboard)
@@ -53,9 +55,10 @@ const ACTIONS = {
   talkingTo: [async (o) => overview.talkingTo(o), false],
   agentRelation: [async (o, p) => agentRelation(o, p), false],
   ...MESSAGING_ACTIONS,
+  ...WAKE_ACTIONS,
 };
 
-module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GET', 'POST'], region: 'africa-south1' }, async (req, res, params) => {
+module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GET', 'POST'], region: 'africa-south1', secrets: [WAKE_SECRET_KEY] }, async (req, res, params) => {
   if (req.method === 'GET') {
     if (params.action !== 'publicOwner') fail(400, 'Unknown read.');
     await checkLimits([rule('owner_public_ip', clientIp(req), OWNER_LIMITS.publicIpPerMinute)]);

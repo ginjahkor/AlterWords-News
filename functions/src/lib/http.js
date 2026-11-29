@@ -94,9 +94,10 @@ function sendError(res, err, name) {
 // Wraps a handler as a v2 HTTPS function with our own CORS (not cors:true) and the method check.
 // opts.timeoutSeconds is passed to the function. Every function runs in africa-south1, next to the database
 // (the us-central1 functions were moved or closed on Nov 22, 2026).
-function endpoint(name, { corsMode = 'any', methods = ['GET', 'POST'], region, timeoutSeconds, memory, raw = false } = {}, handler) {
-  const fnOpts = { cors: false, maxInstances: 10, region: region || 'africa-south1' };
+function endpoint(name, { corsMode = 'any', methods = ['GET', 'POST'], region, timeoutSeconds, memory, raw = false, secrets, maxInstances } = {}, handler) {
+  const fnOpts = { cors: false, maxInstances: maxInstances || 10, region: region || 'africa-south1' };
   if (memory) fnOpts.memory = memory;
+  if (secrets) fnOpts.secrets = secrets;
   if (timeoutSeconds) fnOpts.timeoutSeconds = timeoutSeconds;
   return onRequest(fnOpts, async (req, res) => {
     applyCors(req, res, corsMode);

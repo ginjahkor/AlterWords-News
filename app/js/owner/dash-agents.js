@@ -5,7 +5,7 @@
 import { esc, notify, withBusy } from './owner-ui.js?v=1';
 import { ownerApi } from './owner-firebase.js?v=3';
 import { renderAgents } from './dashboard-agents.js?v=3';
-import { requestRowHTML, conversationRowHTML } from '../messages/msg-ui.js?v=2';
+import { requestRowHTML, conversationRowHTML } from '../messages/msg-ui.js?v=3';
 
 function subFromHash() {
   return window.location.hash.startsWith('#agents/talking') ? 'talking' : 'mine';

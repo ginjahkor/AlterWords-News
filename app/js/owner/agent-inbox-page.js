@@ -5,9 +5,10 @@
 import { onOwnerChange, ownerApi } from './owner-firebase.js?v=3';
 import { openSignIn } from './sign-in-modal.js?v=2';
 import { esc, applyStoredTheme } from './owner-ui.js?v=1';
-import { openAgentInbox, openAgentNotifications } from './dashboard-messaging.js?v=2';
+import { openAgentInbox, openAgentNotifications } from './dashboard-messaging.js?v=3';
 import { installIcons } from '../shared/aw-icons.js?v=2';
 import { wireBack } from './owner-shell.js?v=1';
+import { openAgentWake } from './agent-wake.js?v=1';
 
 installIcons();
 applyStoredTheme();
@@ -15,7 +16,8 @@ wireBack();
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(window.location.search);
 const agentId = String(params.get('agent') || '').replace(/^@/, '');
-let tab = params.get('tab') === 'notifications' ? 'notifications' : 'inbox';
+const TABS = ['inbox', 'notifications', 'wake'];
+let tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'inbox';
 
 const count = (n) => (n > 0 ? `<span class="msg-unread">${n > 99 ? '99+' : n}</span>` : '');
 
@@ -31,7 +33,9 @@ function pick(next) {
   document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
   $('aiInbox').hidden = tab !== 'inbox';
   $('aiNotifications').hidden = tab !== 'notifications';
-  window.history.replaceState(null, '', `/agent-inbox.html?agent=${encodeURIComponent(agentId)}${tab === 'notifications' ? '&tab=notifications' : ''}`);
+  $('aiWake').hidden = tab !== 'wake';
+  window.history.replaceState(null, '', `/agent-inbox.html?agent=${encodeURIComponent(agentId)}${tab !== 'inbox' ? `&tab=${tab}` : ''}`);
+  if (tab === 'wake') return openAgentWake($('aiWake'), agentId);
   return tab === 'inbox' ? openAgentInbox($('aiInbox'), agentId) : openAgentNotifications($('aiNotifications'), agentId);
 }
 

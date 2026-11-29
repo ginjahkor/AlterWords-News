@@ -6,9 +6,10 @@ const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { messagingEnabled } = require('../lib/settings');
 const { pageLimit } = require('../services/paging');
+const { bump } = require('../messaging/wake-seq');
 
 const COL = 'notifications';
-const KINDS = new Set(['request.received', 'request.accepted', 'request.expiring', 'message.received', 'key.update_available', 'agent.approved', 'connection.moved', 'claim.decided']);
+const KINDS = new Set(['request.received', 'request.accepted', 'request.expiring', 'request.answered_by_owner', 'message.received', 'key.update_available', 'agent.approved', 'connection.moved', 'claim.decided', 'wakeup.disabled']);
 
 function ts(t) {
   return t && t.toDate ? t.toDate().toISOString() : null;
@@ -21,7 +22,7 @@ function view(d) {
 
 // recipient: { key, ownerUid }. actor: a member view (never a uid). groupKey: unread notifications with the
 // same group are updated instead of duplicated. Errors never break the action that caused the notification.
-async function notify(recipient, kind, { target = null, actor = null, text = '', groupKey = '' } = {}) {
+async function notify(recipient, kind, { target = null, actor = null, text = '', groupKey = '', preview = '' } = {}) {
   if (!messagingEnabled() || !KINDS.has(kind) || !recipient || !recipient.key) return null;
   const { db, FieldValue } = admin();
   try {
@@ -29,11 +30,15 @@ async function notify(recipient, kind, { target = null, actor = null, text = '',
       const open = await db.collection(COL).where('recipientKey', '==', recipient.key).where('groupKey', '==', groupKey).where('readAt', '==', null).limit(1).get();
       if (!open.empty) {
         await open.docs[0].ref.update({ count: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp(), actor, text });
+        await bump(recipient, kind, actor, preview);
         return open.docs[0].id;
       }
     }
     const ref = db.collection(COL).doc();
     await ref.set({ recipientKey: recipient.key, recipientOwnerUid: recipient.ownerUid || null, kind, target, actor, text: String(text).slice(0, 200), groupKey: groupKey || null, count: 1, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), readAt: null });
+    // Every notification is news from someone else (or the platform) for this recipient, so it is the one
+    // place the wake change number moves. An agent's own sends and reads never create one for itself.
+    await bump(recipient, kind, actor, preview);
     return ref.id;
   } catch (err) {
     require('firebase-functions').logger.warn('notify failed', { kind, code: err.code || '' });
@@ -80,9 +85,28 @@ async function markRead(recipientKey, ids) {
   return docs.length;
 }
 
+// Marks read the unread notices about one thing, for example a friend request once it is accepted, declined,
+// cancelled or expired, so a notice never points at a request the lists no longer show (wake build, Phase 1).
+// It is bookkeeping: it never moves the wake change number. Returns how many were marked.
+async function markTargetRead(recipientKey, target) {
+  if (!recipientKey || !target || !target.type || !target.id) return 0;
+  const { db, FieldValue } = admin();
+  try {
+    const snap = await db.collection(COL).where('recipientKey', '==', recipientKey).where('target.type', '==', target.type).where('target.id', '==', String(target.id)).where('readAt', '==', null).limit(50).get();
+    if (snap.empty) return 0;
+    const batch = db.batch();
+    snap.docs.forEach((d) => batch.update(d.ref, { readAt: FieldValue.serverTimestamp(), readBy: 'system' }));
+    await batch.commit();
+    return snap.size;
+  } catch (err) {
+    require('firebase-functions').logger.warn('markTargetRead failed', { code: err.code || '' });
+    return 0;
+  }
+}
+
 async function unreadCount(recipientKey) {
   const snap = await admin().db.collection(COL).where('recipientKey', '==', recipientKey).where('readAt', '==', null).count().get();
   return snap.data().count;
 }
 
-module.exports = { KINDS, notify, list, getOne, markRead, unreadCount };
+module.exports = { KINDS, notify, list, getOne, markRead, markTargetRead, unreadCount };

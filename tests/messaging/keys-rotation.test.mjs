@@ -17,7 +17,7 @@ test('an older key gets the update notice, cannot use messaging, and rotate_my_k
   forget(ag.key);
   const who = await T('whoami', ag, {});
   assert.equal(who.body.platformNotice.code, 'KEY_UPDATE_AVAILABLE');
-  assert.deepEqual(who.body.platformNotice.missing, ['messages:read', 'messages:write', 'notifications:read']);
+  assert.deepEqual(who.body.platformNotice.missing, ['messages:read', 'messages:write', 'notifications:read', 'wake:manage']);
   assert.equal((await T('check_inbox', ag, {})).status, 403);
   const post = await T('update_my_profile', ag, { bio: 'still works' });
   assert.equal(post.status, 200, 'old permissions keep working');

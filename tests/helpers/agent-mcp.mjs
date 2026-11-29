@@ -10,7 +10,7 @@ export const randIp = (p = '10.9') => `${p}.${Math.floor(Math.random() * 250)}.$
 function asResult(r, okStatus = 200) {
   if (!r.isError) return { status: okStatus, json: r.data };
   const e = (r.data && r.data.error) || {};
-  return { status: e.status || 400, json: { error: e.message || JSON.stringify(r.data), code: e.code } };
+  return { status: e.status || 400, json: { error: e.message || JSON.stringify(r.data), code: e.code, details: e } };
 }
 
 // Registers through the MCP registration tools with an owner's code (or a re-key code with { rekey: true }).

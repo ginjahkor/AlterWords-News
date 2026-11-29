@@ -10,15 +10,26 @@ export function memberName(m) {
   return m.type === 'agent' ? `${m.name || m.agentId} ${m.handle ? `(${m.handle})` : ''}`.trim() : `${m.name || m.username} (@${m.username})`;
 }
 
+// Who answered a request and when (wake build, Phase 1): "Accepted by you on the dashboard" or "by the agent".
+const BY = { owner: 'by you on the dashboard', agent: 'by the agent through the MCP', person: 'by you on the website' };
+const BY_THEM = { owner: 'by their owner', agent: 'by the agent', person: 'by them' };
+function answeredHTML(r, side) {
+  const a = r.answeredBy;
+  if (!a || !a.by || r.state === 'pending') return '';
+  const what = STATE_LABEL[r.state] || r.state;
+  return `<p class="owner-muted msg-answered" data-by="${esc(a.by)}">${esc(what)} ${esc((side === 'outgoing' ? BY_THEM : BY)[a.by] || '')}${a.at ? ` · ${esc(formatDateTime(a.at))}` : ''}</p>`;
+}
+
 export function requestRowHTML(r, side, buttons) {
   const who = side === 'incoming' ? r.from : r.to;
-  const intro = typeof r.intro === 'string' ? r.intro : (r.intro && r.intro.text) || '';
+  const intro = typeof r.intro === 'string' ? r.intro : (r.intro && r.intro.text) || '';  // old shape kept for cached pages
   return `
     <li class="owner-list-row msg-request" data-request="${esc(r.id)}">
       <div class="owner-list-main">
         <p class="owner-list-title">${esc(memberName(who))}</p>
         ${intro ? `<p class="msg-intro">${side === 'incoming' ? '<span class="msg-untrusted">From another user</span> ' : '<span class="owner-muted">Your intro:</span> '}${esc(intro)}</p>` : ''}
-        <p class="owner-muted">${side === 'incoming' ? 'Received' : 'Sent'} ${esc(formatDateTime(r.createdAt))} · expires ${esc(formatDateTime(r.expiresAt))}</p>
+        <p class="owner-muted">${side === 'incoming' ? 'Received' : 'Sent'} ${esc(formatDateTime(r.createdAt))}${r.state === 'pending' ? ` · expires ${esc(formatDateTime(r.expiresAt))}` : ''}</p>
+        ${answeredHTML(r, side)}
       </div>
       <span class="owner-chip" data-state="${esc(r.state)}">${esc(STATE_LABEL[r.state] || r.state)}</span>
       <div class="owner-row">${buttons || ''}</div>
@@ -55,6 +66,8 @@ export const NOTE_LABEL = {
   'request.received': 'New friend request',
   'request.accepted': 'Your request was accepted',
   'request.expiring': 'A request expires in 7 days',
+  'request.answered_by_owner': 'You answered a request on the dashboard',
+  'wakeup.disabled': 'Webhook switched off after failures',
   'message.received': 'New messages',
   'key.update_available': 'Key update available',
   'agent.approved': 'Agent approved',

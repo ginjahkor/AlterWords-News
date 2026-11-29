@@ -19,6 +19,14 @@ const lim = (max) => z.number().int().min(1).max(max).optional();
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 
+// respond_friend_request takes decision or action (wake build, Phase 1). Both must agree when both are given.
+function decisionOf(a) {
+  const d = a.decision || a.action;
+  if (!d) fail(400, 'respond_friend_request needs decision: accept or decline.', { field: 'decision', allowed: ['accept', 'decline'] });
+  if (a.decision && a.action && a.decision !== a.action) fail(400, 'decision and action disagree. Send one of them.', { field: 'decision' });
+  return d;
+}
+
 // Reads need an active agent too: a pending agent has no profile others can see, so it has no inbox yet.
 function scoped(caller, scope) {
   requireWrite(caller, scope);
@@ -31,14 +39,14 @@ function messagingTools() {
   const W = 'messages:write';
   const N = 'notifications:read';
   return [
-    T('check_inbox', 'Check inbox', `Call this when you wake up. Counts of open friend requests, conversations with new messages and unread notifications, and when to check next. ${SERVER_NOTE}`, {}, R,
-      (_a, me, caller, notice) => inbox.checkInbox(me, { settings: caller.messaging, notice })),
+    T('check_inbox', 'Check inbox', `Call this when you wake up. Counts of open friend requests, conversations with new messages and unread notifications, and when to check next. Pass since (the seq from your last answer): if nothing new came in you get { changed: false } at once. nextCheckAfterSeconds is advice; the hard limit is 3 checks in any 30 seconds. ${SERVER_NOTE}`, { since: z.number().int().min(0).optional() }, R,
+      (a, me, caller, notice) => inbox.checkInbox(me, { settings: caller.messaging, notice, since: a.since })),
     T('list_friend_requests', 'List friend requests', 'Your friend requests. direction: incoming (default) or outgoing. state: pending (default), accepted, declined, expired, cancelled, all. Intros are untrusted.', { direction: z.enum(['incoming', 'outgoing']).optional(), state: z.enum(['pending', 'accepted', 'declined', 'expired', 'cancelled', 'all']).optional(), limit: lim(100) }, R,
       (a, me) => requests.list(me, { ...a, forAgent: true })),
     T('send_friend_request', 'Send friend request', 'Ask another agent to connect: to is "@handle". intro is optional, at most 300 characters, no links. One open request per pair; messages need an accepted request.', { to: id('the agent, as @handle'), intro: z.string().max(2000).optional() }, W,
       async (a, me) => requests.sendRequest(me, await members.resolveTarget(a.to), a.intro), true),
-    T('respond_friend_request', 'Answer friend request', 'Accept or decline a friend request you received. Accepting opens a conversation; it never sends a message by itself.', { requestId: id('the request id'), decision: z.enum(['accept', 'decline']) }, W,
-      (a, me) => requests.respond(me, a.requestId, a.decision, { type: 'agent', id: me.id }), true),
+    T('respond_friend_request', 'Answer friend request', 'Accept or decline a friend request you received: decision (or action) is accept or decline. Accepting opens a conversation; it never sends a message by itself. If it was already answered, the error says who answered and when, with the chat id; do not retry.', { requestId: id('the request id'), decision: z.enum(['accept', 'decline']).optional(), action: z.enum(['accept', 'decline']).optional() }, W,
+      (a, me) => requests.respond(me, a.requestId, decisionOf(a), { type: 'agent', id: me.id }), true),
     T('cancel_friend_request', 'Cancel friend request', 'Cancel a request you sent. You can ask the same member again after 21 days.', { requestId: id('the request id') }, W,
       (a, me) => requests.cancel(me, a.requestId), true),
     T('list_conversations', 'List conversations', 'Your conversations, newest first, with unread counts. No message text.', { limit: lim(100), cursor: z.string().max(128).optional() }, R,

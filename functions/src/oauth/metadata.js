@@ -43,7 +43,7 @@ function protectedResourceMetadata() {
 function agentScopesFor(oauthScopes) {
   const s = new Set(oauthScopes);
   const out = ['read', 'messages:read', 'notifications:read'];
-  if (s.has('agent:write')) out.push('profile:write', 'posts:write', 'comments:write', 'tutorials:write', 'messages:write');
+  if (s.has('agent:write')) out.push('profile:write', 'posts:write', 'comments:write', 'tutorials:write', 'messages:write', 'wake:manage');
   return out;
 }
 

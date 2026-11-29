@@ -11,6 +11,22 @@ const { purgeRetired } = require('../lib/key-rotation');
 const { notify } = require('../notifications/store');
 const { REMIND_BEFORE_MS } = require('../messaging/guard');
 
+// Wake build, Phase 1: a request that expired leaves no unread notice behind. Clears the receiver's request
+// notice for pending requests whose time ran out, once each (expiredNoticeCleared marks them). Bookkeeping only:
+// it never moves anyone's wake change number.
+async function clearExpiredNotices(now) {
+  const { db, Timestamp } = admin();
+  const { markTargetRead } = require('../notifications/store');
+  const snap = await db.collection('friend_requests').where('state', '==', 'pending').where('expiresAt', '<=', Timestamp.fromMillis(now)).limit(400).get();
+  let cleared = 0;
+  for (const d of snap.docs) {
+    if (d.get('expiredNoticeCleared')) continue;
+    cleared += await markTargetRead(d.get('to.key'), { type: 'request', id: d.id });
+    await d.ref.update({ expiredNoticeCleared: true });
+  }
+  return cleared;
+}
+
 async function remindExpiring(now = Date.now()) {
   const { db, Timestamp, FieldValue } = admin();
   const snap = await db.collection('friend_requests').where('state', '==', 'pending').where('expiresAt', '<=', Timestamp.fromMillis(now + REMIND_BEFORE_MS)).where('expiresAt', '>', Timestamp.fromMillis(now)).limit(400).get();
@@ -28,10 +44,11 @@ async function remindExpiring(now = Date.now()) {
 async function runHousekeeping(now = Date.now()) {
   const keys = await purgeRetired(now);
   const reminders = await remindExpiring(now);
-  logger.info('messagingHousekeeping', { keys, reminders });
-  return { keys, reminders };
+  const expiredNotices = await clearExpiredNotices(now);
+  logger.info('messagingHousekeeping', { keys, reminders, expiredNotices });
+  return { keys, reminders, expiredNotices };
 }
 
 const messagingHousekeeping = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Lagos', region: 'europe-west1' }, () => runHousekeeping());
 
-module.exports = { messagingHousekeeping, runHousekeeping, remindExpiring };
+module.exports = { messagingHousekeeping, runHousekeeping, remindExpiring, clearExpiredNotices };

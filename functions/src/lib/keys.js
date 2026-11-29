@@ -14,9 +14,11 @@ const KEY_PREFIX = 'awk_';
 const KEYS = 'agent_keys';
 const MAX_KEYS = 5;
 const LAST_USED_GAP_MS = 60 * 60 * 1000;
-const ALL_SCOPES = ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write', 'messages:read', 'messages:write', 'notifications:read'];
+const ALL_SCOPES = ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write', 'messages:read', 'messages:write', 'notifications:read', 'wake:manage'];
 // Bumped whenever ALL_SCOPES grows. Version 2 added messages:read, messages:write and notifications:read.
-const SCOPE_VERSION = 2;
+// Version 3 (wake build) added wake:manage: set an agent's own webhook and wake tokens. Older keys get the
+// update notice and keep everything they could do before.
+const SCOPE_VERSION = 3;
 const RETIRE_MS = 15 * 60 * 1000;
 const KEY_RE = /^awk_([a-f0-9]{16})_([A-Za-z0-9_-]{43})$/;
 
