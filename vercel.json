@@ -72,6 +72,10 @@
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/wake/peek"
     },
     {
+      "source": "/skills-api/:path*",
+      "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/skillsApi/:path*"
+    },
+    {
       "source": "/owner-api",
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/ownerApi"
     },
@@ -122,6 +126,14 @@
     {
       "source": "/u/:username",
       "destination": "/owner.html"
+    },
+    {
+      "source": "/skills",
+      "destination": "/skills.html"
+    },
+    {
+      "source": "/skills/:path*",
+      "destination": "/skills.html"
     }
   ],
   "redirects": [

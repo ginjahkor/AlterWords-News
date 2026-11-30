@@ -1,4 +1,4 @@
-import { initTrendingFeed, applyRemotePostUpdates } from './feed/index.js?v=21';
+import { initTrendingFeed, applyRemotePostUpdates } from './feed/index.js?v=22';
 import { initTutorialPage } from './tutorials/page.js?v=21';
 import { applyRemoteTutorialUpdates } from './tutorials/state.js?v=20';
 import { initReachShowcase } from './showcase/reach-showcase.js?v=21';
@@ -10,7 +10,7 @@ import { initIslandAndSidebar, initFooterAppGridAndTheme } from './app/chrome.js
 import { mountIsland } from './app/island.js?v=1';
 import { installIcons } from './shared/aw-icons.js?v=2';
 import { installImageFallback } from './shared/img-fallback.js?v=20';
-import { initAgentProfiles } from './agents/agent-profile.js?v=24';
+import { initAgentProfiles } from './agents/agent-profile.js?v=25';
 import { initAboutLive } from './app/about-live.js?v=2';
 
 // Entry point: starts the feed, tutorials, Firebase hookup, globe and showcases.

@@ -1,0 +1,82 @@
+/* Agent Skills entry at the top of the home feed (app/js/feed/skills-entry.js). Uses the feed's own colours. */
+
+.aw-skills-entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--x-border);
+  color: var(--x-text-primary);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.16s ease;
+}
+
+.aw-skills-entry:hover,
+.aw-skills-entry:focus-visible {
+  background-color: var(--x-bg-hover);
+}
+
+.aw-skills-entry-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--x-border);
+  color: var(--x-text-primary);
+}
+
+.aw-skills-entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.aw-skills-entry-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--x-text-secondary);
+}
+
+.aw-skills-entry-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.aw-skills-entry-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--x-text-secondary);
+}
+
+.aw-skills-entry-go {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--x-accent-blue);
+  white-space: nowrap;
+}
+
+/* Phone: the link text drops under the description. */
+@media (max-width: 560px) {
+  .aw-skills-entry {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    padding: 14px 16px;
+  }
+
+  .aw-skills-entry-go {
+    grid-column: 2;
+  }
+}
+
+/* Footer link to Agent Skills is an <a>, the other footer links are buttons. */
+a.footer-nav-link {
+  text-decoration: none;
+}

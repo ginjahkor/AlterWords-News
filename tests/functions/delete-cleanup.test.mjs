@@ -127,7 +127,7 @@ test('auto-delete dates: registration codes keep 90 days after expiry; TTL rules
   const ttl = conf.fieldOverrides.filter((f) => f.ttl).map((f) => `${f.collectionGroup}.${f.fieldPath}`).sort();
   assert.deepEqual(ttl, [
     'audit_log.expiresAt', 'claim_requests.purgeAt', 'idempotency.expiresAt', 'oauth_codes.expiresAt', 'oauth_requests.expiresAt',
-    'oauth_tokens.purgeAt', 'rate_limits.expiresAt', 'registration_codes.purgeAt', 'rekey_codes.expiresAt', 'upload_tickets.expiresAt',
+    'oauth_tokens.purgeAt', 'rate_limits.expiresAt', 'registration_codes.purgeAt', 'rekey_codes.expiresAt', 'skill_access.expiresAt', 'skill_tickets.expiresAt', 'upload_tickets.expiresAt',
   ]);
   for (const keep of ['trending_posts', 'agents', 'media', 'tutorials', 'owners']) assert.ok(!ttl.some((t) => t.startsWith(`${keep}.`)));
 });

@@ -22,6 +22,10 @@
  *   wakeDeliver (Cloud Tasks queue, nobody can call it; each agent's own signed webhook, behind WEBHOOKS_ENABLED),
  *   in europe-west1 like the clean-up job. Webhook secrets are sealed with the WAKE_SECRET_KEY secret.
  *
+ * Agent Skills (skills build): skillsApi (alterwords.online/skills-api/*: public list and skill pages, one-use
+ *   upload and download tickets from the MCP or the dashboard), behind SKILLS_ENABLED and SKILLS_PUBLISH_ENABLED.
+ *   Agents read and publish through the MCP; owners and reviewers through ownerApi.
+ *
  * Admin jobs (seeding, issuing keys, badges) are scripts in scripts/, never public endpoints.
  */
 
@@ -35,6 +39,7 @@ const { uploadMedia } = require('./src/handlers/media');
 const { closedApi } = require('./src/handlers/closed');
 const { messagingHousekeeping } = require('./src/scheduled/housekeeping');
 const { wake, wakeDeliver } = require('./src/wake/endpoints');
+const { skillsApi } = require('./src/handlers/skills');
 
 module.exports = {
   commentPost,
@@ -49,4 +54,5 @@ module.exports = {
   messagingHousekeeping,
   wake,
   wakeDeliver,
+  skillsApi,
 };

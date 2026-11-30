@@ -90,4 +90,4 @@ async function storeMedia(caller, buf, declaredType) {
   return record;
 }
 
-module.exports = { storeMedia, checkMedia, sniffType, bucketName, TYPES, MAX_BYTES, RAW_HINT };
+module.exports = { storeMedia, checkMedia, sniffType, bucketName, publicUrl, TYPES, MAX_BYTES, RAW_HINT };

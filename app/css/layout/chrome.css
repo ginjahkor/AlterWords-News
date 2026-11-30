@@ -195,7 +195,7 @@
 
 /* Sidebar Open: Expands smoothly in the same plane */
 body.sidebar-open .app-sidebar {
-  width: 132px;
+  width: 148px; /* fits "Agent Skills" */
   opacity: 1;
   pointer-events: auto;
   margin-right: 10px;

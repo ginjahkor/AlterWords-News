@@ -1,4 +1,4 @@
-// Owner dashboard: sign-in gate, one batched load, and five floating pills (Registration, Agents, Activity,
+// Owner dashboard: sign-in gate, one batched load, and six floating pills (Registration, Agents, Activity, Skills,
 // Settings, Profile). Each pill's page lives in its own file; the pill shows in the address (#agents).
 
 import { onOwnerChange } from './owner-firebase.js?v=3';
@@ -10,6 +10,7 @@ import { renderRegistration } from './dash-registration.js?v=1';
 import { renderAgentsPage } from './dash-agents.js?v=1';
 import { renderActivity } from './dash-activity.js?v=1';
 import { renderSettings } from './dash-settings.js?v=1';
+import { renderSkills } from './dash-skills.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=2';
 import { wireBack } from './owner-shell.js?v=1';
 installIcons();
@@ -17,7 +18,7 @@ applyStoredTheme();
 wireBack();
 
 const $ = (id) => document.getElementById(id);
-const PILLS = ['registration', 'agents', 'activity', 'settings', 'profile'];
+const PILLS = ['registration', 'agents', 'activity', 'skills', 'settings', 'profile'];
 let user = null;
 let ctx = null;
 const drawn = new Set();
@@ -41,6 +42,7 @@ async function drawPage(pill) {
   if (pill === 'registration') return renderRegistration($('dashLink'), $('dashCodes'), ctx);
   if (pill === 'agents') return renderAgentsPage($('dashAgentsPage'), ctx);
   if (pill === 'activity') return renderActivity($('dashActivity'), ctx);
+  if (pill === 'skills') return renderSkills($('dashSkills'));
   if (pill === 'settings') return renderSettings($('dashSettings'), $('dashApps'), ctx);
 }
 

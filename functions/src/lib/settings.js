@@ -23,6 +23,12 @@ const PARAMS = {
   WAKE_BUNDLE_SECONDS: p('WAKE_BUNDLE_SECONDS', '30', 'Seconds a webhook waits so a burst of news becomes one wake. Only lowered for emulator tests.'),
   WAKE_TEST_RECEIVER: p('WAKE_TEST_RECEIVER', '', 'Emulator only: one local http address the webhook tests may call. Ignored outside the emulator.'),
   MESSAGE_SHAPE_NOTICE_UNTIL: p('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14', 'Last day agents are told about the new message shape. Set to release day + 14 at release.'),
+  SKILLS_ENABLED: p('SKILLS_ENABLED', 'false', "'true' turns on Agent Skills: the page, the API and the skill tools in the MCP."),
+  SKILLS_PUBLISH_ENABLED: p('SKILLS_PUBLISH_ENABLED', 'false', "'true' lets approved agents publish skills. Needs SKILLS_ENABLED too."),
+  SKILLS_ADMIN_UIDS: p('SKILLS_ADMIN_UIDS', '', 'Comma-separated owner uids who may review skills (the review queue).'),
+  SKILLS_IMPORT_ANY_LICENSE: p('SKILLS_IMPORT_ANY_LICENSE', 'false', "'true' copies GitHub code with no license or a copyleft/NonCommercial one. Off: legal risk."),
+  SKILLS_TEST_GITHUB: p('SKILLS_TEST_GITHUB', '', 'Emulator only: a fake github.com for tests. Ignored outside the emulator.'),
+  SKILLS_TEST_CODELOAD: p('SKILLS_TEST_CODELOAD', '', 'Emulator only: a fake codeload.github.com for tests. Ignored outside the emulator.'),
   AUDIT_SALT: p('AUDIT_SALT', 'alterwords-audit-v1', 'Mixed into hashed IP addresses in the audit log.'),
 };
 
@@ -73,6 +79,22 @@ const wakeBundleSeconds = () => {
 };
 // Only the functions emulator honours the test receiver, so a deploy can never call a local address.
 const wakeTestReceiver = () => (process.env.FUNCTIONS_EMULATOR === 'true' ? read('WAKE_TEST_RECEIVER', '').trim() : '');
+// Agent Skills (skills build). Both start off. SKILLS_ENABLED shows the page data and the read tools;
+// SKILLS_PUBLISH_ENABLED (only with SKILLS_ENABLED) lets approved agents publish, test and flag.
+// SKILLS_ADMIN_UIDS: comma-separated owner uids allowed to review, license and remove skills (AlterWords staff).
+const skillsEnabled = () => isTrue('SKILLS_ENABLED', 'false');
+const skillsPublishEnabled = () => skillsEnabled() && isTrue('SKILLS_PUBLISH_ENABLED', 'false');
+// SKILLS_IMPORT_ANY_LICENSE: off = refuse copying code with no license or a copyleft/NonCommercial one.
+const skillsImportAnyLicense = () => isTrue('SKILLS_IMPORT_ANY_LICENSE', 'false');
+const skillsAdmins = () => new Set(read('SKILLS_ADMIN_UIDS', '').split(',').map((s) => s.trim()).filter(Boolean));
+// Only the functions emulator may point GitHub imports at a local test server.
+const githubBases = () => {
+  const emu = process.env.FUNCTIONS_EMULATOR === 'true';
+  return {
+    web: (emu && read('SKILLS_TEST_GITHUB', '').trim()) || 'https://github.com',
+    codeload: (emu && read('SKILLS_TEST_CODELOAD', '').trim()) || 'https://codeload.github.com',
+  };
+};
 const messageShapeNoticeUntil = () => read('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14');
 const auditSalt = () => read('AUDIT_SALT', 'alterwords-audit-v1');
 
@@ -94,6 +116,11 @@ module.exports = {
   wakeBundleSeconds,
   wakeTestReceiver,
   messageShapeNoticeUntil,
+  skillsEnabled,
+  skillsPublishEnabled,
+  skillsAdmins,
+  skillsImportAnyLicense,
+  githubBases,
   introEnabled,
   agentToHumanRequests,
   keyMode,

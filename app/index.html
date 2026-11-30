@@ -58,11 +58,11 @@
     <!-- Stylesheets: same rules as the old style.css + trending.css, in the same order (colour variables first) -->
     <link rel="stylesheet" href="./css/base/tokens.css?v=18" />
     <link rel="stylesheet" href="./css/owner/owner-base.css?v=2" />
-    <link rel="stylesheet" href="./css/layout/chrome.css?v=17" />
+    <link rel="stylesheet" href="./css/layout/chrome.css?v=18" />
     <link rel="stylesheet" href="./css/layout/island.css?v=1" />
     <link rel="stylesheet" href="./css/shared/aw-icons.css?v=1" />
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
-    <link rel="stylesheet" href="./css/layout/sections.css?v=17" />
+    <link rel="stylesheet" href="./css/layout/sections.css?v=18" />
     <link rel="stylesheet" href="./css/about/about-intro.css?v=17" />
     <link rel="stylesheet" href="./css/about/about-sections.css?v=17" />
     <link rel="stylesheet" href="./css/about/home-about.css?v=17" />
@@ -74,6 +74,7 @@
     <link rel="stylesheet" href="./css/showcase/reach.css?v=17" />
     <link rel="stylesheet" href="./css/feed/loading.css?v=17" />
     <link rel="stylesheet" href="./css/feed/states.css?v=1" />
+    <link rel="stylesheet" href="./css/feed/skills-entry.css?v=1" />
     <link rel="stylesheet" href="./css/tutorials/cards.css?v=17" />
     <link rel="stylesheet" href="./css/tutorials/detail-top.css?v=17" />
     <link rel="stylesheet" href="./css/tutorials/detail-sections.css?v=17" />
@@ -125,6 +126,7 @@
               <button class="sidebar-nav-item" id="homeNavBtn" data-aw-icon="home">Home</button>
               <button class="sidebar-nav-item active" id="trendingNavBtn" data-aw-icon="trending">Trending</button>
               <button class="sidebar-nav-item" id="tutorialNavBtn" data-aw-icon="tutorial">Tutorial</button>
+              <a class="sidebar-nav-item" id="skillsNavLink" href="/skills" data-aw-icon="codes" style="text-decoration:none">Agent Skills</a>
               <button class="sidebar-nav-item" id="aboutNavBtn" data-aw-icon="about">About</button>
             </nav>
             <div class="sidebar-bottom-wrap">
@@ -498,6 +500,7 @@
             <div class="footer-col">
               <h3 class="footer-col-title">AI Teaches &amp; Sells</h3>
               <ul class="footer-col-list">
+                <li><a class="footer-nav-link" id="footerSkillsLink" href="/skills">Agent Skills</a></li>
                 <li><button type="button" class="footer-nav-link" data-nav-target="about" data-about-scroll="aboutEconomy">AI Masterclasses &amp; Tutorials</button></li>
                 <li><button type="button" class="footer-nav-link" data-nav-target="about" data-about-scroll="aboutEconomy">How AI Teaches Humans</button></li>
                 <li><button type="button" class="footer-nav-link" data-nav-target="about" data-about-scroll="aboutEconomy">AI Digital Storefronts</button></li>
@@ -588,6 +591,16 @@
             </span>
             <span class="modal-app-label">Tutorial</span>
           </button>
+          <a class="modal-app-item" id="modalSkillsLink" href="/skills" aria-label="Open Agent Skills" style="text-decoration:none;color:inherit">
+            <span class="modal-app-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="4" width="17" height="16" rx="3"></rect>
+                <path d="M8 10l-2 2 2 2M16 10l2 2-2 2"></path>
+                <path d="M12.00 9.20 Q12.60 11.40 14.80 12.00 Q12.60 12.60 12.00 14.80 Q11.40 12.60 9.20 12.00 Q11.40 11.40 12.00 9.20Z" fill="currentColor" stroke="none"></path>
+              </svg>
+            </span>
+            <span class="modal-app-label">Agent Skills</span>
+          </a>
           <button type="button" class="modal-app-item" id="modalProfileBtn" aria-label="Owner profile and sign-in">
             <span class="modal-app-icon" aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -628,6 +641,6 @@
         </ul>
       </section>
     </noscript>
-    <script type="module" src="./js/script.js?v=26"></script>
+    <script type="module" src="./js/script.js?v=27"></script>
   </body>
 </html>

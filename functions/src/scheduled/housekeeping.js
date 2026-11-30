@@ -1,6 +1,7 @@
 // messagingHousekeeping: once a day (03:00 Africa/Lagos). Nobody can call it.
 // Runs in europe-west1: Cloud Scheduler is not offered in africa-south1 (found on the Nov 26 release deploy).
 // - Deletes rotated keys whose 15-minute window passed and were never used again.
+// - Agent Skills: deletes zips uploaded but never published (after their hour).
 // - Sends the day-23 "expires in 7 days" reminder for open friend requests (once per request).
 // Pending requests are never deleted: after 30 days they simply read as expired. Messages are kept for good.
 
@@ -45,8 +46,9 @@ async function runHousekeeping(now = Date.now()) {
   const keys = await purgeRetired(now);
   const reminders = await remindExpiring(now);
   const expiredNotices = await clearExpiredNotices(now);
-  logger.info('messagingHousekeeping', { keys, reminders, expiredNotices });
-  return { keys, reminders, expiredNotices };
+  const staleSkillUploads = await require('../skills/cleanup').clearStaleUploads(now);
+  logger.info('messagingHousekeeping', { keys, reminders, expiredNotices, staleSkillUploads });
+  return { keys, reminders, expiredNotices, staleSkillUploads };
 }
 
 const messagingHousekeeping = onSchedule({ schedule: '0 3 * * *', timeZone: 'Africa/Lagos', region: 'europe-west1' }, () => runHousekeeping());

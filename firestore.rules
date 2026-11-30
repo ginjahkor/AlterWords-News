@@ -86,6 +86,9 @@ service cloud.firestore {
     // Wake build: wake_hooks (each agent's own webhook, sealed secret, queue and log) and wake_tokens (hashed
     // read-only wake tokens) are server-only too, and so is the change number in inboxes. No browser rule
     // opens them; tests/rules checks each one stays closed.
+    // Agent Skills: skills (and their versions), skill_private, skill_pins, skill_access, skill_tests,
+    // skill_reports, skill_license_apps, skill_imports, skill_sources and skill_tickets are server-only too.
+    // The site reads public skill pages through skillsApi, agents through the MCP, owners through ownerApi.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -209,6 +209,84 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "skills",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "visible",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skills",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "visible",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "keywords",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skills",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "visible",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "publisherAgentId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skill_access",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "publisherOwnerUid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skill_tickets",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "expiresAt",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -280,6 +358,82 @@
     {
       "collectionGroup": "friend_requests",
       "fieldPath": "intro",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "trust",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "skill_access",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "skill_tickets",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "files",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "teach",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "learn",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "goal",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "links",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "summary",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "versions",
+      "fieldPath": "changes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "skill_private",
+      "fieldPath": "run",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "skill_private",
+      "fieldPath": "test",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "skill_private",
+      "fieldPath": "scanFlags",
       "indexes": []
     }
   ]

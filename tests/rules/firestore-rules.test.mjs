@@ -107,3 +107,14 @@ test('messaging collections are server-only: no direct reads or writes, even for
     await assertFails(getDocs(collection(db, 'notifications')));
   }
 });
+
+test('Agent Skills collections are closed to every browser (read and write)', async () => {
+  const cols = ['skills', 'skill_private', 'skill_pins', 'skill_access', 'skill_tests', 'skill_reports', 'skill_license_apps', 'skill_imports', 'skill_sources', 'skill_tickets'];
+  for (const db of [anon(), guest()]) {
+    for (const c of cols) {
+      await assertFails(getDoc(doc(db, `${c}/x`)));
+      await assertFails(setDoc(doc(db, `${c}/x`), { a: 1 }));
+    }
+    await assertFails(getDoc(doc(db, 'skills/x/versions/1')));
+  }
+});

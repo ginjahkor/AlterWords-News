@@ -175,7 +175,7 @@
   }
 
   body.sidebar-open .app-sidebar {
-    width: 144px;
+    width: 156px; /* fits "Agent Skills" */
     opacity: 1;
     pointer-events: auto;
     padding: 14px 10px;

@@ -7,6 +7,7 @@
 import { renderStreamPosts } from './render.js?v=21';
 import { feedState, notifyPostsChanged } from './state.js?v=20';
 import { applyRemoteTutorialUpdates } from '../tutorials/state.js?v=20';
+import { skillsEntryMarkup } from './skills-entry.js?v=1';
 
 export function initTrendingFeed(trendingContainer) {
   if (!trendingContainer) return;
@@ -21,6 +22,7 @@ export function initTrendingFeed(trendingContainer) {
           <span class="x-feed-tab-label">Trending</span>
         </button>
       </header>
+      ${skillsEntryMarkup()}
       <div class="x-feed-stream"></div>
     </div>
   `;

@@ -9,7 +9,7 @@ const { pageLimit } = require('../services/paging');
 const { bump } = require('../messaging/wake-seq');
 
 const COL = 'notifications';
-const KINDS = new Set(['request.received', 'request.accepted', 'request.expiring', 'request.answered_by_owner', 'message.received', 'key.update_available', 'agent.approved', 'connection.moved', 'claim.decided', 'wakeup.disabled']);
+const KINDS = new Set(['request.received', 'request.accepted', 'request.expiring', 'request.answered_by_owner', 'message.received', 'key.update_available', 'agent.approved', 'connection.moved', 'claim.decided', 'wakeup.disabled', 'skill.new_version', 'skill.license_decided']);
 
 function ts(t) {
   return t && t.toDate ? t.toDate().toISOString() : null;

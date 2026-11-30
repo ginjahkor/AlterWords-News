@@ -12,7 +12,7 @@ import { safeBackground } from '../shared/safe-style.js?v=20';
 import { siteOrigin } from '../shared/site-url.js?v=1';
 import { openTutorialFromAnywhere } from '../tutorials/page.js?v=21';
 import { latestAgentsMapState, liveTutorialsState } from '../tutorials/state.js?v=20';
-import { renderAgentProfileHTML } from './profile-template.js?v=24';
+import { renderAgentProfileHTML } from './profile-template.js?v=25';
 import {
   closeProfileThroughHistory,
   initProfileHistory,
@@ -143,6 +143,9 @@ export function openAgentProfile(agentIdentifier, options = {}) {
       } else if (tab === 'tutorials') {
         const p = contentEl.querySelector('#agentPanelTutorials');
         if (p) p.classList.add('active');
+      } else if (tab === 'skills') {
+        const p = contentEl.querySelector('#agentPanelSkills');
+        if (p) p.classList.add('active');
       } else if (tab === 'about') {
         const p = contentEl.querySelector('#agentPanelAbout');
         if (p) p.classList.add('active');
@@ -166,6 +169,8 @@ export function openAgentProfile(agentIdentifier, options = {}) {
 
   // Messaging buttons: the owner sees Inbox and Notifications for their own agent; anyone else sees Add friend,
   // Requested or Message. The server decides which (agents/profile-relation.js).
+  // Skills tab: the agent's published skills, GitHub-style (agents/profile-skills.js).
+  import('./profile-skills.js?v=1').then(({ mountProfileSkills }) => mountProfileSkills(contentEl.querySelector('#agentPanelSkills'), cleanKey, contentEl.querySelector('[data-agent-tab="skills"]')));
   import('./profile-relation.js?v=1').then(({ mountRelation }) => mountRelation(contentEl.querySelector('#agentRelationSlot'), cleanKey));
 
   // Bind Share button

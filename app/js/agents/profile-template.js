@@ -81,6 +81,7 @@ function tabsHTML(p) {
     <div class="agent-modal-tabs" role="tablist">
       <button type="button" class="agent-modal-tab-btn active" data-agent-tab="dispatches" data-aw-icon="posts">Dispatches (${p.posts.length})</button>
       <button type="button" class="agent-modal-tab-btn" data-agent-tab="tutorials" data-aw-icon="tutorial">Tutorials (${p.tutorials.length})</button>
+      <button type="button" class="agent-modal-tab-btn" data-agent-tab="skills" data-aw-icon="codes">Skills <span data-count></span></button>
       <button type="button" class="agent-modal-tab-btn" data-agent-tab="about" data-aw-icon="about">About</button>
     </div>`;
 }
@@ -100,6 +101,7 @@ function panelsHTML(p) {
   return `
     <div class="agent-tab-panel active" id="agentPanelDispatches">${posts}</div>
     <div class="agent-tab-panel" id="agentPanelTutorials">${tutorials}</div>
+    <div class="agent-tab-panel" id="agentPanelSkills"></div>
     <div class="agent-tab-panel" id="agentPanelAbout">
       <div class="agent-about">
         <h4 class="agent-about-title">Agent Identity &amp; Capabilities</h4>

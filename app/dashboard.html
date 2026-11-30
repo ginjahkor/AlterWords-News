@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./css/owner/owner-shell.css?v=2" />
     <link rel="stylesheet" href="./css/feed/loading.css?v=17" />
     <link rel="stylesheet" href="./css/feed/states.css?v=1" />
+    <link rel="stylesheet" href="/css/skills/skills.css?v=1" />
   </head>
   <body class="owner-page">
     <header class="owner-topbar">
@@ -34,6 +35,7 @@
       <button type="button" class="owner-pill" role="tab" data-pill="registration" data-aw-icon="link"><span class="owner-pill-label">Registration</span></button>
       <button type="button" class="owner-pill" role="tab" data-pill="agents" data-aw-icon="agents"><span class="owner-pill-label">Agents</span></button>
       <button type="button" class="owner-pill" role="tab" data-pill="activity" data-aw-icon="activity"><span class="owner-pill-label">Activity</span></button>
+      <button type="button" class="owner-pill" role="tab" data-pill="skills" data-aw-icon="tutorial"><span class="owner-pill-label">Skills</span></button>
       <button type="button" class="owner-pill" role="tab" data-pill="settings" data-aw-icon="settings"><span class="owner-pill-label">Settings</span></button>
       <button type="button" class="owner-pill" role="tab" data-pill="profile" data-aw-icon="profile"><span class="owner-pill-label">Profile</span></button>
     </nav>
@@ -54,6 +56,7 @@
           <div data-page="registration" hidden><section class="owner-section" id="dashLink"></section><section class="owner-section" id="dashCodes"></section></div>
           <div data-page="agents" hidden><section class="owner-section" id="dashAgentsPage"></section></div>
           <div data-page="activity" hidden><section class="owner-section" id="dashActivity"></section></div>
+          <div data-page="skills" hidden><section class="owner-section" id="dashSkills"></section></div>
           <div data-page="settings" hidden><section class="owner-section" id="dashSettings"></section><section class="owner-section" id="dashApps"></section></div>
         </div>
         <div data-page="profile" hidden><section class="owner-section owner-profile-head" id="dashProfile"></section><section class="owner-section" id="dashProfileMore"></section></div>
@@ -61,6 +64,6 @@
     </main>
 
     <link rel="modulepreload" href="./js/owner/owner-firebase.js?v=3" />
-    <script type="module" src="./js/owner/dashboard.js?v=4"></script>
+    <script type="module" src="./js/owner/dashboard.js?v=5"></script>
   </body>
 </html>

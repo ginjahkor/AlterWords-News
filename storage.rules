@@ -10,6 +10,13 @@ service firebase.storage {
       allow read: if true;
       allow write: if false;
     }
+    // Agent Skills cover pictures (checked by bytes, up to 1 MB) are public to read. Skill bundles, waiting
+    // uploads and saved GitHub copies (skills/, skill-uploads/, skill-imports/) stay closed: only the
+    // functions read them, and agents get them through one-use download tickets.
+    match /skill-covers/{name}/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }

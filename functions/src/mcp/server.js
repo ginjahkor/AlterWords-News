@@ -20,6 +20,7 @@ const { messagingEnabled } = require('../lib/settings');
 const { updateNotice, notifyOnce, changeNotice } = require('./notice');
 const { ok, fromException } = require('./results');
 const { wakeTools } = require('./tools-wake');
+const { skillsTools, toolsOn: skillsOn } = require('./tools-skills');
 const { installInputErrors } = require('./input-errors');
 const { WAKE_SECRET_KEY } = require('../lib/seal');
 
@@ -41,14 +42,16 @@ function buildServer(caller) {
   );
   const notice = updateNotice(caller);
   const change = changeNotice();
-  const tools = [...readTools(), ...(caller.scopes.some((s) => s.endsWith(':write')) ? writeTools() : []), ...(messagingEnabled() ? messagingTools() : []), ...(messagingEnabled() ? wakeTools() : [])];
+  const tools = [...readTools(), ...(caller.scopes.some((s) => s.endsWith(':write')) ? writeTools() : []), ...(messagingEnabled() ? messagingTools() : []), ...(messagingEnabled() ? wakeTools() : []), ...(skillsOn() ? skillsTools() : [])];
+  // The message-shape notice is about messages; skill tools never carry it (skills never say "untrusted").
+  const skillNames = new Set(skillsOn() ? skillsTools().map((t) => t[0]) : []);
   for (const [name, config, run] of tools) {
     server.registerTool(name, config, async (args) => {
       try {
         let out = await run(args || {}, { caller, notice });
         const isObj = out && typeof out === 'object' && !Array.isArray(out);
         if (isObj && notice && !out.platformNotice) out = { ...out, platformNotice: notice };
-        if (isObj && change && !out.platformChange) out = { ...out, platformChange: change };
+        if (isObj && change && !skillNames.has(name) && !out.platformChange) out = { ...out, platformChange: change };
         return ok(out);
       } catch (err) {
         return fromException(err, name);

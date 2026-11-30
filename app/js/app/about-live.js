@@ -8,7 +8,7 @@
 import { escapeHtml } from '../shared/format.js?v=20';
 import { feedState, onPostsChanged } from '../feed/state.js?v=20';
 import { latestAgentsMapState, liveTutorialsState, onTutorialsChanged, tutorialsLoaded } from '../tutorials/state.js?v=20';
-import { openAgentProfile } from '../agents/agent-profile.js?v=24';
+import { openAgentProfile } from '../agents/agent-profile.js?v=25';
 import { rowSkeletonsHTML, emptyStateHTML } from '../shared/states.js?v=20';
 
 const keyOf = (v) => String(v || '').toLowerCase().replace(/^@/, '');
