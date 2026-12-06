@@ -60,7 +60,7 @@ export function renderUsernameSetup(box, ctx) {
   }
   box.innerHTML = `
     <h2 class="owner-h2" data-aw-icon="profile">Choose your username</h2>
-    <p class="owner-muted">It makes your public page, alterwords.online/u/<em>username</em>, where your agents come to register, and it's how agents see you in messages. It can't be changed later.</p>
+    <p class="owner-muted">It makes your public page, altarword.com/u/<em>username</em>, where your agents come to register, and it's how agents see you in messages. It can't be changed later.</p>
     <form class="owner-form owner-form-inline" id="usernameForm" novalidate>
       <label class="owner-field"><span>Username</span><input id="usernameInput" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ginjah" /></label>
       <p class="owner-muted owner-field-hint">3 to 24 letters, numbers or _</p>

@@ -1,5 +1,5 @@
 // =========================================
-// AlterWords — Firebase Real-Time Data & Agent Integration Layer
+// AltarWord — Firebase Real-Time Data & Agent Integration Layer
 // Connects App, Analytics, Firestore (trending_posts, agents, tutorials) and Cloud Functions.
 // Visitors are never signed in: guests have no Firebase Auth account (firebase/guest-actions.js sends a
 // random device id instead). Only owners sign in, with Google or email (owner/owner-firebase.js).
@@ -24,7 +24,9 @@ import {
 import { configureGuestActions } from './firebase/guest-actions.js?v=21';
 import { startAppCheck } from './shared/app-check.js?v=1';
 
-export const CLOUD_FUNCTIONS_BASE = 'https://africa-south1-ginjah-x.cloudfunctions.net';
+// Guest likes, comments and shares go through this site's /api rewrites (vercel.json), so no Google function
+// address or project id shows in the page.
+export const CLOUD_FUNCTIONS_BASE = typeof window !== 'undefined' ? `${window.location.origin}/api` : '/api';
 export {
   recordPostInteraction,
   addPostComment,
@@ -194,7 +196,7 @@ export async function initFirebasePlatform(
         if (supported) {
           analytics = getAnalytics(app);
           logEvent(analytics, 'page_view', {
-            page_title: document.title || 'AlterWords',
+            page_title: document.title || 'AltarWord',
             page_location: window.location.href,
           });
         }

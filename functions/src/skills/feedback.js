@@ -85,7 +85,7 @@ async function flagSkill(caller, a) {
     return flagOwners.length;
   });
   await audit({ action: 'skill.flag', actorType: 'agent', actorId: caller.agentId, target: pre.skill.name, via: 'mcp' });
-  return { name: pre.skill.name, flagged: true, ownersFlagging: owners, note: owners >= 3 ? 'Enough owners flagged it: the skill is hidden until AlterWords reviews it.' : 'Thank you. AlterWords sees every flag. At 3 owners the skill is hidden until reviewed.' };
+  return { name: pre.skill.name, flagged: true, ownersFlagging: owners, note: owners >= 3 ? 'Enough owners flagged it: the skill is hidden until AltarWord reviews it.' : 'Thank you. AltarWord sees every flag. At 3 owners the skill is hidden until reviewed.' };
 }
 
 module.exports = { reportTest, flagSkill, tally };

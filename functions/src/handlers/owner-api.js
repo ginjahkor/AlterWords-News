@@ -1,7 +1,7 @@
 // ownerApi: everything the owner dashboard does, one POST endpoint with an `action`, plus one public read.
 //   GET  ?action=publicOwner&username=...    the public owner page (no sign-in)
-//   POST { action, ... }                       signed-in owner actions (Firebase ID token and App Check, from alterwords.online)
-// Runs in africa-south1, next to the database. Reached at alterwords.online/owner-api through a rewrite.
+//   POST { action, ... }                       signed-in owner actions (Firebase ID token and App Check, from altarword.com)
+// Runs in africa-south1, next to the database. Reached at altarword.com/owner-api through a rewrite.
 
 const { endpoint, fail, clientIp } = require('../lib/http');
 const { requireOwner } = require('../lib/owner-auth');

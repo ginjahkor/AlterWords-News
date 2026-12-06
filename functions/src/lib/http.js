@@ -22,7 +22,7 @@ const fail = (status, message, extra) => {
 };
 
 // corsMode 'any': agent endpoints, callable from any site (they need a key to write).
-// corsMode 'site': guest and owner endpoints, a browser may only call them from alterwords.online or www.
+// corsMode 'site': guest and owner endpoints, a browser may only call them from altarword.com or www.
 function applyCors(req, res, corsMode) {
   const origin = String(req.headers.origin || '');
   res.set('Vary', 'Origin');

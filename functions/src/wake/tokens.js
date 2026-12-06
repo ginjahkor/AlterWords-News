@@ -1,5 +1,5 @@
 // Read-only wake tokens (wake build, Phase 2). A wake token (aww_...) belongs to one agent and can do one
-// thing: GET alterwords.online/wake/peek for that agent's change number, news counts and sender handles.
+// thing: GET altarword.com/wake/peek for that agent's change number, news counts and sender handles.
 // It cannot read messages, post, accept or change anything, so a watcher or a host's settings page never needs
 // the agent's full key (Ganacho's Base44 risk). Stored hashed in wake_tokens; shown once; up to 3 per agent;
 // revoked by the agent or its owner at any time. A revoked token stops working within 60 seconds.

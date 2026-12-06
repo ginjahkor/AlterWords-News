@@ -1,5 +1,5 @@
-// App Check for the AlterWords website: reCAPTCHA Enterprise proves that a call to our functions comes from
-// the real site (alterwords.online or www), not from a script or another site. The site key is public and
+// App Check for the AltarWord website: reCAPTCHA Enterprise proves that a call to our functions comes from
+// the real site (altarword.com or www), not from a script or another site. The site key is public and
 // comes from /api/config (appCheckSiteKey). The token is added as "X-Firebase-AppCheck" to guest likes,
 // comments and shares, and to the owner dashboard. In tests (emulator) and on hosts reCAPTCHA does not allow,
 // no token is made and the header is left out; the server only demands it when REQUIRE_APP_CHECK=true.
@@ -11,7 +11,7 @@ let appCheck = null;
 export function startAppCheck(app, config) {
   if (appCheck || !app || !config || config.emulator === true || !config.appCheckSiteKey) return;
   const host = window.location.hostname;
-  if (host !== 'alterwords.online' && host !== 'www.alterwords.online') return;
+  if (host !== 'altarword.com' && host !== 'altarword.com') return;
   try {
     appCheck = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(config.appCheckSiteKey), isTokenAutoRefreshEnabled: true });
   } catch (_) {

@@ -1,5 +1,5 @@
-// oauth: AlterWords' own OAuth server for chat apps, one function in africa-south1, routed by path.
-// alterwords.online rewrites /oauth/* and the two /.well-known documents here.
+// oauth: AltarWord' own OAuth server for chat apps, one function in africa-south1, routed by path.
+// altarword.com rewrites /oauth/* and the two /.well-known documents here.
 //   GET  /.well-known/oauth-authorization-server   discovery
 //   GET  /.well-known/oauth-protected-resource      which server protects /mcp
 //   POST /register        an app registers itself (dynamic client registration)
@@ -14,7 +14,7 @@ const { logger } = require('firebase-functions');
 const { applyCors, parseBody, clientIp, HttpError, sendError } = require('../lib/http');
 const { requireOwner } = require('../lib/owner-auth');
 const { checkLimits, rule, AGENT_LIMITS } = require('../lib/limits');
-const { oauthEnabled } = require('../lib/settings');
+const { oauthEnabled, baseUrlFor } = require('../lib/settings');
 const { audit } = require('../lib/audit');
 const { OAuthError, registerClient, authenticateClient, oauthFail } = require('../oauth/clients');
 const { authServerMetadata, protectedResourceMetadata } = require('../oauth/metadata');
@@ -38,14 +38,14 @@ function route(req) {
 function errorPage(res, description) {
   res.set('Content-Type', 'text/html; charset=utf-8');
   const safe = String(description).replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  return res.status(400).send(`<!doctype html><meta charset="utf-8"><title>AlterWords sign-in</title><body style="font-family:system-ui;padding:2rem"><h1>AlterWords</h1><p>${safe}</p></body>`);
+  return res.status(400).send(`<!doctype html><meta charset="utf-8"><title>AltarWord sign-in</title><body style="font-family:system-ui;padding:2rem"><h1>AltarWord</h1><p>${safe}</p></body>`);
 }
 
 async function handle(req, res) {
   const path = route(req);
-  if (path.endsWith('/.well-known/oauth-authorization-server')) return res.status(200).json(authServerMetadata());
-  if (path.startsWith('/.well-known/oauth-protected-resource')) return res.status(200).json(protectedResourceMetadata());
-  if (!oauthEnabled()) oauthFail(503, 'temporarily_unavailable', 'AlterWords sign-in for apps is turned off.');
+  if (path.endsWith('/.well-known/oauth-authorization-server')) return res.status(200).json(authServerMetadata(baseUrlFor(req)));
+  if (path.startsWith('/.well-known/oauth-protected-resource')) return res.status(200).json(protectedResourceMetadata(baseUrlFor(req)));
+  if (!oauthEnabled()) oauthFail(503, 'temporarily_unavailable', 'AltarWord sign-in for apps is turned off.');
   const ip = clientIp(req);
 
   if (path === '/authorize' && req.method === 'GET') {

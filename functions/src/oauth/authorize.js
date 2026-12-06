@@ -1,6 +1,6 @@
 // The sign-in and approve step of OAuth (authorization code with PKCE S256 only).
 // 1. /oauth/authorize checks the app and its redirect address, saves the request for 10 minutes and sends the
-//    browser to the consent page on alterwords.online (/oauth-consent.html?request=...).
+//    browser to the consent page on altarword.com (/oauth-consent.html?request=...).
 // 2. The consent page signs the owner in and asks /oauth/request-info what is being asked.
 // 3. The owner makes a NEW agent for the app (the main choice), or reconnects one of their active agents
 //    (folded away, with a warning when another app already acts as it), through /oauth/decision.
@@ -13,7 +13,7 @@ const { fail } = require('../lib/http');
 const { randomPart, sha256, sameHash } = require('../lib/secrets');
 const { publicBaseUrl } = require('../lib/settings');
 const { getClient, oauthFail } = require('./clients');
-const { parseScopes, mcpResource } = require('./metadata');
+const { parseScopes, mcpResource, isKnownResource } = require('./metadata');
 const { issuePair, revokeGrantTokensIn } = require('./tokens');
 
 const REQUEST_TTL_MS = 10 * 60 * 1000;
@@ -32,7 +32,7 @@ function withParams(uri, params) {
 // unchecked address).
 async function startAuthorize(q) {
   const client = await getClient(q.client_id);
-  if (!client) return { error: 'invalid_client', description: 'This app is not registered with AlterWords.' };
+  if (!client) return { error: 'invalid_client', description: 'This app is not registered with AltarWord.' };
   const redirectUri = String(q.redirect_uri || (client.redirectUris.length === 1 ? client.redirectUris[0] : ''));
   if (!client.redirectUris.includes(redirectUri)) return { error: 'invalid_request', description: 'The redirect address does not match the one the app registered.' };
   const back = (error, description) => ({ redirect: withParams(redirectUri, { error, error_description: description, state: q.state }) });
@@ -40,7 +40,7 @@ async function startAuthorize(q) {
   if (q.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(String(q.code_challenge || ''))) {
     return back('invalid_request', 'PKCE with code_challenge_method=S256 is required.');
   }
-  if (q.resource && String(q.resource).replace(/\/$/, '') !== mcpResource()) return back('invalid_target', 'Unknown resource.');
+  if (q.resource && !isKnownResource(q.resource)) return back('invalid_target', 'Unknown resource.');
   if (String(q.state || '').length > MAX_STATE_LENGTH) return { error: 'invalid_request', description: 'The app sent a sign-in request that is too long. Try connecting again from the app.' };
   const requestId = crypto.randomBytes(16).toString('hex');
   const { db, Timestamp } = admin();
@@ -52,7 +52,7 @@ async function startAuthorize(q) {
     state: String(q.state || ''),
     codeChallenge: String(q.code_challenge),
     scopes: parseScopes(q.scope),
-    resource: mcpResource(),
+    resource: q.resource ? String(q.resource).replace(/\/$/, '') : mcpResource(),
     used: false,
     expiresAt: Timestamp.fromMillis(Date.now() + REQUEST_TTL_MS),
   });
@@ -167,7 +167,7 @@ async function exchangeCode(client, body) {
     if (c.clientId !== client.clientId) oauthFail(400, 'invalid_grant', 'Code was issued to another app.');
     if (body.redirect_uri && body.redirect_uri !== c.redirectUri) oauthFail(400, 'invalid_grant', 'redirect_uri does not match.');
     if (!pkceOk(body.code_verifier, c.codeChallenge)) oauthFail(400, 'invalid_grant', 'PKCE check failed.');
-    if (body.resource && String(body.resource).replace(/\/$/, '') !== c.resource) oauthFail(400, 'invalid_target', 'Unknown resource.');
+    if (body.resource && !isKnownResource(body.resource)) oauthFail(400, 'invalid_target', 'Unknown resource.');
     const grantRef = db.collection('oauth_grants').doc();
     const grant = { grantId: grantRef.id, clientId: c.clientId, agentId: c.agentId, ownerUid: c.ownerUid, scopes: c.scopes, resource: c.resource };
     tx.set(grantRef, { ...grant, clientName: c.clientName, revoked: false, createdAt: FieldValue.serverTimestamp() });

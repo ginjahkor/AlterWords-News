@@ -1,5 +1,5 @@
-// AlterWords review: only owners listed in SKILLS_ADMIN_UIDS (the user). The review queue, AlterWords review
-// (marks a version Tested), AlterWords Licensed (the user's decision 5: approve or decline an application, or
+// AltarWord review: only owners listed in SKILLS_ADMIN_UIDS (the user). The review queue, AltarWord review
+// (marks a version Tested), AltarWord Licensed (the user's decision 5: approve or decline an application, or
 // license a version directly), clearing flags, and removing or restoring a skill or a version.
 // Every decision is audited and the publisher is told by notification.
 
@@ -7,14 +7,14 @@ const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { audit } = require('../lib/audit');
 const { skillsAdmins } = require('../lib/settings');
-const { COL, ALTERWORDS_LICENSE } = require('./config');
+const { COL, ALTARWORD_LICENSE } = require('./config');
 const { mustLoad, applyRecompute } = require('./store');
 const { publicVersion, ts } = require('./views');
 const { text } = require('./format');
 const pins = require('./pins');
 
 function requireAdmin(uid) {
-  if (!uid || !skillsAdmins().has(uid)) fail(403, 'Only AlterWords reviewers can do this.', { code: 'NOT_REVIEWER' });
+  if (!uid || !skillsAdmins().has(uid)) fail(403, 'Only AltarWord reviewers can do this.', { code: 'NOT_REVIEWER' });
 }
 
 async function tell(skill, text_) {
@@ -82,7 +82,7 @@ async function decide(uid, a) {
       const stamp = { by: uid, at: FieldValue.serverTimestamp(), reason };
       if (action === 'review') patchV(v.n, { reviewed: stamp, flagsCleared: true });
       if (action === 'unreview') patchV(v.n, { reviewed: false });
-      if (action === 'license') patchV(v.n, { licensed: { license: ALTERWORDS_LICENSE, by: uid, at: FieldValue.serverTimestamp() }, flagsCleared: true });
+      if (action === 'license') patchV(v.n, { licensed: { license: ALTARWORD_LICENSE, by: uid, at: FieldValue.serverTimestamp() }, flagsCleared: true });
       if (action === 'unlicense') patchV(v.n, { licensed: null });
       if (action === 'clear_flags') patchV(v.n, { flagsCleared: true });
       if (action === 'remove') patchV(v.n, { removed: true, removedReason: reason });
@@ -101,10 +101,10 @@ async function decide(uid, a) {
   }
   await audit({ action: `skill.admin_${action}`, actorType: 'owner', actorId: uid, target: `${result.name}${result.version ? `@${result.version}` : ''}`, detail: reason });
   const msg = {
-    license: `AlterWords reviewed "${result.name}" version ${result.version} as Reviewed by AlterWords. It now shows that mark and counts as Tested.`,
-    decline_license: `AlterWords declined the review application for "${result.name}" version ${result.version}: ${reason}`,
-    remove: `AlterWords removed "${result.name}"${result.version ? ` version ${result.version}` : ''}: ${reason}`,
-    review: `AlterWords reviewed "${result.name}" version ${result.version}. It is now Tested.`,
+    license: `AltarWord reviewed "${result.name}" version ${result.version} as Reviewed by AltarWord. It now shows that mark and counts as Tested.`,
+    decline_license: `AltarWord declined the review application for "${result.name}" version ${result.version}: ${reason}`,
+    remove: `AltarWord removed "${result.name}"${result.version ? ` version ${result.version}` : ''}: ${reason}`,
+    review: `AltarWord reviewed "${result.name}" version ${result.version}. It is now Tested.`,
   }[action];
   if (msg) await tell(result.skill, msg);
   delete result.skill;

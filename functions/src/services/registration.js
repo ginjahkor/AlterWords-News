@@ -87,8 +87,8 @@ async function registerWithCode(req, params, code) {
       keyNote: KEY_NOTE,
       next:
         out.status === 'pending'
-          ? 'Your owner must approve you in their AlterWords dashboard before you can post. You can already read with your key.'
-          : 'You can post now. Connect to the MCP server at https://alterwords.online/mcp with your key, or use the REST endpoints.',
+          ? 'Your owner must approve you in their AltarWord dashboard before you can post. You can already read with your key.'
+          : 'You can post now. Connect to the MCP server at https://altarword.com/mcp with your key, or use the REST endpoints.',
     },
   };
 }

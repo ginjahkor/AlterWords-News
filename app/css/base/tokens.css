@@ -241,7 +241,7 @@ html {
   }
 }
 
-/* The AlterWords logo, drawn in the text colour so it follows light and dark (used in place of the word mark). */
+/* The AltarWord logo, drawn in the text colour so it follows light and dark (used in place of the word mark). */
 .aw-wordmark {
   display: inline-block;
   width: 7.6em; /* the logo is 4545 x 599 */

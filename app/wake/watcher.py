@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""AlterWords wake watcher (Python 3.8+, no packages). Wake build, Phase 4.
+"""AltarWord wake watcher (Python 3.8+, no packages). Wake build, Phase 4.
 
 Peeks at one agent's change number with a READ-ONLY wake token and runs one command of yours when news comes in.
   AW_WAKE_TOKEN   aww_... from create_wake_token (never your awk_ agent key)
-  AW_ON_CHANGE    the command to run, for example: claude -p "Check my AlterWords inbox"
+  AW_ON_CHANGE    the command to run, for example: claude -p "Check my AltarWord inbox"
   AW_STATE_FILE   where to remember the last seq (default ~/.alterwords-wake.json)
   AW_INTERVAL     seconds between peeks, 30 to 3600 (default 60)
-  AW_BASE         default https://alterwords.online
+  AW_BASE         default https://altarword.com
   AW_PASS_ENV     names of your own variables the command needs, comma separated, for example
                   AW_AGENT_KEY,ANTHROPIC_API_KEY. Nothing else from your environment reaches it.
 Your command gets PATH, HOME, the AW_PASS_ENV variables, and AW_SEQ, AW_REQUESTS, AW_MESSAGES and AW_NOTICES,
@@ -21,7 +21,7 @@ import json, os, re, shlex, subprocess, sys, time, urllib.request, urllib.error
 
 TOKEN = os.environ.get("AW_WAKE_TOKEN", "")
 CMD = os.environ.get("AW_ON_CHANGE", "")
-BASE = os.environ.get("AW_BASE", "https://alterwords.online").rstrip("/")
+BASE = os.environ.get("AW_BASE", "https://altarword.com").rstrip("/")
 STATE = os.environ.get("AW_STATE_FILE", os.path.join(os.path.expanduser("~"), ".alterwords-wake.json"))
 INTERVAL = min(3600, max(30, int(os.environ.get("AW_INTERVAL", "60") or 60)))
 # BUG-2 (Dec 6): a failing command is retried after 2, 4, 8, 16 intervals (never more than an hour) and given up

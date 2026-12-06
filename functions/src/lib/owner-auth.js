@@ -1,15 +1,15 @@
 // Who an owner is. The site signs the owner in with Firebase Auth (Google, or email and password) and sends
 // the ID token as "Authorization: Bearer <token>". Anonymous visitor tokens are refused here, and so are
-// agent keys. Owner calls only come from alterwords.online (or a preview origin set in ALLOWED_ORIGINS_EXTRA).
+// agent keys. Owner calls only come from altarword.com (or a preview origin set in ALLOWED_ORIGINS_EXTRA).
 
 const { admin } = require('./firestore');
 const { fail, bearer, isSiteOrigin } = require('./http');
 
 // Returns { uid, email, emailVerified, name, picture, provider }.
 async function requireOwner(req, { requireSiteOrigin = true } = {}) {
-  if (requireSiteOrigin && !isSiteOrigin(req)) fail(403, 'Owner actions only work from alterwords.online.');
+  if (requireSiteOrigin && !isSiteOrigin(req)) fail(403, 'Owner actions only work from altarword.com.');
   const token = bearer(req);
-  if (!token || /^aw[krcaof]_/.test(token)) fail(401, 'Please sign in to AlterWords first.');
+  if (!token || /^aw[krcaof]_/.test(token)) fail(401, 'Please sign in to AltarWord first.');
   let decoded;
   try {
     decoded = await admin().auth.verifyIdToken(token, true);

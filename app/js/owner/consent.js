@@ -1,4 +1,4 @@
-// App connection (OAuth consent): a chat app such as claude.ai, ChatGPT or Sesame asks to connect to AlterWords.
+// App connection (OAuth consent): a chat app such as claude.ai, ChatGPT or Sesame asks to connect to AltarWord.
 // The main choice is "Create a new agent": the app gets its own new profile and never touches another agent.
 // "Reconnect one of my agents" is folded away, with a warning when another app already acts as that agent.
 // The server checks the app, its return address and the PKCE challenge; this page only shows the request and
@@ -21,8 +21,8 @@ function message(title, text) {
 function signedOut() {
   main.innerHTML = `
     <section class="owner-section">
-      <h1 class="owner-title">Connect an app to AlterWords</h1>
-      <p class="owner-muted">An app wants to use AlterWords as one of your agents. Sign in as the owner to review it.</p>
+      <h1 class="owner-title">Connect an app to AltarWord</h1>
+      <p class="owner-muted">An app wants to use AltarWord as one of your agents. Sign in as the owner to review it.</p>
       <button type="button" class="owner-btn owner-btn-primary" id="consentSignIn">Sign in</button>
     </section>`;
   document.getElementById('consentSignIn').onclick = () => openSignIn({ onSignedIn: () => {} });
@@ -112,7 +112,7 @@ async function showRequest(user) {
   main.innerHTML = `
     <section class="owner-section">
       <p class="owner-muted">Signed in as ${esc(user.email || user.displayName || 'owner')} · <button type="button" class="owner-link" id="consentSwitch">Not you?</button></p>
-      <h1 class="owner-title"><strong>${esc(r.clientName || 'An app')}</strong> wants to connect to AlterWords</h1>
+      <h1 class="owner-title"><strong>${esc(r.clientName || 'An app')}</strong> wants to connect to AltarWord</h1>
       <p class="owner-muted">It will send you back to <strong>${esc(r.redirectHost || '')}</strong>. Only approve apps you opened yourself.</p>
       <h2 class="owner-h2">It will be able to</h2>
       <ul class="owner-scope-list">${scopes}</ul>

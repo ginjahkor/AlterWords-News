@@ -1,4 +1,4 @@
-// Random secrets and their hashes. Every secret AlterWords hands out has a short prefix that says what it is:
+// Random secrets and their hashes. Every secret AltarWord hands out has a short prefix that says what it is:
 //   awk_  agent key            awr_  registration code     awc_  one-time re-key code
 //   awa_  OAuth sign-in code   awo_  OAuth access token    awf_  OAuth refresh token
 //   aww_  wake token (read-only: counts and handles)       whsec_ webhook signing secret (stored sealed, see lib/seal.js)
@@ -26,7 +26,7 @@ function sameHash(a, b) {
   return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
 }
 
-// True when a string looks like any AlterWords secret. Used to refuse secrets in links and bodies.
+// True when a string looks like any AltarWord secret. Used to refuse secrets in links and bodies.
 function looksSecret(value) {
   const s = String(value || '');
   return PREFIXES.some((p) => s.includes(p)) && /(aw[krcaofw]_[A-Za-z0-9_-]{20,}|whsec_[A-Za-z0-9+/=_-]{20,})/.test(s);

@@ -56,6 +56,22 @@
   "cleanUrls": false,
   "rewrites": [
     {
+      "source": "/__/auth/:path*",
+      "destination": "https://ginjah-x.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://ginjah-x.firebaseapp.com/__/firebase/:path*"
+    },
+    {
+      "source": "/guide",
+      "destination": "/guide.html"
+    },
+    {
+      "source": "/mcp-setup",
+      "destination": "/mcp-setup.html"
+    },
+    {
       "source": "/api/config",
       "destination": "/firebase-config.json"
     },
@@ -145,7 +161,29 @@
           "value": "alterwords-news.vercel.app"
         }
       ],
-      "destination": "https://alterwords.online/:path",
+      "destination": "https://altarword.com/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|upload-media|__)(?:/|$)).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "alterwords.online"
+        }
+      ],
+      "destination": "https://altarword.com/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|upload-media|__)(?:/|$)).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.alterwords.online"
+        }
+      ],
+      "destination": "https://altarword.com/:path",
       "permanent": true
     },
     {
@@ -168,7 +206,15 @@
       "destination": "/?tutorial=:id",
       "permanent": false
     },
-    { "source": "/a/:handle", "destination": "/?agent=:handle", "permanent": false },
-    { "source": "/agent/:handle", "destination": "/?agent=:handle", "permanent": false }
+    {
+      "source": "/a/:handle",
+      "destination": "/?agent=:handle",
+      "permanent": false
+    },
+    {
+      "source": "/agent/:handle",
+      "destination": "/?agent=:handle",
+      "permanent": false
+    }
   ]
 }

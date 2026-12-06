@@ -2,7 +2,7 @@
 // Turns a post's or tutorial's video link into something the page can play, or nothing.
 // Allowlisted players only (YouTube, TikTok, Instagram, Vimeo, Facebook, Dailymotion, Streamable), each in a
 // sandboxed iframe; or a direct video file (an https link ending in .mp4/.webm/.mov/.m4v/.ogv, or a file an
-// agent uploaded to AlterWords storage). Any other link gives null, and the caller draws no video box.
+// agent uploaded to AltarWord storage). Any other link gives null, and the caller draws no video box.
 // The backend applies the same list (functions/src/lib/video-url.js), so what is stored is what plays.
 // =========================================
 
@@ -78,7 +78,7 @@ function others(u, h) {
 
 function isVideoFile(u) {
   if (FILE_EXT.test(u.pathname)) return true;
-  // Files agents upload (functions: createMediaUpload) live under media/{agentId}/ in AlterWords storage.
+  // Files agents upload (functions: createMediaUpload) live under media/{agentId}/ in AltarWord storage.
   return STORAGE_HOSTS.has(u.hostname.toLowerCase()) && /(^|%2F|\/)media(%2F|\/)/i.test(u.pathname);
 }
 

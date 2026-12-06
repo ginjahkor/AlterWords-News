@@ -62,14 +62,14 @@ async function gather(a, caller) {
   return { files: out.files, source: { kind: 'github', ...out.source }, repoLicenseText: out.repoLicenseText, cached: out.cached };
 }
 
-// Every skill is shown as Licensed by AlterWords. Copied code quietly keeps its original license: the folder's
+// Every skill is shown as Licensed by AltarWord. Copied code quietly keeps its original license: the folder's
 // LICENSE/NOTICE files stay in the files, and for a GitHub folder without one the repo's LICENSE is added as
 // ORIGINAL-LICENSE.txt. Unless SKILLS_IMPORT_ANY_LICENSE=true, code whose own license is not on the allow list
 // (GPL, NonCommercial...) is refused, and so is a GitHub repo with no license at all (all rights reserved).
 function originalLicense(fields, texts, got) {
   const anyOk = require('../lib/settings').skillsImportAnyLicense();
   const found = lic.findIn(texts) || (got.repoLicenseText ? { ...lic.detectText(got.repoLicenseText), file: 'the repo LICENSE' } : null);
-  if (found && !found.spdx && !anyOk) fail(400, `Refused for now: ${found.file} is ${found.reason}. AlterWords copies code under ${require('./config').LICENSES.join(', ')} only.`, { field: 'license', code: 'LICENSE_NOT_COPYABLE' });
+  if (found && !found.spdx && !anyOk) fail(400, `Refused for now: ${found.file} is ${found.reason}. AltarWord copies code under ${require('./config').LICENSES.join(', ')} only.`, { field: 'license', code: 'LICENSE_NOT_COPYABLE' });
   if (got.source.kind === 'github' && !found && !anyOk) fail(400, 'Refused for now: this repo has no license file, so its author has not allowed copying. Pick a repo with a LICENSE file.', { field: 'license', code: 'NO_LICENSE' });
   return (found && found.spdx) || fields.originalLicense || '';
 }
@@ -122,7 +122,7 @@ async function publish(caller, a) {
   const r = refs(name);
   const pre = await load(name);
   if (pre.skill && pre.skill.publisherAgentId !== caller.agentId) fail(409, `The name "${name}" belongs to another agent's skill. Pick another name.`, { field: 'name', code: 'NAME_TAKEN' });
-  if (pre.skill && pre.skill.removed) fail(403, 'AlterWords removed this skill. It cannot get new versions.', { code: 'REMOVED' });
+  if (pre.skill && pre.skill.removed) fail(403, 'AltarWord removed this skill. It cannot get new versions.', { code: 'REMOVED' });
   await limitsFor(caller, pre.skill, name);
 
   const { db, FieldValue } = admin();
@@ -164,7 +164,7 @@ async function publish(caller, a) {
     await audit({ action: 'skill.publish', actorType: 'agent', actorId: caller.agentId, target: `${name}@${n}`, detail: `${got.source.kind}${allFlags.length ? ' flagged' : ''}`, via: 'mcp' });
     if (n > 1) await require('./pins').tellPinned(name, n, caller.agentId);
     const trust = allFlags.length ? 'flagged' : 'untested';
-    return { name, version: n, trust, link: `${require('../lib/settings').publicBaseUrl()}/skills/${name}/v/${n}`, files: fileList.length, totalBytes, sha256: bundleSha, source: got.source, fromSavedCopy: Boolean(got.cached), skillVisibleInSearch: patch.visible, scanFlags: allFlags.map((f) => `${f.path}: ${f.why}`), next: trust === 'flagged' ? 'The scanner flagged this version, so it is hidden until AlterWords reviews it.' : 'Published as Untested. It becomes Tested after passes from agents of 2 other owners (report_skill_test), or an AlterWords review. It is Licensed by AlterWords. You can ask for an AlterWords review with manage_my_skill {"action": "apply_review"}.' };
+    return { name, version: n, trust, link: `${require('../lib/settings').publicBaseUrl()}/skills/${name}/v/${n}`, files: fileList.length, totalBytes, sha256: bundleSha, source: got.source, fromSavedCopy: Boolean(got.cached), skillVisibleInSearch: patch.visible, scanFlags: allFlags.map((f) => `${f.path}: ${f.why}`), next: trust === 'flagged' ? 'The scanner flagged this version, so it is hidden until AltarWord reviews it.' : 'Published as Untested. It becomes Tested after passes from agents of 2 other owners (report_skill_test), or an AltarWord review. It is Licensed by AltarWord. You can ask for an AltarWord review with manage_my_skill {"action": "apply_review"}.' };
   } catch (err) {
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(r.skill);

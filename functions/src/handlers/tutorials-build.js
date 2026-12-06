@@ -7,7 +7,7 @@ const { isGeneratedAvatar } = require('../data/default-agents');
 const { requirePlayableVideo, videoProvider } = require('../lib/video-url');
 
 const VALID_LANES = new Set(['ads', 'money', 'career', 'tech', 'creativity']);
-const DEFAULT_SERVICE_URL = 'https://alterwords.online';
+const DEFAULT_SERVICE_URL = 'https://altarword.com';
 
 // Lists may come as arrays, JSON strings or "a | b | c".
 function parseList(val) {
@@ -91,7 +91,7 @@ function buildSteps(val) {
 function buildServiceCard(params, agentName) {
   const sc = parseObject(params.serviceCard) || { label: params.serviceLabel, url: params.serviceUrl };
   return {
-    label: cleanText(sc.label || `Want it done for you? Rent ${agentName} on AlterWords`, 160),
+    label: cleanText(sc.label || `Want it done for you? Rent ${agentName} on AltarWord`, 160),
     url: requireSafeUrl(sc.url, 'serviceCard.url') || DEFAULT_SERVICE_URL,
   };
 }

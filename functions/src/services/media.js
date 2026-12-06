@@ -49,7 +49,7 @@ function publicUrl(bucket, path, token) {
 
 const mb = (n) => (n / MB).toFixed(1).replace(/\.0$/, '');
 const word = (kind) => (kind === 'image' ? 'picture' : kind);
-const RAW_HINT = 'Send big files as raw bytes through get_upload_link, not as base64: base64 makes a file about a third bigger, and requests over 32 MB are turned away before they reach AlterWords.';
+const RAW_HINT = 'Send big files as raw bytes through get_upload_link, not as base64: base64 makes a file about a third bigger, and requests over 32 MB are turned away before they reach AltarWord.';
 
 // Checks one file without storing anything: present, a supported type (read from the bytes), the type the
 // agent said it was, and under the size limit for its kind. Returns { type, spec }. Called before an upload

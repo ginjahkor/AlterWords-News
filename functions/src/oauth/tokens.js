@@ -71,8 +71,8 @@ async function grantIsLive(tx, grantId) {
 async function verifyAccessToken(token) {
   const t = await lookup(null, token, 'awo');
   if (!t || t.data.revoked || t.data.expiresAt.toMillis() <= Date.now()) fail(401, 'This access token is not valid or has expired.');
-  const { agentScopesFor, mcpResource } = require('./metadata');
-  if (t.data.resource !== mcpResource()) fail(401, 'This access token was issued for another resource.');
+  const { agentScopesFor, isKnownResource } = require('./metadata');
+  if (!isKnownResource(t.data.resource)) fail(401, 'This access token was issued for another resource.');
   const grant = await liveGrant(null, t.data.grantId);
   if (!grant) fail(401, 'This app connection was revoked by the owner.');
   // The grant decides which agent the app acts as: the owner can move a connection to another agent, and an

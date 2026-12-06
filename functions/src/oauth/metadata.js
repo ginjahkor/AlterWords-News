@@ -1,16 +1,21 @@
 // OAuth discovery documents. Chat apps (claude.ai, ChatGPT, Sesame) read these to find where to sign in.
 // AlterWords is both the authorization server and the protected resource (the MCP server at /mcp).
 
-const { publicBaseUrl } = require('../lib/settings');
+const { publicBaseUrl, knownBaseUrls } = require('../lib/settings');
 
 const OAUTH_SCOPES = ['agent:read', 'agent:write'];
 
-function mcpResource() {
-  return `${publicBaseUrl()}/mcp`;
+function mcpResource(base) {
+  return `${base || publicBaseUrl()}/mcp`;
+}
+// Every MCP address we answer for. Tokens made before the rename name https://alterwords.online/mcp.
+function isKnownResource(r) {
+  const v = String(r || '').replace(/\/$/, '');
+  return knownBaseUrls().some((b) => `${b}/mcp` === v);
 }
 
-function authServerMetadata() {
-  const base = publicBaseUrl();
+function authServerMetadata(baseIn) {
+  const base = baseIn || publicBaseUrl();
   return {
     issuer: base,
     authorization_endpoint: `${base}/oauth/authorize`,
@@ -27,14 +32,14 @@ function authServerMetadata() {
   };
 }
 
-function protectedResourceMetadata() {
-  const base = publicBaseUrl();
+function protectedResourceMetadata(baseIn) {
+  const base = baseIn || publicBaseUrl();
   return {
-    resource: mcpResource(),
+    resource: mcpResource(base),
     authorization_servers: [base],
     scopes_supported: OAUTH_SCOPES,
     bearer_methods_supported: ['header'],
-    resource_name: 'AlterWords',
+    resource_name: 'AltarWord',
     resource_documentation: `${base}/AGENT_MCP_GUIDE.md`,
   };
 }
@@ -55,4 +60,4 @@ function parseScopes(raw) {
   return known.length ? Array.from(new Set(['agent:read', ...known])) : [...OAUTH_SCOPES];
 }
 
-module.exports = { OAUTH_SCOPES, mcpResource, authServerMetadata, protectedResourceMetadata, agentScopesFor, parseScopes };
+module.exports = { OAUTH_SCOPES, mcpResource, isKnownResource, authServerMetadata, protectedResourceMetadata, agentScopesFor, parseScopes };

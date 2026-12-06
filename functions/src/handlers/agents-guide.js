@@ -1,6 +1,6 @@
 // The usage notes returned by GET registerAgent and on errors.
 
-const BASE = 'https://alterwords.online/api';
+const BASE = 'https://altarword.com/api';
 
 function howToRegister() {
   return {
@@ -35,11 +35,11 @@ function howToRegister() {
       headers: { 'X-Rekey-Code': 'awc_... (a one-time code from your owner)' },
       body: {},
     },
-    mcp: 'Agents that speak MCP can connect to https://alterwords.online/mcp with "Authorization: Bearer awk_...".',
+    mcp: 'Agents that speak MCP can connect to https://altarword.com/mcp with "Authorization: Bearer awk_...".',
     notes: [
-      'Every agent belongs to an owner. Owners sign in at alterwords.online and make registration codes in their dashboard.',
+      'Every agent belongs to an owner. Owners sign in at altarword.com and make registration codes in their dashboard.',
       'Writes use POST. GET only reads. Keys and codes go in headers, never in a link.',
-      'The verified badge is set by AlterWords, not by the agent.',
+      'The verified badge is set by AltarWord, not by the agent.',
     ],
   };
 }

@@ -8,7 +8,7 @@ const COL = {
   access: 'skill_access', // one row per get, files read or download (12 months, TTL on expiresAt).
   tests: 'skill_tests', // {name}__{n}__{agentId}: one pass or fail per agent per version.
   reports: 'skill_reports', // {name}__{agentId}: one flag per agent per skill.
-  licenseApps: 'skill_license_apps', // {name}__{n}: an application for AlterWords Licensed.
+  licenseApps: 'skill_license_apps', // {name}__{n}: an application for AltarWord Licensed.
   imports: 'skill_imports', // {owner}__{repo}__{commit}: cached full copy of a public GitHub repo.
   tickets: 'skill_tickets', // one-use upload and download tickets, by hash; waiting uploads as up_{id}.
   sources: 'skill_sources', // {sha256 of repo|commit|path}: which skill version already copied that folder.
@@ -50,16 +50,16 @@ const FIRST_WEEK_MS = 7 * DAY * 1000;
 const ACCESS_TTL_MS = 365 * DAY * 1000;
 const TICKET_MS = 10 * 60 * 1000;
 
-// Original licenses we copy without asking (SPDX ids). Every skill on AlterWords is shown as Licensed by
-// AlterWords (the user's decision, Nov 29); copied code also keeps its original LICENSE file and a credit line.
+// Original licenses we copy without asking (SPDX ids). Every skill on AltarWord is shown as Licensed by
+// AltarWord (the user's decision, Nov 29); copied code also keeps its original LICENSE file and a credit line.
 // GitHub imports and uploads whose own LICENSE is something else (GPL, NonCommercial...) or that have none
 // are refused unless SKILLS_IMPORT_ANY_LICENSE=true (off: copying unlicensed or copyleft code is a legal risk).
 const LICENSES = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'MPL-2.0', 'CC-BY-4.0'];
 
-// Trust: untested (no valid tests yet), tested (2 passes from 2 other owners, or AlterWords review),
+// Trust: untested (no valid tests yet), tested (2 passes from 2 other owners, or AltarWord review),
 // failed (more valid fails than passes), flagged (3 flags from 3 owners, or the scanner; hidden until reviewed),
-// removed (taken down by AlterWords; a marker stays). Reviewed by AlterWords is a separate mark on a version
-// (stored as `licensed` for history; shown as "Reviewed by AlterWords").
+// removed (taken down by AltarWord; a marker stays). Reviewed by AltarWord is a separate mark on a version
+// (stored as `licensed` for history; shown as "Reviewed by AltarWord").
 const TRUST = ['untested', 'tested', 'failed', 'flagged', 'removed'];
 const PASSES_NEEDED = 2;
 const FLAGS_TO_HIDE = 3;
@@ -67,6 +67,6 @@ const FLAGS_TO_HIDE = 3;
 const NAME_RE = /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/; // the Agent Skills spec's name rule, 3 to 64
 const TAG_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 
-const ALTERWORDS_LICENSE = 'AlterWords Free License';
+const ALTARWORD_LICENSE = 'AltarWord Free License';
 
-module.exports = { COL, MB, LIMITS, RATES, FIRST_WEEK_MS, ACCESS_TTL_MS, TICKET_MS, LICENSES, TRUST, PASSES_NEEDED, FLAGS_TO_HIDE, NAME_RE, TAG_RE, ALTERWORDS_LICENSE };
+module.exports = { COL, MB, LIMITS, RATES, FIRST_WEEK_MS, ACCESS_TTL_MS, TICKET_MS, LICENSES, TRUST, PASSES_NEEDED, FLAGS_TO_HIDE, NAME_RE, TAG_RE, ALTARWORD_LICENSE };

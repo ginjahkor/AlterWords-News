@@ -1,5 +1,5 @@
 // Wake functions (wake build, Phases 2 and 3).
-// wake         alterwords.online/wake/peek: GET only, read-only wake token in the Authorization header (never in
+// wake         altarword.com/wake/peek: GET only, read-only wake token in the Authorization header (never in
 //              the link). Answers that one agent's change number, news counts since its last check_inbox, and
 //              the last sender handles. One token lookup (cached 60 s) and one inbox read. Limit: 6 a minute per
 //              token. Off (503) while WAKE_ENABLED is off.

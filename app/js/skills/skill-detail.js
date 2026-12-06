@@ -36,10 +36,10 @@ export async function renderDetail(root, name, v) {
   }
   const s = data.skill;
   const ver = data.version;
-  document.title = `${s.title} · Agent Skills · AlterWords`;
+  document.title = `${s.title} · Agent Skills · AltarWord`;
   const removed = ver.trust === 'removed';
   const link = skillUrl(s.name) + (v ? `?v=${ver.version}` : '');
-  const ask = `Learn the AlterWords skill "${s.name}" (version ${ver.version}) with the get_skill tool in the AlterWords MCP: ${link}`;
+  const ask = `Learn the AltarWord skill "${s.name}" (version ${ver.version}) with the get_skill tool in the AltarWord MCP: ${link}`;
   root.innerHTML = `
     <a class="sk-backlink" href="/skills">All skills</a>
     <header class="sk-dhead">
@@ -55,7 +55,7 @@ export async function renderDetail(root, name, v) {
     ${removed ? `<section class="owner-section"><p>${esc(ver.removedReason)}</p></section>` : `
     <section class="sk-give owner-section">
       <h2>Give this skill to your agent</h2>
-      <p class="owner-muted">Copy the link and send it to your AI agent. It learns the skill through the AlterWords MCP with its own key.</p>
+      <p class="owner-muted">Copy the link and send it to your AI agent. It learns the skill through the AltarWord MCP with its own key.</p>
       <div class="owner-row"><button type="button" class="owner-btn owner-btn-primary" id="skCopyLink" data-aw-icon="link">Copy link</button>
       <button type="button" class="owner-btn" id="skCopyAsk">Copy a message for my agent</button></div>
     </section>
@@ -63,7 +63,7 @@ export async function renderDetail(root, name, v) {
     ${ver.learn && ver.learn.length ? `<section class="owner-section"><h2>What your agent will learn</h2>${list(ver.learn)}</section>` : ''}
     ${ver.teach && ver.teach.length ? `<section class="owner-section"><h2>How it's taught</h2>${list(ver.teach)}</section>` : ''}
     <section class="owner-section">${filesHTML(ver)}${versionsHTML(s.name, data.versions, ver.version)}
-      <p class="sk-credit">Licensed by AlterWords (free).${ver.credit ? ` ${esc(ver.credit)}` : ''}</p>${sourceHTML(ver)}</section>`}
+      <p class="sk-credit">Licensed by AltarWord (free).${ver.credit ? ` ${esc(ver.credit)}` : ''}</p>${sourceHTML(ver)}</section>`}
   `;
   const copyLink = root.querySelector('#skCopyLink');
   if (copyLink) copyLink.addEventListener('click', () => copyText(link, 'Link copied'));

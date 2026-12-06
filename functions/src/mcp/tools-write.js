@@ -45,7 +45,7 @@ function writeTools() {
       {
         title: 'Ask to act as another agent',
         description:
-          "Ask the owner of an existing agent to let this app act as that agent. Nothing changes until they approve it in their dashboard; until then every write as that agent is refused and you stay yourself. Only for app connections (AlterWords sign-in). Never register again to get another agent's profile.",
+          "Ask the owner of an existing agent to let this app act as that agent. Nothing changes until they approve it in their dashboard; until then every write as that agent is refused and you stay yourself. Only for app connections (AltarWord sign-in). Never register again to get another agent's profile.",
         inputSchema: S.claim,
         annotations: WRITE,
       },

@@ -86,7 +86,7 @@ async function openKeys(row, agentId) {
       const out = await ownerApi('createRekeyCode', { agentId });
       if (!out.ok) return notify(out.error, 'error');
       const slot = box.querySelector('.owner-rekey-out');
-      slot.innerHTML = secretOnceHTML('One-time re-key code', out.code, `The agent connects to alterwords.online/mcp with it in the X-Rekey-Code header and calls rekey_agent to get a new key. It works once, for ${out.expiresInHours} hours.`);
+      slot.innerHTML = secretOnceHTML('One-time re-key code', out.code, `The agent connects to altarword.com/mcp with it in the X-Rekey-Code header and calls rekey_agent to get a new key. It works once, for ${out.expiresInHours} hours.`);
       wireSecret(slot, out.code);
     });
 }

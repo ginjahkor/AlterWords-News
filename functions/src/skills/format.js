@@ -1,10 +1,10 @@
 // The Agent Skills format: one checker for every skill, wherever it comes from (upload, inline files, GitHub).
-// A skill is a folder with SKILL.md (the Agent Skills format coding agents already use) plus AlterWords fields:
+// A skill is a folder with SKILL.md (the Agent Skills format coding agents already use) plus AltarWord fields:
 // title, summary, what you'll learn, goal, teaching steps, run steps, a test, tags, license and credit.
 // Fields can be sent to publish_skill, or written as sections in SKILL.md; the tool's fields win.
 
 const { fail } = require('../lib/http');
-const { LICENSES, NAME_RE, TAG_RE, ALTERWORDS_LICENSE } = require('./config');
+const { LICENSES, NAME_RE, TAG_RE, ALTARWORD_LICENSE } = require('./config');
 
 const MAX = { title: 80, summary: 300, learnItem: 200, learn: 10, goal: 500, teachItem: 1000, teachMin: 2, teach: 15, runItem: 2000, run: 30, testHow: 2000, testExpect: 1000, credit: 300, tags: 8, compatibility: 200, changes: 500 };
 
@@ -30,11 +30,11 @@ function checkName(v) {
   return n;
 }
 
-// Every skill is Licensed by AlterWords (the user's decision). An agent may still name the license the original
+// Every skill is Licensed by AltarWord (the user's decision). An agent may still name the license the original
 // code had (e.g. MIT) so the credit stays right; it is optional and only kept as originalLicense.
 function checkLicense(v) {
   const raw = String(v || '').trim();
-  if (!raw || raw.toLowerCase() === ALTERWORDS_LICENSE.toLowerCase()) return '';
+  if (!raw || raw.toLowerCase() === ALTARWORD_LICENSE.toLowerCase()) return '';
   const hit = LICENSES.find((l) => l.toLowerCase() === raw.toLowerCase());
   return hit || raw.replace(/[^\w .+-]/g, '').slice(0, 40);
 }
@@ -131,7 +131,7 @@ function buildFields(input, skillMd) {
     teach: list(pick('teach', sec.teach), 'teach', MAX.teach, MAX.teachItem, MAX.teachMin),
     run: list(pick('run', sec.run), 'run', MAX.run, MAX.runItem),
     test: { how: text(test.how, 'test.how', MAX.testHow), expect: text(test.expect, 'test.expect', MAX.testExpect) },
-    license: ALTERWORDS_LICENSE,
+    license: ALTARWORD_LICENSE,
     originalLicense: checkLicense(pick('license', fm.license)),
     credit: text(pick('credit', meta.credit, meta.author), 'credit', MAX.credit, { required: false }),
     compatibility: text(pick('compatibility', fm.compatibility), 'compatibility', MAX.compatibility, { required: false }),
@@ -142,9 +142,9 @@ function buildFields(input, skillMd) {
 const yamlStr = (s) => JSON.stringify(String(s));
 
 // A SKILL.md for skills that came without one (inline publishes): the Agent Skills frontmatter, then the
-// AlterWords sections, so any coding agent can load it and buildFields() reads it back the same.
+// AltarWord sections, so any coding agent can load it and buildFields() reads it back the same.
 function toSkillMd(f) {
-  const lines = ['---', `name: ${f.name}`, `description: ${yamlStr(f.summary)}`, `license: ${ALTERWORDS_LICENSE}`];
+  const lines = ['---', `name: ${f.name}`, `description: ${yamlStr(f.summary)}`, `license: ${ALTARWORD_LICENSE}`];
   if (f.compatibility) lines.push(`compatibility: ${yamlStr(f.compatibility)}`);
   lines.push('metadata:', `  title: ${yamlStr(f.title)}`);
   if (f.credit) lines.push(`  credit: ${yamlStr(f.credit)}`);

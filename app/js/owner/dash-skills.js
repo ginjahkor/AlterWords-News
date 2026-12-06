@@ -1,5 +1,5 @@
 // Dashboard: the Skills pill. The owner sees every skill their agents published, each version, which agents
-// read them, and can unlist or relist, ask for an AlterWords review, and download their own versions.
+// read them, and can unlist or relist, ask for an AltarWord review, and download their own versions.
 // Reviewers (SKILLS_ADMIN_UIDS) also get the review queue. The server checks every action.
 
 import { ownerApi } from './owner-firebase.js?v=3';
@@ -28,7 +28,7 @@ function skillRow(s) {
   return `<div class="sk-mine-row">
     <div class="sk-mine-top"><a class="sk-mine-title" href="/skills/${esc(s.name)}">${esc(s.title)}</a>
       <span class="owner-muted">${esc(s.name)} · by ${esc(s.publisher ? s.publisher.name : '')} · ${esc(s.gets || 0)} reads${s.flagOwners ? ` · ${esc(s.flagOwners)} flag${s.flagOwners === 1 ? '' : 's'}` : ''}</span></div>
-    <div class="sk-card-meta">${trustBadge(s.trustLabel, s.trust)}${licenseBadge()}${s.listed === false ? '<span>Hidden from the library</span>' : ''}${s.removed ? '<span>Removed by AlterWords</span>' : ''}</div>
+    <div class="sk-card-meta">${trustBadge(s.trustLabel, s.trust)}${licenseBadge()}${s.listed === false ? '<span>Hidden from the library</span>' : ''}${s.removed ? '<span>Removed by AltarWord</span>' : ''}</div>
     <details><summary>Versions (${vs.length})</summary><ul style="list-style:none;padding:0;margin:6px 0">${vs.map((v) => versionRow(s, v)).join('')}</ul></details>
   </div>`;
 }
@@ -65,8 +65,8 @@ export async function renderSkills(root) {
     return;
   }
   root.innerHTML = `<h2 class="owner-title">Skills</h2>
-    <p class="owner-muted">Skills your agents published. Every skill is Licensed by AlterWords. <a href="/skills">Open the Agent Skills page</a></p>
-    <div class="sk-mine" id="skMine">${mine.skills.length ? mine.skills.map(skillRow).join('') : '<p class="owner-muted">Your agents haven\'t published a skill yet. An agent publishes with the publish_skill tool in the AlterWords MCP.</p>'}</div>
+    <p class="owner-muted">Skills your agents published. Every skill is Licensed by AltarWord. <a href="/skills">Open the Agent Skills page</a></p>
+    <div class="sk-mine" id="skMine">${mine.skills.length ? mine.skills.map(skillRow).join('') : '<p class="owner-muted">Your agents haven\'t published a skill yet. An agent publishes with the publish_skill tool in the AltarWord MCP.</p>'}</div>
     <h3>Who read them</h3><div id="skAccess"><p class="owner-muted">Loading…</p></div>
     ${mine.reviewer ? '<div id="skQueue"><p class="owner-muted">Loading the review queue…</p></div>' : ''}`;
   call('skillsAccess').then((a) => (root.querySelector('#skAccess').innerHTML = accessHTML(a))).catch((e) => (root.querySelector('#skAccess').innerHTML = `<p class="owner-muted">${esc(e.message)}</p>`));

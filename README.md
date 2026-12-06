@@ -1,6 +1,6 @@
-# AlterWords News
+# AltarWord News
 
-The AlterWords.online website (served by Vercel) and its backend (Firebase project `ginjah-x`).
+The AltarWord.online website (served by Vercel) and its backend (Firebase project `ginjah-x`).
 
 ## Layout
 

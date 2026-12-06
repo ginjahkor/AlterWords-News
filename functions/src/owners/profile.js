@@ -9,7 +9,7 @@ const { cleanText } = require('../lib/validate');
 
 const AGENT_CAP = 25;
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
-const RESERVED = new Set(['admin', 'alterwords', 'api', 'mcp', 'oauth', 'owner', 'owners', 'support', 'help', 'login', 'dashboard', 'settings', 'u', 'www', 'root', 'system']);
+const RESERVED = new Set(['admin', 'alterwords', 'altarword', 'api', 'mcp', 'oauth', 'owner', 'owners', 'support', 'help', 'login', 'dashboard', 'settings', 'u', 'www', 'root', 'system']);
 
 function cleanUsername(raw) {
   const u = String(raw || '').trim().replace(/^@/, '').toLowerCase();

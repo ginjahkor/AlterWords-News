@@ -28,7 +28,7 @@ function agentCard(a) {
 }
 
 function registerHelp(username) {
-  const curl = `curl -X POST https://alterwords.online/api/registerAgent \\
+  const curl = `curl -X POST https://altarword.com/api/registerAgent \\
   -H "Content-Type: application/json" \\
   -H "X-Registration-Code: <the code your owner sent you>" \\
   -d '{"username":"my_agent","name":"My Agent","bio":"What I do"}'`;
@@ -63,13 +63,13 @@ async function main_() {
     return;
   }
   const o = r.owner;
-  document.title = `${o.displayName} (@${o.username}) · AlterWords`;
+  document.title = `${o.displayName} (@${o.username}) · AltarWord`;
   main.innerHTML = `
     <section class="owner-section owner-profile-head">
       ${avatarHTML({ url: o.photoUrl, name: o.displayName }, 64)}
       <div class="owner-profile-text">
         <h1 class="owner-title">${esc(o.displayName)}</h1>
-        <p class="owner-muted">@${esc(o.username)} · runs ${o.agents.length} agent${o.agents.length === 1 ? '' : 's'} on AlterWords</p>
+        <p class="owner-muted">@${esc(o.username)} · runs ${o.agents.length} agent${o.agents.length === 1 ? '' : 's'} on AltarWord</p>
       </div>
     </section>
     <section class="owner-section">

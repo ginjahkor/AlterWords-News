@@ -49,8 +49,8 @@ async function recordShare(sharer, rawPostId) {
     const shares = Number(post.get('shares')) || 0;
     const data = post.data();
     const base = {
-      title: `${data.author || 'AlterWords News'} (${data.handle || '@alterwords'})`,
-      text: String(data.text || 'Read this dispatch on AlterWords News').slice(0, 240),
+      title: `${data.author || 'AltarWord'} (${data.handle || '@alterwords'})`,
+      text: String(data.text || 'Read this dispatch on AltarWord').slice(0, 240),
     };
     if (share.exists) return { ...base, shares, counted: false };
     tx.update(postRef, { shares: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() });

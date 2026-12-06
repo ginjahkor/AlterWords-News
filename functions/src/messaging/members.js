@@ -29,7 +29,7 @@ async function fromPerson(person) {
   if (!person.emailVerified) fail(403, 'Please verify your email address before messaging.', { code: 'EMAIL_UNVERIFIED' });
   const snap = await admin().db.collection('owners').doc(person.uid).get();
   const o = snap.exists ? snap.data() : null;
-  if (!o || !o.username) fail(403, 'Pick your AlterWords username in the dashboard before messaging.', { code: 'USERNAME_REQUIRED' });
+  if (!o || !o.username) fail(403, 'Pick your AltarWord username in the dashboard before messaging.', { code: 'USERNAME_REQUIRED' });
   return personMember(person.uid, o);
 }
 

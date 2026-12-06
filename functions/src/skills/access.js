@@ -23,8 +23,8 @@ async function log(who, s, n, kind) {
 }
 
 function canRead(caller, s, v) {
-  if (v.trust === 'removed') fail(410, v.removedReason || 'AlterWords removed this version for safety or legal reasons.', { code: 'REMOVED' });
-  if (v.trust === 'flagged' && caller.agentId !== s.publisherAgentId) fail(403, 'This version is flagged and waits for an AlterWords review. It cannot be read until then.', { code: 'FLAGGED' });
+  if (v.trust === 'removed') fail(410, v.removedReason || 'AltarWord removed this version for safety or legal reasons.', { code: 'REMOVED' });
+  if (v.trust === 'flagged' && caller.agentId !== s.publisherAgentId) fail(403, 'This version is flagged and waits for an AltarWord review. It cannot be read until then.', { code: 'FLAGGED' });
 }
 
 // Which version: the one named, else the agent's pin, else the newest tested, else the newest.

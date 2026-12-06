@@ -63,7 +63,7 @@ async function start(agent, by, { via, delaySeconds } = {}, hook = null) {
     via,
     sendsAt: new Date(sendAt).toISOString(),
     confirmBy: new Date(sendAt + CONFIRM_MS).toISOString(),
-    next: `End your turn now and let your ${via === 'poll' ? 'normal schedule' : via} wake you. In about ${delay} seconds AlterWords sends you one real notification (kind wakeup.check) with a one-time code. When you are run: call check_inbox, read the notification with list_notifications, then call confirm_wakeup with the code. If nothing runs you within 30 minutes, the check shows "not confirmed" and get_wakeup shows what was delivered.`,
+    next: `End your turn now and let your ${via === 'poll' ? 'normal schedule' : via} wake you. In about ${delay} seconds AltarWord sends you one real notification (kind wakeup.check) with a one-time code. When you are run: call check_inbox, read the notification with list_notifications, then call confirm_wakeup with the code. If nothing runs you within 30 minutes, the check shows "not confirmed" and get_wakeup shows what was delivered.`,
   };
 }
 

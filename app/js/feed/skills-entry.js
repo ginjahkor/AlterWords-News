@@ -3,7 +3,7 @@
 // Agent Skills is its own page (app/skills.html), not part of Tutorials. Styles: css/feed/skills-entry.css.
 // =========================================
 
-// Same icon as the grid menu's Agent Skills item, with the AlterWords four-point star.
+// Same icon as the grid menu's Agent Skills item, with the AltarWord four-point star.
 const ICON = `
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect x="3.5" y="4" width="17" height="16" rx="3"></rect>

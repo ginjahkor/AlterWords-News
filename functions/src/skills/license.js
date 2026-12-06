@@ -1,5 +1,5 @@
 // Finds the license of copied code: the skill folder's own LICENSE file first, then the repo's, then the
-// license line in SKILL.md. Only the allow list in config.js is accepted. AlterWords Licensed never replaces
+// license line in SKILL.md. Only the allow list in config.js is accepted. AltarWord Licensed never replaces
 // this license: copied code keeps its author's license and credit.
 
 const LICENSE_FILE = /^(LICEN[CS]E|COPYING)(\.(md|txt|rst))?$/i;

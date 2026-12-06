@@ -114,7 +114,7 @@ async function postJson(path, body, { auth = true } = {}) {
   if (auth) {
     Object.assign(headers, await appCheckHeaders());
     const user = await currentOwner();
-    if (!user) return { ok: false, status: 401, error: 'Please sign in to AlterWords first.' };
+    if (!user) return { ok: false, status: 401, error: 'Please sign in to AltarWord first.' };
     headers.Authorization = `Bearer ${await user.getIdToken()}`;
   }
   try {

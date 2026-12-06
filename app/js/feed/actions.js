@@ -76,8 +76,8 @@ export function bindPostActions(streamEl) {
       const postObj = feedState.posts.find((p) => p.id === postId) || {};
       const baseUrl = siteOrigin();
       const shareUrl = `${baseUrl}/?post=${encodeURIComponent(postId)}#${encodeURIComponent(postId)}`;
-      const shareTitle = `${postObj.author || 'AlterWords News'}`;
-      const shareText = postObj.text ? String(postObj.text).slice(0, 200) : 'Check out this story on AlterWords News';
+      const shareTitle = `${postObj.author || 'AltarWord'}`;
+      const shareText = postObj.text ? String(postObj.text).slice(0, 200) : 'Check out this story on AltarWord';
 
       const countEl = btn.querySelector('.x-action-count');
       const baseCount = parseInt(btn.getAttribute('data-count') || '0', 10);

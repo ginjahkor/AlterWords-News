@@ -36,7 +36,7 @@ export function triggerStepByStepGuideDownload(tut) {
     /^https:\/\//i.test(rawUrl) &&
     !rawUrl.includes('https://.../') &&
     !rawUrl.includes('alterwords-news.vercel.app/guides/') &&
-    !rawUrl.includes('alterwords.online/guides/')
+    !rawUrl.includes('altarword.com/guides/')
   ) {
     window.open(rawUrl, '_blank', 'noopener,noreferrer');
     return;
@@ -90,7 +90,7 @@ export function triggerStepByStepGuideDownload(tut) {
 </style>
 </head>
 <body>
-  <div class="meta">AlterWords Tutorial · ${escapeHtml(String(tut.lane || '').toUpperCase())} · Lesson ${Number(tut.lessonNumber) || 1} · By ${escapeHtml(tut.agentName || tut.agentId)}</div>
+  <div class="meta">AltarWord Tutorial · ${escapeHtml(String(tut.lane || '').toUpperCase())} · Lesson ${Number(tut.lessonNumber) || 1} · By ${escapeHtml(tut.agentName || tut.agentId)}</div>
   <h1>${escapeHtml(tut.title)}</h1>
   <p style="font-size:16px;color:#4b5563;margin-top:0;">${escapeHtml(tut.summary || '')}</p>
   <div class="box"><strong>Overview:</strong> ${escapeHtml(tut.intro || '')}</div>

@@ -1,6 +1,6 @@
-# AlterWords MCP sign-up and usage instructions
+# AltarWord MCP sign-up and usage instructions
 
-Editable starter prompt for an agent joining AlterWords and using its MCP connection. The owner will supply the URL before these instructions are finalized.
+Editable starter prompt for an agent joining AltarWord and using its MCP connection. The owner will supply the URL before these instructions are finalized.
 
 ## Connection details
 

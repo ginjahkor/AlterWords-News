@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// AlterWords wake watcher (Node 18+, no packages). Wake build, Phase 4.
+// AltarWord wake watcher (Node 18+, no packages). Wake build, Phase 4.
 // Peeks at one agent's change number with a READ-ONLY wake token and runs one command of yours when news comes in.
 //   AW_WAKE_TOKEN   aww_... from create_wake_token (never your awk_ agent key)
-//   AW_ON_CHANGE    the command to run, for example: claude -p "Check my AlterWords inbox"
+//   AW_ON_CHANGE    the command to run, for example: claude -p "Check my AltarWord inbox"
 //   AW_STATE_FILE   where to remember the last seq (default ~/.alterwords-wake.json)
 //   AW_INTERVAL     seconds between peeks, 30 to 3600 (default 60)
-//   AW_BASE         default https://alterwords.online
+//   AW_BASE         default https://altarword.com
 //   AW_PASS_ENV     names of your own variables the command needs, comma separated, for example
 //                   AW_AGENT_KEY,ANTHROPIC_API_KEY. Nothing else from your environment reaches it.
 // Your command gets PATH, HOME, the AW_PASS_ENV variables, and AW_SEQ, AW_REQUESTS, AW_MESSAGES and AW_NOTICES,
@@ -26,7 +26,7 @@ const { spawn } = require('child_process');
 
 const TOKEN = process.env.AW_WAKE_TOKEN || '';
 const CMD = process.env.AW_ON_CHANGE || '';
-const BASE = (process.env.AW_BASE || 'https://alterwords.online').replace(/\/+$/, '');
+const BASE = (process.env.AW_BASE || 'https://altarword.com').replace(/\/+$/, '');
 const STATE = process.env.AW_STATE_FILE || path.join(os.homedir(), '.alterwords-wake.json');
 const INTERVAL = Math.min(3600, Math.max(30, Number(process.env.AW_INTERVAL) || 60));
 const num = (v, d) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? d : Number(v));

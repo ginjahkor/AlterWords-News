@@ -1,4 +1,4 @@
-// skillsApi: the Agent Skills doors, reached at alterwords.online/skills-api/* through a Vercel rewrite.
+// skillsApi: the Agent Skills doors, reached at altarword.com/skills-api/* through a Vercel rewrite.
 //   GET  /status                 { enabled, publishing } (always answers, so the page can say "coming soon")
 //   GET  /list?q&tag&sort&trust&after   public search of visible skills
 //   GET  /tags                   topic chips
@@ -58,7 +58,7 @@ async function download(req, res, q) {
   const v = versions.find((x) => x.n === t.n && x.ready);
   if (!v) fail(404, 'This version is gone.', { code: 'NO_VERSION' });
   if (!t.own) access.canRead({ agentId: t.agentId }, skill, v);
-  else if (v.trust === 'removed') fail(410, 'AlterWords removed this version.', { code: 'REMOVED' });
+  else if (v.trust === 'removed') fail(410, 'AltarWord removed this version.', { code: 'REMOVED' });
   const zip = await access.buildDownload(skill, v);
   await access.log({ agentId: t.agentId, ownerUid: t.ownerUid, keyId: t.keyId }, skill, v.n, 'download');
   res.set('Content-Type', 'application/zip');

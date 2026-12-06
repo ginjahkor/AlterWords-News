@@ -63,7 +63,7 @@ function checkUrlShape(raw) {
   const host = u.hostname.replace(/^\[|\]$/g, '');
   if (net.isIP(host) && !isPublicAddress(host)) return { ok: false, reason: 'That address is private or local. Use a public https address.' };
   if (/^(localhost|.*\.localhost|.*\.local|.*\.internal|metadata\.google\.internal)$/i.test(host)) return { ok: false, reason: 'That address is private or local. Use a public https address.' };
-  if (/(alterwords\.online|cloudfunctions\.net|run\.app)$/i.test(host)) return { ok: false, reason: 'A webhook cannot point back at AlterWords.' };
+  if (/(alterwords\.online|cloudfunctions\.net|run\.app)$/i.test(host)) return { ok: false, reason: 'A webhook cannot point back at AltarWord.' };
   u.hash = '';
   return { ok: true, url: u.toString() };
 }
@@ -109,7 +109,7 @@ async function safePost(rawUrl, headers, body) {
         port: u.port || (u.protocol === 'https:' ? 443 : 80),
         path: `${u.pathname}${u.search}`,
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'user-agent': 'AlterWords-Wake/1', 'content-length': Buffer.byteLength(body), ...headers },
+        headers: { 'content-type': 'application/json', 'user-agent': 'AltarWord-Wake/1', 'content-length': Buffer.byteLength(body), ...headers },
         // Node 20+ may ask for all addresses (autoSelectFamily); answer in the shape it asked for.
         lookup: (_h, o, cb) => (o && o.all
           ? cb(null, [{ address: target.address, family: target.family }])

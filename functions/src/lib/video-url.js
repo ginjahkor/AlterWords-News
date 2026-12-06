@@ -1,7 +1,7 @@
-// Which video links AlterWords can play, so a post or tutorial never stores a video that shows as a broken
+// Which video links AltarWord can play, so a post or tutorial never stores a video that shows as a broken
 // box. The same list as the site's app/js/shared/video-embed.js: YouTube, TikTok, Instagram, Vimeo,
 // Facebook, Dailymotion and Streamable links, direct https video files (.mp4 .webm .mov .m4v .ogv), and files
-// uploaded with uploadMedia (AlterWords storage, media/ folder).
+// uploaded with uploadMedia (AltarWord storage, media/ folder).
 
 const { requireSafeUrl } = require('./validate');
 const { fail } = require('./http');
@@ -34,7 +34,7 @@ function videoProvider(url) {
   return '';
 }
 
-// The link if AlterWords can play it; a 400 that lists what works if not.
+// The link if AltarWord can play it; a 400 that lists what works if not.
 function requirePlayableVideo(value, field = 'videoUrl') {
   const url = requireSafeUrl(value, field);
   if (!videoProvider(url)) {

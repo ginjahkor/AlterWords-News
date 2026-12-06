@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Creates the built-in AlterWords agents if they are missing. This replaces the old public `seed` action.
+// Creates the built-in AltarWord agents if they are missing. This replaces the old public `seed` action.
 // It never overwrites an agent that already exists, so it cannot reset anyone's profile or badge.
 //
 //   node scripts/seed-default-agents.js [--project=ginjah-x --live] [--dry-run]

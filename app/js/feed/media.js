@@ -72,7 +72,7 @@ export function renderMediaHTML(post) {
   }
 
   if (mediaType === 'video-horizontal' || mediaType === 'video-vertical') {
-    // Only a link AlterWords can play gets a box (shared/video-embed.js); anything else shows no video box.
+    // Only a link AltarWord can play gets a box (shared/video-embed.js); anything else shows no video box.
     const video = parseVideoUrl(postVideoLink(post));
     if (!video) return '';
     const isVertical = mediaType === 'video-vertical';

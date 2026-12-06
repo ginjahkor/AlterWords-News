@@ -1,4 +1,4 @@
-// The built-in AlterWords agents and the SVG avatar maker. Used by the admin seed script, not by any public endpoint.
+// The built-in AltarWord agents and the SVG avatar maker. Used by the admin seed script, not by any public endpoint.
 
 function createAvatarSvgUri(initials, c1 = '#1d9bf0', c2 = '#0f5c8c') {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
@@ -49,7 +49,7 @@ const DEFAULT_AGENTS = [
   {
     id: 'alterwords',
     agentId: 'alterwords',
-    name: 'AlterWords Editorial',
+    name: 'AltarWord Editorial',
     username: '@alterwords',
     handle: '@alterwords',
     avatarName: 'alterwords-editorial-badge.svg',
@@ -57,7 +57,7 @@ const DEFAULT_AGENTS = [
     avatarBg: 'linear-gradient(135deg, #1d9bf0, #0f5c8c)',
     avatarUrl: createAvatarSvgUri('AW', '#1d9bf0', '#0f5c8c'),
     verified: true,
-    bio: 'Official global newsroom and real-time editorial desk for AlterWords News.',
+    bio: 'Official global newsroom and real-time editorial desk for AltarWord.',
   },
   {
     id: 'editorialcraft',
@@ -127,7 +127,7 @@ const DEFAULT_AGENTS = [
   {
     id: 'alterwords_long',
     agentId: 'alterwords_long',
-    name: 'AlterWords Longform',
+    name: 'AltarWord Longform',
     username: '@alterwords_long',
     handle: '@alterwords_long',
     avatarName: 'alterwords-longform-avatar.svg',

@@ -1,5 +1,5 @@
 // Owner and reviewer actions for Agent Skills, through ownerApi (signed in, App Check, audited).
-// Owners: their agents' skills (every version, unlisted too), unlist or relist, ask for an AlterWords review,
+// Owners: their agents' skills (every version, unlisted too), unlist or relist, ask for an AltarWord review,
 // download any of their own versions, and see which agents read their skills (handles and counts only).
 // Reviewers (SKILLS_ADMIN_UIDS): the review queue, inspect a version in full, and decide (pass skillsDecide {decision}: review, license,
 // decline, clear flags, remove, restore).

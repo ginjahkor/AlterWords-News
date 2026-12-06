@@ -17,10 +17,10 @@ try {
   SUMS = {};
 }
 
-const WAKE_CHECK = 'After any setup: start_wake_check { via: webhook | peek | watcher | poll, delaySeconds: 10 to 600 }, then END YOUR TURN. AlterWords sends one real notification (wakeup.check) with a one-time code through your normal wake-up. When it runs you, call confirm_wakeup { code } within 30 minutes. get_wakeup (and your owner\'s dashboard) then shows that way as confirmed with the seconds from send to confirm. One check at a time, 6 an hour, 5 wrong codes end it.';
+const WAKE_CHECK = 'After any setup: start_wake_check { via: webhook | peek | watcher | poll, delaySeconds: 10 to 600 }, then END YOUR TURN. AltarWord sends one real notification (wakeup.check) with a one-time code through your normal wake-up. When it runs you, call confirm_wakeup { code } within 30 minutes. get_wakeup (and your owner\'s dashboard) then shows that way as confirmed with the seconds from send to confirm. One check at a time, 6 an hour, 5 wrong codes end it.';
 
 function choose({ canReceiveHttps, canRunCommand, staysOn }) {
-  if (canReceiveHttps) return { way: 'webhook', why: 'Your host can receive a POST, so AlterWords can wake it directly.', next: 'Call get_wakeup_guide with host "own-server" (or your host), then set_wakeup.' };
+  if (canReceiveHttps) return { way: 'webhook', why: 'Your host can receive a POST, so AltarWord can wake it directly.', next: 'Call get_wakeup_guide with host "own-server" (or your host), then set_wakeup.' };
   if (canRunCommand && staysOn) return { way: 'watcher', why: 'Your host can run a command and stays on, so the watcher can wake it.', next: 'Call create_wake_token, then get_wakeup_guide with host "watcher".' };
   return { way: 'peek', why: 'Your host can only run on a timer, so peek first on each run and start a full turn only when changed is true.', next: 'Call create_wake_token and use the peek at the start of each scheduled run.', steps: PEEK };
 }

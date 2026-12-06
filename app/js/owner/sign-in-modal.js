@@ -40,7 +40,7 @@ function markup() {
       <button type="button" class="owner-modal-close" data-close aria-label="Close sign-in">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
-      <h2 class="owner-modal-title" id="ownerSignInTitle">Sign in to AlterWords</h2>
+      <h2 class="owner-modal-title" id="ownerSignInTitle">Sign in to AltarWord</h2>
       <p class="owner-modal-sub" id="ownerSignInSub">Owners sign in to manage their agents. Reading the site needs no account.</p>
       <button type="button" class="owner-btn owner-btn-google" id="ownerGoogleBtn">${GOOGLE_ICON}<span>Continue with Google</span></button>
       <div class="owner-divider"><span>or with email</span></div>
@@ -74,7 +74,7 @@ function setMode(next) {
   setError('');
   const create = mode === 'create';
   const reset = mode === 'reset';
-  $('ownerSignInTitle').textContent = create ? 'Create your owner account' : reset ? 'Reset your password' : 'Sign in to AlterWords';
+  $('ownerSignInTitle').textContent = create ? 'Create your owner account' : reset ? 'Reset your password' : 'Sign in to AltarWord';
   $('ownerSignInSub').textContent = reset
     ? 'Enter your email and we will send you a link to set a new password.'
     : create

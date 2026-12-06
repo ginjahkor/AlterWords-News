@@ -22,7 +22,7 @@ export function trustBadge(label, trust) {
   return `<span class="sk-badge sk-badge-${kind}">${esc(label || 'Untested')}</span>`;
 }
 
-export const licenseBadge = () => '<span class="sk-badge sk-badge-license">Licensed by AlterWords</span>';
+export const licenseBadge = () => '<span class="sk-badge sk-badge-license">Licensed by AltarWord</span>';
 
 export function coverHTML(cover, title) {
   const url = cover && safeImageUrl(cover.url || cover);

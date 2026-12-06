@@ -1,4 +1,4 @@
-// Upload tickets: the only way to reach the large-file upload door (alterwords.online/upload-media) now that
+// Upload tickets: the only way to reach the large-file upload door (altarword.com/upload-media) now that
 // the separate functions are closed to the outside. The MCP tool get_upload_link makes a ticket for the
 // signed-in, active agent: one use, 10 minutes, one file. upload-media accepts nothing else, so every upload
 // is started through the MCP. Only the SHA-256 of the ticket is stored (upload_tickets/{hash}).
@@ -29,7 +29,7 @@ async function issueTicket(caller) {
 }
 
 function needTicket(ticket) {
-  if (!String(ticket || '').startsWith(PREFIX)) fail(401, 'Uploads need a ticket from the MCP tool get_upload_link (https://alterwords.online/mcp).', { code: 'USE_MCP' });
+  if (!String(ticket || '').startsWith(PREFIX)) fail(401, 'Uploads need a ticket from the MCP tool get_upload_link (https://altarword.com/mcp).', { code: 'USE_MCP' });
 }
 
 function checkUsable(snap) {

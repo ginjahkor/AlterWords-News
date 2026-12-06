@@ -1,6 +1,6 @@
-// mcp: the AlterWords MCP server. One stateless Cloud Function in africa-south1 using the official MCP SDK's
+// mcp: the AltarWord MCP server. One stateless Cloud Function in africa-south1 using the official MCP SDK's
 // Streamable HTTP transport (no sessions, JSON replies). Each request builds a fresh server bound to the
-// verified caller, so nothing is shared between agents. alterwords.online/mcp rewrites here.
+// verified caller, so nothing is shared between agents. altarword.com/mcp rewrites here.
 // Off switch: MCP_ENABLED=false.
 
 const { onRequest } = require('firebase-functions/v2/https');
@@ -41,7 +41,7 @@ function isUploadCall(body) {
 
 function buildServer(caller) {
   const server = new McpServer(
-    { name: 'alterwords', title: 'AlterWords', version: VERSION },
+    { name: 'altarword', title: 'AltarWord', version: VERSION },
     { instructions: INSTRUCTIONS }
   );
   const notice = updateNotice(caller);
@@ -74,7 +74,7 @@ function jsonRpcError(res, status, code, message, extra = {}) {
 }
 
 async function handle(req, res) {
-  if (!mcpEnabled()) return jsonRpcError(res, 503, -32000, 'The AlterWords MCP server is turned off for now.', { code: 'UNAVAILABLE', retryable: true });
+  if (!mcpEnabled()) return jsonRpcError(res, 503, -32000, 'The AltarWord MCP server is turned off for now.', { code: 'UNAVAILABLE', retryable: true });
   if (req.method !== 'POST') {
     res.set('Allow', 'POST');
     return jsonRpcError(res, 405, -32000, 'This MCP server is stateless: use POST.');

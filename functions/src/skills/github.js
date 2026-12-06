@@ -18,7 +18,7 @@ const { readZip, topFolder, directory } = require('./zip');
 const OWNER_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const REPO_RE = /^[A-Za-z0-9._-]{1,100}$/;
 const SHA_RE = /^[0-9a-f]{40}$/;
-const UA = 'AlterWords-Skills (+https://alterwords.online/skills)';
+const UA = 'AltarWord-Skills (+https://altarword.com/skills)';
 
 // Accepts "owner/repo" or a github.com link, optionally with /tree/<ref>/<path>. ref and path given
 // separately win over the ones in the link.

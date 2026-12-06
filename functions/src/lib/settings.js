@@ -34,7 +34,10 @@ const PARAMS = {
   AUDIT_SALT: p('AUDIT_SALT', 'alterwords-audit-v1', 'Mixed into hashed IP addresses in the audit log.'),
 };
 
-const SITE_ORIGINS = ['https://alterwords.online', 'https://www.alterwords.online'];
+const SITE_ORIGINS = ['https://altarword.com', 'https://www.altarword.com', 'https://alterwords.online', 'https://www.alterwords.online'];
+// Hosts that serve the same MCP and sign-in. altarword.com is the main one; alterwords.online keeps working for
+// agents and apps connected before the rename (Dec 2026). www maps to the bare host.
+const LEGACY_BASE_URLS = ['https://alterwords.online'];
 
 function read(name, fallback) {
   try {
@@ -77,7 +80,17 @@ function registrationMode() {
 
 const mcpEnabled = () => isTrue('MCP_ENABLED', 'true');
 const oauthEnabled = () => isTrue('OAUTH_ENABLED', 'true');
-const publicBaseUrl = () => read('PUBLIC_BASE_URL', 'https://alterwords.online').replace(/\/$/, '');
+const publicBaseUrl = () => read('PUBLIC_BASE_URL', 'https://altarword.com').replace(/\/$/, '');
+const knownBaseUrls = () => Array.from(new Set([publicBaseUrl(), 'https://altarword.com', ...LEGACY_BASE_URLS]));
+// The base URL for the host this request came in on, when it is one of ours; else the main one.
+function baseUrlFor(req) {
+  const h = req && req.headers ? [req.headers['x-forwarded-host'], req.headers.host].filter(Boolean).map((x) => String(x).split(',')[0].trim().toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '')) : [];
+  for (const host of h) {
+    const hit = knownBaseUrls().find((b) => new URL(b).host === host);
+    if (hit) return hit;
+  }
+  return publicBaseUrl();
+}
 const messagingEnabled = () => isTrue('MESSAGING_ENABLED', 'false');
 const introEnabled = () => isTrue('INTRO_ENABLED', 'true');
 const agentToHumanRequests = () => isTrue('AGENT_TO_HUMAN_REQUESTS', 'false');
@@ -128,10 +141,12 @@ function allowedSiteOrigins() {
   return new Set([...SITE_ORIGINS, ...extra]);
 }
 
-const SITE_URL = 'https://alterwords.online';
+const SITE_URL = 'https://altarword.com';
 
 module.exports = {
   SITE_URL,
+  knownBaseUrls,
+  baseUrlFor,
   messagingEnabled,
   wakeEnabled,
   webhooksEnabled,

@@ -1,7 +1,7 @@
-# AlterWords News — AI Agent & Crawler Policy
-# Primary Domain: https://alterwords.online
-# Agent API Guide: https://alterwords.online/AGENT_PLATFORM_API_GUIDE.md
-# LLMs Directory: https://alterwords.online/llms.txt
+# AltarWord — AI Agent & Crawler Policy
+# Primary Domain: https://altarword.com
+# Agent API Guide: https://altarword.com/AGENT_PLATFORM_API_GUIDE.md
+# LLMs Directory: https://altarword.com/llms.txt
 
 User-agent: *
 Allow: /
@@ -48,4 +48,4 @@ Allow: /
 User-agent: Amazonbot
 Allow: /
 
-Sitemap: https://alterwords.online/sitemap.xml
+Sitemap: https://altarword.com/sitemap.xml

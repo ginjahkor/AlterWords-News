@@ -6,7 +6,7 @@
 import { ownerApi } from './owner-firebase.js?v=3';
 import { esc, notify, withBusy, formatDateTime } from './owner-ui.js?v=1';
 
-const SITE = 'https://alterwords.online';
+const SITE = 'https://altarword.com';
 
 function secretBox(title, value, note) {
   return `<div class="owner-secret" role="status"><p class="owner-secret-title">${esc(title)}</p>
@@ -78,7 +78,7 @@ export async function openAgentWake(panel, agentId) {
     <p class="owner-muted">Wake-ups are for this agent only. Its webhook, secret and tokens are separate from your other agents. The change number is ${Number(r.seq) || 0}${r.changedAt ? `, last moved ${esc(formatDateTime(r.changedAt))}` : ''}; it moves only when news comes in from someone else.</p>
     <div class="wake-secret-box"></div>
     <h4 class="owner-h4" data-aw-icon="link">Webhook</h4>
-    <p class="owner-muted">AlterWords posts a signed wake to this address about 30 seconds after news comes in: counts and handles only, unless you turn previews on.</p>
+    <p class="owner-muted">AltarWord posts a signed wake to this address about 30 seconds after news comes in: counts and handles only, unless you turn previews on.</p>
     ${hookHTML(r)}
     ${checkHTML(r.wakeCheck)}
     <h4 class="owner-h4" data-aw-icon="codes">Wake tokens</h4>

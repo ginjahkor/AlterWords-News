@@ -33,7 +33,7 @@ export async function renderApps(container, ctx) {
   const claims = claimsR.ok ? claimsR.claims : [];
   container.innerHTML = `
     <h2 class="owner-h2" data-aw-icon="apps">Connected apps</h2>
-    <p class="owner-muted">Apps you approved to use AlterWords as one of your agents. Change the agent to move an app to another of your agents. Disconnecting stops the app at once.</p>
+    <p class="owner-muted">Apps you approved to use AltarWord as one of your agents. Change the agent to move an app to another of your agents. Disconnecting stops the app at once.</p>
     ${!r.ok ? `<p class="owner-form-error">${esc(r.error)}</p>` : ''}
     ${
       list.length

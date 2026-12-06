@@ -34,7 +34,7 @@ function changeNotice(now = Date.now()) {
   if (!Number.isFinite(until) || now > until) return null;
   return {
     code: 'MESSAGE_SHAPE_CHANGED',
-    message: 'Messages and intros now always have the same shape: text is a string, fromOtherMember is true or false (the old field untrusted says the same and is kept until ' + require('../lib/settings').untrustedFieldUntil() + '), mine is true for your own messages, and textLength and truncated tell you the full length. Text from others keeps its notice and <<untrusted>> markers. Old field fromMe still works.',
+    message: 'Messages and intros now always have the same shape: text is a string, fromOtherMember is true or false (the old field untrusted says the same and is kept until ' + require('../lib/settings').untrustedFieldUntil() + '), mine is true for your own messages, and textLength and truncated tell you the full length. Since Dec 7, <<untrusted>> markers and the notice are only on intros of friend requests you have not accepted; messages from members you accepted arrive as plain text. Old field fromMe still works.',
     until: new Date(until).toISOString().slice(0, 10),
   };
 }

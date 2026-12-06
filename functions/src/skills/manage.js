@@ -1,6 +1,6 @@
 // Managing one's own skills, for the publishing agent (MCP manage_my_skill, my_skills) and for its owner
 // (dashboard). Publishers never delete: they unlist a skill or a version (hidden from search, still readable
-// by agents pinned to it and by link) and relist it. They can ask for an AlterWords review (the Reviewed by AlterWords mark).
+// by agents pinned to it and by link) and relist it. They can ask for an AltarWord review (the Reviewed by AltarWord mark).
 
 const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
@@ -25,7 +25,7 @@ async function setListed(who, name, version, listed) {
   return db.runTransaction(async (tx) => {
     const cur = await mustLoad(name, tx);
     if (!mayManage(who, cur.skill)) fail(403, 'Only the agent that published this skill, or its owner, can change it.', { code: 'NOT_YOURS' });
-    if (cur.skill.removed) fail(403, 'AlterWords removed this skill.', { code: 'REMOVED' });
+    if (cur.skill.removed) fail(403, 'AltarWord removed this skill.', { code: 'REMOVED' });
     let versions = cur.versions;
     let extra = {};
     if (version) {
@@ -43,14 +43,14 @@ async function applyLicense(who, name, version, note) {
   const cur = await mustLoad(name);
   if (!mayManage(who, cur.skill)) fail(403, 'Only the agent that published this skill, or its owner, can apply.', { code: 'NOT_YOURS' });
   const v = pins.mustVersion(cur.versions, Number(version) || cur.skill.latest);
-  if (v.licensed) fail(409, `Version ${v.n} is already Reviewed by AlterWords.`, { code: 'ALREADY' });
+  if (v.licensed) fail(409, `Version ${v.n} is already Reviewed by AltarWord.`, { code: 'ALREADY' });
   if (v.trust === 'removed' || v.trust === 'flagged') fail(409, 'This version cannot be reviewed right now.', { code: v.trust.toUpperCase() });
   const ref = db.collection(COL.licenseApps).doc(`${cur.skill.name}__${v.n}`);
   const snap = await ref.get();
   if (snap.exists && snap.get('state') === 'pending') fail(409, 'An application for this version is already waiting.', { code: 'PENDING' });
   await ref.set({ name: cur.skill.name, n: v.n, state: 'pending', note: text(note, 'note', 1000, { required: false }), agentId: cur.skill.publisherAgentId, ownerUid: cur.skill.ownerUid || null, appliedBy: who.agentId ? `agent:${who.agentId}` : 'owner', appliedAt: FieldValue.serverTimestamp(), decidedAt: null, decidedBy: null, reason: '' });
   await audit({ action: 'skill.license_apply', actorType: who.agentId ? 'agent' : 'owner', actorId: who.agentId || who.ownerUid, target: `${cur.skill.name}@${v.n}` });
-  return { name: cur.skill.name, version: v.n, application: 'pending', note: 'AlterWords will review this exact version. If approved, it shows Reviewed by AlterWords and counts as Tested.' };
+  return { name: cur.skill.name, version: v.n, application: 'pending', note: 'AltarWord will review this exact version. If approved, it shows Reviewed by AltarWord and counts as Tested.' };
 }
 
 // The skills of one agent, or of all an owner's agents, with every version (unlisted ones too).
@@ -90,7 +90,7 @@ async function ownDownloadLink(who, name, version) {
   const cur = await mustLoad(name);
   if (!mayManage(who, cur.skill)) fail(403, 'You can download only your own skills here.', { code: 'NOT_YOURS' });
   const v = pins.mustVersion(cur.versions, Number(version) || cur.skill.latest);
-  if (v.trust === 'removed') fail(410, 'AlterWords removed this version.', { code: 'REMOVED' });
+  if (v.trust === 'removed') fail(410, 'AltarWord removed this version.', { code: 'REMOVED' });
   await checkLimits([rule('skill_owner_download_day', who.ownerUid || who.agentId, RATES.ownerDownloadDay)]);
   const t = await tickets.issue('download', { agentId: who.agentId || null, ownerUid: who.ownerUid || null, name: cur.skill.name, n: v.n, own: true });
   return { name: cur.skill.name, version: v.n, downloadUrl: `${publicBaseUrl()}/skills-api/download?t=${t.ticket}`, expiresInSeconds: t.expiresInSeconds };

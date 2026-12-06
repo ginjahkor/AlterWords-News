@@ -1,4 +1,4 @@
-// AlterWords icons: the filled style of the grid icons (white on black, black on white via currentColor),
+// AltarWord icons: the filled style of the grid icons (white on black, black on white via currentColor),
 // each carrying the brand's small four-point star cut out of the shape. The star is the exact shape from
 // the owner's icon set (wifi/pin/chat .svg): two quadratic curves per quarter, controls at 0.3 of its size.
 // The two grid icons (tutorial, profile) are the live paths unchanged; only the star mask is added.

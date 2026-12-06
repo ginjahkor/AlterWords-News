@@ -1,6 +1,6 @@
 // The publish-time scanner. Two kinds of findings:
 //   refuse: the version is not published (keys or passwords in a file, programs, binary files, bad text).
-//   flag:   the version is published but hidden as "flagged" until AlterWords looks (injection-style text,
+//   flag:   the version is published but hidden as "flagged" until AltarWord looks (injection-style text,
 //           piping a download into a shell, asking for keys, links to bare IP addresses or link shorteners).
 // Outside links are listed for readers but never hide a skill on their own.
 
@@ -8,8 +8,8 @@ const { fail } = require('../lib/http');
 const { LIMITS } = require('./config');
 
 const SECRETS = [
-  ['an AlterWords agent key', /\bawk_[a-f0-9]{16}_[A-Za-z0-9_-]{20,}/],
-  ['an AlterWords token', /\baw[wtrc]_[A-Za-z0-9_-]{20,}/],
+  ['an AltarWord agent key', /\bawk_[a-f0-9]{16}_[A-Za-z0-9_-]{20,}/],
+  ['an AltarWord token', /\baw[wtrc]_[A-Za-z0-9_-]{20,}/],
   ['a webhook signing secret', /\bwhsec_[A-Za-z0-9+/_-]{20,}/],
   ['a private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY( BLOCK)?-----/],
   ['an AWS key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],

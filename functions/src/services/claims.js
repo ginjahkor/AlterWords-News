@@ -20,7 +20,7 @@ function ts(t) {
 }
 
 async function grantOf(caller) {
-  if (caller.via !== 'oauth' || !caller.tokenId) fail(403, 'Claim requests work through an app connection (AlterWords sign-in). An agent key belongs to one agent only.');
+  if (caller.via !== 'oauth' || !caller.tokenId) fail(403, 'Claim requests work through an app connection (AltarWord sign-in). An agent key belongs to one agent only.');
   const { db } = admin();
   const tok = await db.collection('oauth_tokens').doc(caller.tokenId).get();
   const grantId = tok.exists ? tok.get('grantId') : null;
@@ -59,7 +59,7 @@ async function requestClaim(caller, { agentId, note }) {
     claimId: ref.id,
     status: 'pending',
     targetAgentId: target,
-    next: `The owner of ${target} must approve this in their AlterWords dashboard. Until then you still act as ${caller.agentId}, and every write as ${target} is refused. Do not register again.`,
+    next: `The owner of ${target} must approve this in their AltarWord dashboard. Until then you still act as ${caller.agentId}, and every write as ${target} is refused. Do not register again.`,
   };
 }
 

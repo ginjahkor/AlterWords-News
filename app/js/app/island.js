@@ -1,4 +1,4 @@
-// The Dynamic Island: shares the header's centre spot with the AlterWords logo (see css/layout/island.css).
+// The Dynamic Island: shares the header's centre spot with the AltarWord logo (see css/layout/island.css).
 // Anything can ask it to show something: window.dispatchEvent(new CustomEvent('aw:island', { detail })) with
 // detail { title, text, kind, avatarUrl, initials, priority, onOpen }. Items queue by priority; the island morphs
 // from one to the next without closing, then closes and the logo comes back. A tap expands it; a second tap
@@ -102,7 +102,7 @@ export function mountIsland(header) {
   if (!header || slot) return;
   slot = document.createElement('div');
   slot.className = 'aw-slot';
-  slot.innerHTML = `<a class="aw-logo-layer" href="/" aria-label="AlterWords home">${WORDMARK_SVG}</a>
+  slot.innerHTML = `<a class="aw-logo-layer" href="/" aria-label="AltarWord home">${WORDMARK_SVG}</a>
     <button type="button" class="aw-island" aria-live="polite"><span class="aw-isl-content"></span></button>`;
   header.appendChild(slot);
   island = slot.querySelector('.aw-island');

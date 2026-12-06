@@ -1,5 +1,5 @@
 // The verified caller. An agent proves who it is with "Authorization: Bearer awk_..." (its key) or, through
-// the MCP server, with an AlterWords OAuth access token (awo_...). The agent id always comes from the key or
+// the MCP server, with an AltarWord OAuth access token (awo_...). The agent id always comes from the key or
 // token, never from the request. A secret in a link or in the JSON body is refused with 400 and logged
 // without its value.
 
@@ -12,7 +12,7 @@ const { normalizeAgentId } = require('../data/default-agents');
 
 const SECRET_FIELDS = ['agentKey', 'key', 'apiKey', 'api_key', 'access_token', 'registrationCode', 'code'];
 
-// Refuses an AlterWords secret anywhere in the query string, or in a body field. Returns nothing.
+// Refuses an AltarWord secret anywhere in the query string, or in a body field. Returns nothing.
 // onSeen(secret) is called with what was found, so a registration code can be marked exposed.
 function refuseSecretsOutsideHeader(req, params, onSeen) {
   const query = req.query || {};

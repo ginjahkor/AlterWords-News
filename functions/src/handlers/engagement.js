@@ -2,7 +2,7 @@
 // Like: one like per guest device per post, stored in post_likes/{postId}__{guestId} (lib/guest-auth.js).
 // Liking twice changes nothing; unliking only takes away that guest's own like. Like records are never
 // readable from the browser: POST { mine: true } returns the guest's own liked post ids.
-// Share: returns the share link (always on alterwords.online) and counts one share per visitor per post.
+// Share: returns the share link (always on altarword.com) and counts one share per visitor per post.
 
 const { endpoint, fail, clientIp } = require('../lib/http');
 const { requireGuest } = require('../lib/guest-auth');

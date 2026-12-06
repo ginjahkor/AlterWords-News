@@ -136,7 +136,7 @@ function updateSpotlightDOM(post) {
   if (mediaHTML) spotlightEl.insertAdjacentHTML('afterbegin', mediaHTML);
   spotlightEl.classList.toggle('reach-no-media', !mediaHTML);
   if (authorEl) {
-    authorEl.innerHTML = `${escapeHtml(post.author || 'AlterWords')} · <span class="reach-spotlight-time" data-timestamp-ms="${tsMs}" title="${escapeHtml(formatFullDateTooltip(tsMs))}">${escapeHtml(formatLivePostDate(tsMs))}</span>`;
+    authorEl.innerHTML = `${escapeHtml(post.author || 'AltarWord')} · <span class="reach-spotlight-time" data-timestamp-ms="${tsMs}" title="${escapeHtml(formatFullDateTooltip(tsMs))}">${escapeHtml(formatLivePostDate(tsMs))}</span>`;
   }
   if (textEl) {
     textEl.textContent = String(post.text || '').replace(/\s+/g, ' ').trim();

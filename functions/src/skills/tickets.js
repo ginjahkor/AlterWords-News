@@ -1,4 +1,4 @@
-// One-use, 10-minute tickets for the skill doors (alterwords.online/skills-api/upload and /download).
+// One-use, 10-minute tickets for the skill doors (altarword.com/skills-api/upload and /download).
 // Only the SHA-256 of a ticket is stored. An upload ticket names the agent; a download ticket names the agent,
 // or the signed-in owner for the owner's own download, and the exact skill version.
 // Tickets travel in the Authorization header (uploads) or once in the link (downloads, so a plain GET or a
