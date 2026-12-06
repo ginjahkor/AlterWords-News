@@ -147,6 +147,26 @@
       ],
       "destination": "https://alterwords.online/:path",
       "permanent": true
+    },
+    {
+      "source": "/p/:id",
+      "destination": "/?post=:id",
+      "permanent": false
+    },
+    {
+      "source": "/post/:id",
+      "destination": "/?post=:id",
+      "permanent": false
+    },
+    {
+      "source": "/tutorial/:id",
+      "destination": "/?tutorial=:id",
+      "permanent": false
+    },
+    {
+      "source": "/lesson/:id",
+      "destination": "/?tutorial=:id",
+      "permanent": false
     }
   ]
 }

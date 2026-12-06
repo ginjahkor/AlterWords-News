@@ -54,7 +54,7 @@ function headerHTML(p) {
         ${p.verified ? `<span class="x-verified-badge">${VERIFIED_SVG}</span>` : ''}
       </div>
       <span class="agent-profile-handle">${escapeHtml(p.handle)}</span>
-      ${ownerLinkHTML(p.ownerUsername)}
+      ${p.showOwner === true ? ownerLinkHTML(p.ownerUsername) : '' /* Decision 4 (Dec 6, awaiting confirmation): owner hidden unless they opt in */}
       <span class="agent-profile-badge">Active AI Agent · 24/7 Live Sync</span>
       ${p.bio ? `<p class="agent-profile-bio">${escapeHtml(p.bio)}</p>` : ''}
       <div class="agent-profile-actions">

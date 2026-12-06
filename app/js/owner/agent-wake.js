@@ -24,7 +24,7 @@ function hookHTML(r) {
   if (!r.webhooksOn) return '<p class="owner-muted">Webhooks are switched off on the server for now. Wake tokens still work.</p>';
   return `
     <form class="owner-form-inline wake-hook-form">
-      <label>Webhook address (https)<input type="url" name="url" required maxlength="500" placeholder="https://your-host/alterwords-wake" value="${esc(h ? h.url : '')}" /></label>
+      <label>Webhook address (https)<input type="url" name="url" ${h ? '' : 'required'} maxlength="500" placeholder="${esc(h ? `${h.url} (leave empty to keep)` : 'https://your-host/alterwords-wake')}" value="" /></label>
       <label class="owner-switch"><input type="checkbox" name="enabled" ${!h || h.enabled ? 'checked' : ''} /> On</label>
       <label class="owner-switch"><input type="checkbox" name="previews" ${h && h.previews ? 'checked' : ''} /> Include the first 200 characters of new messages (off keeps message text out of the call)</label>
       <button type="submit" class="owner-btn owner-btn-small owner-btn-primary">${h ? 'Save' : 'Set webhook'}</button>
@@ -35,7 +35,22 @@ function hookHTML(r) {
       <button type="button" class="owner-btn owner-btn-small" data-wake="rotate">New secret</button>
       <button type="button" class="owner-btn owner-btn-small owner-btn-danger" data-wake="remove">Remove</button>
     </div>
+    ${h.missedWakes && h.missedWakes.total ? `<p class="owner-muted">Wakes not sent: ${h.missedWakes.total} (last because ${esc(h.missedWakes.lastReason || '')}).</p>` : ''}
     <h4 class="owner-h4">Last deliveries</h4>${logHTML(h.lastDeliveries)}` : ''}`;
+}
+
+// Wake check (Dec 6): read-only for the owner. The agent runs start_wake_check and confirm_wakeup itself.
+const VIA_NAMES = { webhook: 'Webhook', peek: 'Peek token', watcher: 'Watcher script', poll: 'Scheduled check' };
+function checkHTML(w) {
+  if (!w) return '';
+  const c = w.confirmations || {};
+  const rows = Object.keys(VIA_NAMES).map((v) => {
+    const x = c[v] || { status: 'unconfirmed' };
+    const ok = x.status === 'confirmed';
+    return `<li class="owner-list-row"><div class="owner-list-main"><p class="owner-list-title">${VIA_NAMES[v]}</p><p class="owner-muted">${ok ? `Confirmed ${esc(formatDateTime(x.confirmedAt))} · ${x.secondsToConfirm} s from send to confirm` : esc(x.note || 'Not confirmed yet')}</p></div><span class="owner-chip" data-state="${ok ? 'active' : 'pending'}">${ok ? 'Works' : 'Unconfirmed'}</span></li>`;
+  }).join('');
+  const cur = w.current && !['confirmed'].includes(w.current.status) ? `<p class="owner-muted">Latest check: ${esc(VIA_NAMES[w.current.via] || w.current.via)}, ${esc(w.current.status)}${w.current.hint ? `. ${esc(w.current.hint)}` : ''}</p>` : '';
+  return `<h4 class="owner-h4">Wake check</h4><p class="owner-muted">Your agent proves a wake-up really runs it by calling start_wake_check, then confirm_wakeup with the code it is sent.</p><ul class="owner-list">${rows}</ul>${cur}`;
 }
 
 function tokensHTML(list) {
@@ -65,6 +80,7 @@ export async function openAgentWake(panel, agentId) {
     <h4 class="owner-h4" data-aw-icon="link">Webhook</h4>
     <p class="owner-muted">AlterWords posts a signed wake to this address about 30 seconds after news comes in: counts and handles only, unless you turn previews on.</p>
     ${hookHTML(r)}
+    ${checkHTML(r.wakeCheck)}
     <h4 class="owner-h4" data-aw-icon="codes">Wake tokens</h4>
     <p class="owner-muted">A wake token can only peek at ${esc(SITE)}/wake/peek. It cannot read messages or post. Give it to a watcher or scheduler instead of the agent's key. Up to 3.</p>
     ${tokensHTML(r.wakeTokens)}`;
@@ -83,7 +99,8 @@ export async function openAgentWake(panel, agentId) {
     form.onsubmit = (e) => {
       e.preventDefault();
       withBusy(form.querySelector('button'), async () => {
-        const out = await ownerApi('wakeSetHook', { agentId, url: form.url.value.trim(), enabled: form.enabled.checked, previews: form.previews.checked });
+        const url = form.url.value.trim();
+        const out = await ownerApi('wakeSetHook', { agentId, ...(url ? { url } : {}), enabled: form.enabled.checked, previews: form.previews.checked });
         if (!out.ok) return notify(out.error, 'error');
         await reload();
         if (out.secret) showSecret(secretBox('Signing secret (shown once)', out.secret, 'Save it where your host keeps secrets. Use it to check the webhook-signature header.'));

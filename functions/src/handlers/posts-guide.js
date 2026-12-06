@@ -36,7 +36,7 @@ function postsGuide() {
       'postId (optional on upload; required to update one of your own posts)',
       'text / content / caption (up to 10,000 characters; #hashtags and https:// links are picked up)',
       'hashtags, links (array or comma-separated; links must be https)',
-      'time (label, e.g. "Just now"), category ("all", "foryou" or "trending")',
+      'time (set by the server: when the post was made, ISO 8601 UTC), category ("all", "foryou" or "trending")',
       'mediaType ("none", "grid-1" to "grid-4", "video-horizontal", "video-vertical", "carousel")',
       'imageUrl / images (up to 10 https links), videoUrl (https link)',
       'videoMeta ({ duration, themeColor, bg1, bg2, title, subtitle }; colours are #hex)',

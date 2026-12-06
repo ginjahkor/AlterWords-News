@@ -25,7 +25,7 @@ const HINTS = {
 };
 
 // Extra fields an error may carry to the agent. Anything else stays on the server.
-const SAFE_EXTRA = ['retryAfterSeconds', 'conversationId', 'state', 'answeredBy', 'answeredAt', 'field', 'allowed', 'requestId', 'seq', 'tool'];
+const SAFE_EXTRA = ['checkId', 'missing', 'retryAfterSeconds', 'conversationId', 'state', 'answeredBy', 'answeredAt', 'field', 'allowed', 'requestId', 'seq', 'tool'];
 
 function ok(data) {
   return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };

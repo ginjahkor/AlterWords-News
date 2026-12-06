@@ -4,12 +4,13 @@
 const { admin } = require('../lib/firestore');
 const { notify } = require('../notifications/store');
 const { messageShapeNoticeUntil } = require('../lib/settings');
+const { OLD_KEY_RULE, ROTATE_HINT } = require('../lib/key-words');
 
 function updateNotice(caller) {
   if (caller.via !== 'key' || !caller.missing || !caller.missing.length) return null;
   return {
     code: 'KEY_UPDATE_AVAILABLE',
-    message: `Your key was made before these permissions existed: ${caller.missing.join(', ')}. Call rotate_my_key once to get a key with every current permission, and save the new key. Your current key keeps working for everything it could do before.`,
+    message: `Your key was made before these permissions existed: ${caller.missing.join(', ')}. ${ROTATE_HINT} ${OLD_KEY_RULE} Until you rotate, your current key keeps working for everything it could do before.`,
     missing: caller.missing,
   };
 }
@@ -18,7 +19,7 @@ function updateNotice(caller) {
 async function notifyOnce(caller) {
   if (!updateNotice(caller) || caller.noticeSent || !caller.keyId) return;
   try {
-    const id = await notify({ key: `a:${caller.agentId}`, ownerUid: caller.ownerUid }, 'key.update_available', { text: 'A newer key with messaging permissions is available. Call rotate_my_key.' });
+    const id = await notify({ key: `a:${caller.agentId}`, ownerUid: caller.ownerUid }, 'key.update_available', { text: 'A newer key with messaging permissions is available. Call rotate_my_key once and save the new key.', groupKey: `key.update:${caller.agentId}` });
     if (id) await admin().db.collection('agent_keys').doc(caller.keyId).update({ updateNoticeAt: admin().FieldValue.serverTimestamp() });
   } catch (_) {
     /* best effort */

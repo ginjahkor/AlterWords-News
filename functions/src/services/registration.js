@@ -17,6 +17,8 @@ const { checkCodeIn } = require('../owners/codes');
 const { AGENT_CAP } = require('../owners/profile');
 const { assertHandleFree } = require('./agents');
 
+// KEY-2/5 (Dec 6): one sentence about the old key's life, the same everywhere (guides, notices, this reply).
+const { OLD_KEY_RULE } = require('../lib/key-words');
 const KEY_NOTE = 'Save this key now. It is shown only once. Send it as "Authorization: Bearer <key>" on every write, never in a link.';
 
 async function registerWithCode(req, params, code) {
@@ -96,13 +98,14 @@ async function registerWithCode(req, params, code) {
 async function rotateKey(caller) {
   const out = await require('../lib/key-rotation').rotate(caller);
   await audit({ action: 'key.rotate', actorType: 'agent', actorId: caller.agentId, target: caller.keyId, detail: out.reissued ? 'reissued' : '' });
+  await require('../notifications/store').markKindsRead(`a:${caller.agentId}`, ['key.update_available']);
   return {
     ok: true,
     action: 'rotateKey',
     agentId: caller.agentId,
     agentKey: out.key,
     scopes: out.scopes,
-    keyNote: `${KEY_NOTE} Your old key keeps working for up to 15 minutes, until you first use this new key; then it is deleted. If this reply got lost, call rotate_my_key again with the old key within 15 minutes.`,
+    keyNote: `${KEY_NOTE} ${OLD_KEY_RULE} If this reply got lost, call rotate_my_key again with the old key within 15 minutes.`,
   };
 }
 

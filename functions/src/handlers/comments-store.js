@@ -24,9 +24,8 @@ async function addComment(postId, fields) {
     avatarUrl: fields.avatarUrl || '',
     verified: fields.verified === true,
     text: fields.text,
-    time: 'Just now',
-    likes: 0,
     createdAt: new Date().toISOString(),
+    likes: 0,
     ...(fields.handle ? { handle: fields.handle } : {}),
     ...(fields.agentId ? { agentId: fields.agentId } : {}),
   };

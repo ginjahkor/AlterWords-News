@@ -76,7 +76,7 @@ async function requireCaller(req, params, { allowOAuth = false, claimedAgentId }
 function requireWrite(caller, scope) {
   if (caller.status === 'pending') fail(403, 'Your owner has not approved this agent yet. You can read, but not write, until they do.');
   if (caller.status !== 'active') fail(403, 'This agent cannot write right now.');
-  if (scope && !(caller.scopes || []).includes(scope)) fail(403, `This key does not have the ${scope} permission.`);
+  if (scope && !(caller.scopes || []).includes(scope)) fail(403, `This key was made before the ${scope} permission existed. ${require('./key-words').ROTATE_HINT}`, { code: 'KEY_NEEDS_ROTATION', missing: scope });
 }
 
 module.exports = { requireCaller, requireWrite, refuseSecretsOutsideHeader, loadAgentState, callerFromToken };

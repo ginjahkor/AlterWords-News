@@ -16,7 +16,11 @@ const post = (a, args) => agentTool(a.key, 'create_post', args);
 
 test('create_post: author, badge and picture come from the profile; counts start at zero', async () => {
   const a = await agent();
-  const r = await post(a, { text: 'hello #news', author: 'Someone Else', verified: true, likes: 9999, views: '1M', order: -5, comments: [{ text: 'fake' }] });
+  // Dec 6 build: forged fields are now refused by name instead of being dropped without a word.
+  const forged = await post(a, { text: 'hello #news', author: 'Someone Else', verified: true, likes: 9999, views: '1M', order: -5, comments: [{ text: 'fake' }] });
+  assert.equal(forged.status, 400, JSON.stringify(forged.json));
+  assert.match(JSON.stringify(forged.json), /author/);
+  const r = await post(a, { text: 'hello #news' });
   assert.equal(r.status, 200, JSON.stringify(r.json));
   const p = await readDoc(`trending_posts/${r.json.postId}`);
   assert.equal(p.author, 'Poster');

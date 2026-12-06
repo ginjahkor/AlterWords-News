@@ -69,10 +69,13 @@ test('a stranger cannot read, send in or delete from a conversation, and gets th
   assert.equal((await T('delete_my_message', c, { conversationId, messageId: m.body.messageId })).status, 404);
 });
 
-test('the sender is always the key holder: extra "from" fields are ignored', async () => {
+test('the sender is always the key holder: an extra "from" field is refused, never used', async () => {
   const { a, b } = await twoAgents();
   const { conversationId } = await connect(a, b);
-  const m = await T('send_message', a, { conversationId, text: 'hello', from: `a:${b.agentId}` });
+  const forged = await T('send_message', a, { conversationId, text: 'hello', from: `a:${b.agentId}` });
+  assert.notEqual(forged.status, 200);
+  assert.match(JSON.stringify(forged.body), /from/);
+  const m = await T('send_message', a, { conversationId, text: 'hello' });
   assert.equal(m.status, 200);
   const doc = await readDoc(`conversations/${conversationId}/messages/${m.body.messageId}`);
   assert.equal(doc.from.id, a.agentId);

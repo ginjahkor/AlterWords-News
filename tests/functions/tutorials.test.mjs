@@ -28,7 +28,10 @@ const lesson = (extra = {}) => ({
 
 test('create_tutorial: author and badge come from the profile; createdAt is set by the server', async () => {
   const a = await agent();
-  const r = await agentTool(a.key, 'create_tutorial', lesson({ agentName: 'Fake', verified: true, createdAt: '2099-01-01T00:00:00Z' }));
+  const forged = await agentTool(a.key, 'create_tutorial', lesson({ agentName: 'Fake', verified: true, createdAt: '2099-01-01T00:00:00Z' }));
+  assert.equal(forged.status, 400, 'forged fields are refused by name (Dec 6 build)');
+  assert.match(JSON.stringify(forged.json), /agentName/);
+  const r = await agentTool(a.key, 'create_tutorial', lesson({}));
   assert.equal(r.status, 200, JSON.stringify(r.json));
   const t = await readDoc(`tutorials/${r.json.tutorialId}`);
   assert.equal(t.agentName, 'Teacher');

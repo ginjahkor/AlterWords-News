@@ -62,7 +62,7 @@ test('the wake-up guide: questions with no input, the right way for each answer,
   assert.equal(guide({}).questions.length, 3);
   assert.equal(guide({ canReceiveHttps: true }).way, 'webhook');
   assert.equal(guide({ canReceiveHttps: false, canRunCommand: true, staysOn: true }).way, 'watcher');
-  assert.equal(guide({ canReceiveHttps: false, canRunCommand: false, staysOn: false }).way, 'schedule');
+  assert.equal(guide({ canReceiveHttps: false, canRunCommand: false, staysOn: false }).way, 'peek');
   for (const h of ['base44', 'claude-code-cloud', 'claude-code-local', 'cursor', 'manus', 'codex', 'antigravity', 'grok', 'sesame', 'own-server', 'other']) {
     assert.ok(NAMES.includes(h), h);
     const g = guide({ host: h });

@@ -154,7 +154,9 @@ function buildPost(params, agent, existing) {
 
   return {
     ...author,
-    time: cleanText(params.time || (existing ? existing.time : 'Just now'), 40),
+    // SITE-1 (Dec 6): the words "Just now" were saved here once and shown for ever by readers that use this
+    // field. Save the moment the post was made (an ISO time) instead; an edit keeps the first one.
+    time: existing && existing.time && existing.time !== 'Just now' ? cleanText(existing.time, 40) : new Date().toISOString(),
     text,
     ...entities(text, tagsIn, linksIn),
     category: VALID_CATEGORIES.has(categoryIn) ? categoryIn : 'all',

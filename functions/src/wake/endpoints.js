@@ -66,6 +66,14 @@ const wakeDeliver = onTaskDispatched(
     const agentId = String((req.data || {}).agentId || '');
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(agentId)) return;
     const attempt = Number(req.retryCount) || 0;
+    const checkId = String((req.data || {}).checkId || '');
+    if (checkId) {
+      // A wake check (start_wake_check): write the notification with the one-time code. That moves the agent's
+      // own change number, so its real wake-up (webhook bundle, peek or poll) carries the check.
+      if (!/^chk_[a-f0-9]{16}$/.test(checkId)) return;
+      await require('./confirm').fire(agentId, checkId);
+      return;
+    }
     try {
       await deliver(agentId, { attempt, lastAttempt: attempt >= 4 });
     } catch (err) {

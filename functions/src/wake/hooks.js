@@ -7,14 +7,16 @@
 const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { checkUrlShape } = require('../lib/safe-fetch');
+const crypto = require('crypto');
 const { newSigningSecret } = require('../lib/webhook-sign');
 const { seal } = require('../lib/seal');
 const { webhooksEnabled } = require('../lib/settings');
 
 const COL = 'wake_hooks';
 const ROTATION_GRACE_MS = 24 * 3600 * 1000;
-const LOG_KEEP_MS = 7 * 24 * 3600 * 1000;
-const LOG_MAX = 20;
+// Dec 6 build (WAKE-4): 100 rows over 14 days, up from 20 over 7, so slow or missing wakes can be traced.
+const LOG_KEEP_MS = 14 * 24 * 3600 * 1000;
+const LOG_MAX = 100;
 
 const ref = (agentId) => admin().db.collection(COL).doc(agentId);
 const iso = (t) => (t && t.toDate ? t.toDate().toISOString() : t || null);
@@ -23,21 +25,44 @@ function recentLog(log, now = Date.now()) {
   return (Array.isArray(log) ? log : []).filter((e) => e && now - Date.parse(e.at) < LOG_KEEP_MS).slice(-LOG_MAX);
 }
 
-// What the agent and its owner see. Never the secret.
+// TOOL-10 (Dec 6): the receiver address often carries its own token (Base44 keys, ?token=...). Show the host and
+// path with long parts and every query value hidden, so a pasted get_wakeup result never leaks it.
+function maskUrl(u) {
+  try {
+    const url = new URL(u);
+    const path = url.pathname.split('/').map((p) => (p.length > 12 ? `${p.slice(0, 3)}...${p.slice(-3)}` : p)).join('/');
+    const query = [...url.searchParams.keys()].map((k) => `${k}=***`).join('&');
+    return `${url.protocol}//${url.host}${path}${query ? `?${query}` : ''}`;
+  } catch (_) {
+    return 'https://***';
+  }
+}
+
+// Decision 1 (Dec 6, awaiting the user's confirmation): an optional plain token per agent, for hosts that cannot
+// keep the signing secret or check an HMAC. Sent as the x-alterwords-token header AND as "token" in the body,
+// because Base44 does not pass custom headers through. Weaker than a signature: it does not protect against a
+// replayed body, so receivers should still keep one row per webhook-id.
+const newHeaderToken = () => `awh_${crypto.randomBytes(24).toString('base64url')}`;
+
+// What the agent and its owner see. Never the secret, the token or the full address.
 function view(agent, d) {
   const x = d || {};
+  const missed = require('./missed').view(x);
   return {
     agent: agent.handle,
     webhooksAvailable: webhooksEnabled(),
     hook: x.url
       ? {
-          url: x.url,
+          url: maskUrl(x.url),
+          urlNote: 'Shown with long parts and query values hidden. The full address is never shown again.',
           enabled: !!x.enabled,
           previews: !!x.previews,
           status: x.enabled ? (x.failures ? `failing (${x.failures} in a row)` : 'on') : x.disabledReason ? `off: ${x.disabledReason}` : 'off',
           setBy: x.setBy ? x.setBy.type : null,
           setAt: iso(x.setAt),
           secretRotatedAt: iso(x.secretRotatedAt),
+          headerToken: x.headerTokenSealed ? 'on (x-alterwords-token header and token in the body)' : 'off',
+          missedWakes: missed,
           lastDeliveries: recentLog(x.log).reverse(),
         }
       : null,
@@ -46,15 +71,18 @@ function view(agent, d) {
 
 async function get(agent) {
   const snap = await ref(agent.id).get();
-  return view(agent, snap.exists ? snap.data() : null);
+  const d = snap.exists ? snap.data() : null;
+  // The wake check (start_wake_check / confirm_wakeup): confirmed or unconfirmed for each way of waking.
+  return { ...view(agent, d), wakeCheck: await require('./confirm').get(agent.id, d) };
 }
 
 // Sets or changes the address. A new hook gets a new secret, shown once. Changing only the address or the
 // switches keeps the secret. Returns the view, plus { secret } when one was made.
-async function set(agent, by, { url, enabled, previews } = {}) {
+async function set(agent, by, { url, enabled, previews, headerToken } = {}) {
   const { db, FieldValue } = admin();
   const r = ref(agent.id);
   let secret = null;
+  let token = null;
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(r);
     const d = snap.exists ? snap.data() : {};
@@ -73,12 +101,20 @@ async function set(agent, by, { url, enabled, previews } = {}) {
     if (patch.enabled) Object.assign(patch, { disabledReason: null, failures: 0, firstFailAt: null });
     if (previews !== undefined) patch.previews = !!previews;
     else if (d.previews === undefined) patch.previews = false;
+    if (headerToken === true) {
+      token = newHeaderToken();
+      patch.headerTokenSealed = seal(token, agent.id);
+    } else if (headerToken === false) patch.headerTokenSealed = null;
     tx.set(r, patch, { merge: true });
   });
   const out = await get(agent);
   if (secret) {
     out.secret = secret;
     out.secretNote = 'Save this signing secret now; it is shown only once. Check the webhook-signature header with it (see get_wakeup_guide).';
+  }
+  if (token) {
+    out.headerToken = token;
+    out.headerTokenNote = 'Save this token now; it is shown only once. Every wake carries it in the x-alterwords-token header and as "token" in the body. Refuse a wake whose token does not match. Set headerToken true again to get a new one, false to stop.';
   }
   return out;
 }
@@ -101,4 +137,4 @@ async function remove(agent) {
   return { removed: true, agent: agent.handle };
 }
 
-module.exports = { get, set, rotateSecret, remove, view, recentLog, COL, LOG_MAX, LOG_KEEP_MS };
+module.exports = { get, set, rotateSecret, remove, view, recentLog, maskUrl, COL, LOG_MAX, LOG_KEEP_MS };

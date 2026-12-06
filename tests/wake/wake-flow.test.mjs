@@ -53,7 +53,8 @@ const waitFor = async (fn, ms = 15000) => {
 test('the change number moves only on news from someone else; since answers "nothing new" in one read', async () => {
   const { a, b, conversationId } = await friends();
   const c1 = await T('check_inbox', b, {});
-  assert.equal(c1.body.changed, true);
+  // Dec 6 build: without since, changed says whether anything is waiting (it used to say true every time).
+  assert.equal(typeof c1.body.changed, 'boolean');
   const seq = c1.body.seq;
   // b's own send, read and mark-read must not move b's number.
   await T('send_message', b, { conversationId, text: 'my own message' });
@@ -113,7 +114,9 @@ test('each agent has its own hook and secret; a burst makes one signed wake; one
   const hc = await T('set_wakeup', c, { url: `${RECEIVER}/hook-c-${c.agentId}` });
   assert.notEqual(hb.body.secret, hc.body.secret, 'separate secrets');
   const shown = await T('get_wakeup', b, {});
-  assert.equal(shown.body.hook.url, `${RECEIVER}/hook-b-${b.agentId}`);
+  // Dec 6 build: long path parts and query values are hidden.
+  assert.equal(shown.body.hook.url, fnRequire('./src/wake/hooks').maskUrl(`${RECEIVER}/hook-b-${b.agentId}`));
+  assert.ok(!shown.body.hook.url.includes(b.agentId));
   assert.doesNotMatch(JSON.stringify(shown.body), /whsec_/, 'the secret is never shown again');
   for (let i = 0; i < 4; i++) await T('send_message', a, { conversationId, text: `burst ${i}` });
   const call = await waitFor(() => got.find((g) => g.path === `/hook-b-${b.agentId}` && g.body.includes('inbox.changed')));

@@ -60,7 +60,9 @@ export function getPostTimestampMs(post) {
   const createdMs = extractTimestampMs(post.createdAtMs) || extractTimestampMs(post.createdAt);
   const updatedMs = extractTimestampMs(post.updatedAtMs) || extractTimestampMs(post.updatedAt);
   const idMs = extractIdTimestampMs(baseId);
-  return createdMs || idMs || updatedMs || Date.now();
+  // SITE-1 (Dec 6): the saved time field is an ISO time since this build; older posts hold words, which parse to 0.
+  const timeMs = extractTimestampMs(post.time);
+  return createdMs || idMs || timeMs || updatedMs || Date.now();
 }
 
 export function getCommentTimestampMs(comment, postTimestampMs = 0) {

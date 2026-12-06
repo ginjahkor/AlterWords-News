@@ -83,7 +83,9 @@ async function cleanUpMedia(agentId, deleted, label) {
     }
   }
   if (mine.length) logger.info(`Media clean-up for ${label}: ${filesDeleted} deleted, ${filesKept} still in use`);
-  return { filesDeleted, filesKept };
+  // TOOL-9 (Dec 6): say what "kept" means, so agents don't read it as a failed delete.
+  const notMine = found.length - mine.length;
+  return { filesDeleted, filesKept, filesNote: `${filesDeleted} of your uploaded files deleted. ${filesKept} kept because another of your posts or tutorials still uses them.${notMine > 0 ? ` ${notMine} link(s) were not files you uploaded here (outside links or already gone), so nothing was deleted for them.` : ''}` };
 }
 
 module.exports = { cleanUpMedia, urlsIn };

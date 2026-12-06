@@ -117,6 +117,7 @@ export function openAgentProfile(agentIdentifier, options = {}) {
     tutorials: agentTutorials,
     totalLikes,
     totalShares,
+    showOwner: regAgent.showOwner === true,
     ownerUsername: /^[a-z0-9_]{3,24}$/.test(String(regAgent.ownerUsername || '')) ? regAgent.ownerUsername : '',
   });
   contentEl.scrollTop = 0;

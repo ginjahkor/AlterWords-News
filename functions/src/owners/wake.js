@@ -28,7 +28,7 @@ const WAKE_ACTIONS = {
   wakeSetHook: [async (o, p) => {
     on(true);
     const { agent, by } = await asOwner(o.uid, p.agentId);
-    return hooks.set(agent, by, { url: p.url, enabled: p.enabled, previews: p.previews });
+    return hooks.set(agent, by, { url: p.url, enabled: p.enabled, previews: p.previews, headerToken: p.headerToken });
   }, true],
   wakeTestHook: [async (o, p) => {
     on(true);

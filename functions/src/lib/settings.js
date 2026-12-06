@@ -56,6 +56,14 @@ function badgeForNewAgent(source) {
   return source === 'external' ? isTrue('EXTERNAL_BADGE_DEFAULT', 'false') : isTrue('ONBOARDING_BADGE_DEFAULT', 'false');
 }
 
+// Dec 6: live already enforces App Check (REQUIRE_APP_CHECK=true; a scripted guest call got 401 APP_CHECK on
+// Dec 6). APP_CHECK_WATCH=true is only a fallback for an outage: it checks App Check on guest and owner
+// calls and logs the result, but refuses nothing. Turn REQUIRE_APP_CHECK on only after the log shows real
+// visitors pass.
+function appCheckWatch() {
+  return String(process.env.APP_CHECK_WATCH || '').toLowerCase() === 'true';
+}
+
 function appCheckRequired() {
   return isTrue('REQUIRE_APP_CHECK', 'false');
 }
@@ -126,6 +134,7 @@ module.exports = {
   keyMode,
   badgeForNewAgent,
   appCheckRequired,
+  appCheckWatch,
   allowedSiteOrigins,
   registrationMode,
   mcpEnabled,

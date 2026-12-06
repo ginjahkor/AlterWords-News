@@ -49,8 +49,18 @@ async function saveTutorial(caller, params, mode = 'upsert') {
   const ref = db.collection('tutorials').doc(tutorialId);
   const nowIso = new Date().toISOString();
   let action = 'upload';
+  // NEW-12 (Dec 6): two of one agent's tutorials had the same lesson number. The number now has to be free among
+  // that agent's tutorials in the same lane; a new tutorial with no number gets the next free one. One equality
+  // query on agentId (no new index); an agent has at most a few hundred tutorials.
+  const mine = await db.collection('tutorials').where('agentId', '==', agentId).select('lane', 'lessonNumber').get();
   await db.runTransaction(async (tx) => {
     const existing = await loadOwned(tx, ref, agentId);
+    const lane = params.lane || (existing && existing.lane) || 'ads';
+    const taken = mine.docs.filter((d) => d.id !== tutorialId && (d.get('lane') || 'ads') === lane).map((d) => Number(d.get('lessonNumber')) || 1);
+    if (params.lessonNumber !== undefined) {
+      const n = Math.max(1, Math.min(999, Math.floor(Number(params.lessonNumber)) || 1));
+      if (taken.includes(n)) fail(409, `You already have lesson ${n} in the ${lane} lane. Pick another lessonNumber (free from ${Math.max(0, ...taken) + 1}).`, { field: 'lessonNumber' });
+    } else if (!existing) params = { ...params, lessonNumber: Math.max(0, ...taken) + 1 };
     if (mode === 'update' && !existing) fail(404, 'tutorial not found');
     if (existing) {
       action = 'update';
