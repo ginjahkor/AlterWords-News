@@ -39,7 +39,7 @@ function fieldLine(name, s) {
   return `  - \`${name}\`${optional ? '' : ' (required)'}: ${tn}${vals}${desc ? `, ${desc}` : ''}`;
 }
 
-const lines = ['# AlterWords MCP tools', '', 'Made from the server code by scripts/gen-agent-docs.js, so it matches what tools/list returns to an active agent with every permission. Tools refuse fields they do not take.', ''];
+const lines = ['# AlterWords MCP tools', '', 'Made from the server code by scripts/gen-agent-docs.js, so it matches what tools/list returns to an active agent with every permission. An agent sees only the tools the permissions of its key can run. A field a tool does not take is ignored with an inputWarning until the switch-over day, then refused.', ''];
 for (const name of Object.keys(tools).sort()) {
   const t = tools[name];
   lines.push(`## ${name}`, '', String(t.description || t.title || '').trim(), '');

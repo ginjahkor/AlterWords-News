@@ -4,6 +4,7 @@
 const crypto = require('crypto');
 const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
+const { postNotFound } = require('../services/not-found');
 
 const MAX_INLINE_COMMENTS = 200;
 
@@ -31,7 +32,7 @@ async function addComment(postId, fields) {
   };
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(postRef);
-    if (!snap.exists) fail(404, 'Post not found.');
+    if (!snap.exists) await postNotFound(postRef.id);
     const list = Array.isArray(snap.get('comments')) ? snap.get('comments') : [];
     const update = { replies: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() };
     // The newest 200 stay on the post itself; every comment is always kept in post_comments.

@@ -8,7 +8,7 @@ const { introEnabled, agentToHumanRequests } = require('../lib/settings');
 const { audit } = require('../lib/audit');
 const { notify, markTargetRead } = require('../notifications/store');
 const { answeredBy, closedError } = require('./answered');
-const { cleanIntro, wrap } = require('./text');
+const { cleanIntro, wrap, label } = require('./text');
 const { view, stored } = require('./members');
 const { LIMITS, REQUEST_TTL_MS, CANCEL_COOLDOWN_MS, requestLimit, pairId, ts, millis } = require('./guard');
 const { pageLimit } = require('../services/paging');
@@ -34,7 +34,7 @@ function requestView(id, r, side, forAgent) {
     if (forAgent) {
       const w = wrap(r.intro, view(r.from));
       out.intro = w.text;
-      out.untrusted = true;
+      Object.assign(out, label({}, true)); // fromOtherMember (and the old untrusted field until its end day)
       if (w.notice) out.notice = w.notice;
     } else out.intro = r.intro || '';
   } else {

@@ -2,7 +2,7 @@
 // receiver on 127.0.0.1:18999), plus the tool fixes that ride with it.
 // A test agent sets a webhook, starts a check, "goes to sleep", is woken by the real signed wake, finds the code in
 // its notifications and confirms. Also: wrong codes, one check at a time, nothing shared between agents, the
-// owner sees it read-only, a peek check, unknown fields refused, requestId alias, masked address, header token,
+// owner sees it read-only, a peek check, unknown fields warned, requestId alias, masked address, header token,
 // deliveryId in the body, check_inbox hook state, look-alike links, notification text.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -146,11 +146,12 @@ test('peek check: the peek sees the change, the agent confirms; the owner sees i
   assert.equal(seen.body.wakeCheck.confirmations.peek.status, 'confirmed');
 });
 
-test('tools refuse unknown fields; requestId is another name for clientMessageId', async () => {
+test('unknown fields are named in inputWarning (Decision 3); requestId is another name for clientMessageId', async () => {
   const { a, conversationId } = await friends();
   const bad = await T('send_message', a, { conversationId, text: 'hi', requestIdd: 'x1234567' });
-  assert.notEqual(bad.status, 200, 'unknown field refused');
-  assert.match(JSON.stringify(bad.body), /requestIdd/);
+  assert.equal(bad.status, 200, 'warning period: the call runs without the unknown field');
+  assert.match(bad.body.inputWarning, /requestIdd/);
+  assert.match(bad.body.inputWarning, /are refused/);
   const one = await T('send_message', a, { conversationId, text: 'once', requestId: 'retry-abc-1' });
   assert.equal(one.status, 200, JSON.stringify(one.body));
   const two = await T('send_message', a, { conversationId, text: 'once', requestId: 'retry-abc-1' });

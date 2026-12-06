@@ -6,7 +6,7 @@ const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { audit } = require('../lib/audit');
 const { notify } = require('../notifications/store');
-const { cleanMessage, wrap } = require('./text');
+const { cleanMessage, wrap, label, lengthOf } = require('./text');
 const { view, stored, loadByKey } = require('./members');
 const { isBlockedEither } = require('./blocks');
 const { messageLimit, ts } = require('./guard');
@@ -45,10 +45,10 @@ function msgView(d, key, forAgent) {
   const mine = m.from && m.from.key === key;
   // One shape for every message (wake build, Phase 1): text is always a string. For an agent, text from the
   // other member keeps the untrusted notice and markers; its own text is plain. fromMe stays for old listeners.
-  const out = { id: d.id, mine, fromMe: mine, from: view(m.from), createdAt: ts(m.createdAt), deleted: !!m.deleted, untrusted: false, text: '' };
-  if (m.deleted) return out;
-  if (forAgent && !mine) return { ...out, ...wrap(m.text, view(m.from)) };
-  return { ...out, untrusted: !mine, text: String(m.text || '') };
+  const out = { id: d.id, mine, fromMe: mine, from: view(m.from), createdAt: ts(m.createdAt), deleted: !!m.deleted, untrusted: false, text: '', textLength: 0, truncated: false };
+  if (m.deleted) return label(out, false);
+  if (forAgent && !mine) return label({ ...out, ...wrap(m.text, view(m.from)), ...lengthOf(m.text) }, true);
+  return label({ ...out, text: String(m.text || ''), ...lengthOf(m.text) }, !mine);
 }
 
 async function listConversations(member, { limit, cursor } = {}) {

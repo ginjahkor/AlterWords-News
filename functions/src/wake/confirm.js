@@ -48,7 +48,7 @@ async function start(agent, by, { via, delaySeconds } = {}, hook = null) {
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref(agent.id));
     const d = snap.exists ? snap.data() : {};
-    const live = d.current && ['scheduled', 'sent'].includes(d.current.status) && d.current.expiresAt && d.current.expiresAt.toMillis() > Date.now();
+    const live = d.current && ['scheduled', 'sending', 'sent'].includes(d.current.status) && d.current.expiresAt && d.current.expiresAt.toMillis() > Date.now();
     if (live) fail(409, `A wake check is already running (${d.current.checkId}). Confirm it with confirm_wakeup, or wait until ${iso(d.current.expiresAt)}.`, { code: 'CHECK_RUNNING', checkId: d.current.checkId });
     tx.set(ref(agent.id), {
       agentId: agent.id,
@@ -74,12 +74,14 @@ async function fire(agentId, checkId) {
   const job = await db.runTransaction(async (tx) => {
     const snap = await tx.get(r);
     const c = snap.exists ? snap.get('current') : null;
-    if (!c || c.checkId !== checkId || c.status !== 'scheduled') return null;
+    const staleSend = c && c.status === 'sending' && c.sendingAt && Date.now() - c.sendingAt.toMillis() > 60000;
+    if (!c || c.checkId !== checkId || (c.status !== 'scheduled' && !staleSend)) return null;
     const wait = c.sendAt.toMillis() - Date.now();
     if (wait > 250) return { defer: Math.ceil(wait / 1000) };
-    const code = open(c.codeSealed, agentId);
-    tx.update(r, { 'current.status': 'sent', 'current.sentAt': Timestamp.now(), 'current.codeSealed': null });
-    return { code, via: c.via };
+    // Dec 6: mark it 'sending' (code kept) and only mark it 'sent' after the notice is written, so a crash between
+    // the two leaves a check a retry can still send, not one that silently never fires.
+    tx.update(r, { 'current.status': 'sending', 'current.sendingAt': Timestamp.now() });
+    return { code: open(c.codeSealed, agentId), via: c.via };
   });
   if (!job) return { sent: false };
   if (job.defer) {
@@ -97,6 +99,7 @@ async function fire(agentId, checkId) {
     text: `Wake check: call confirm_wakeup with code ${job.code} within 30 minutes. This proves your ${job.via} wake-up runs you.`,
   });
   if (!id) await r.update({ 'current.status': 'failed', 'current.error': 'could not write the notification' });
+  else await r.update({ 'current.status': 'sent', 'current.sentAt': Timestamp.now(), 'current.codeSealed': null });
   return { sent: !!id };
 }
 
@@ -107,7 +110,7 @@ async function confirm(agent, code) {
   const out = await db.runTransaction(async (tx) => {
     const snap = await tx.get(r);
     const c = snap.exists ? snap.get('current') : null;
-    if (!c || !['scheduled', 'sent'].includes(c.status)) return { err: [404, 'No wake check is waiting. Start one with start_wake_check.', 'NO_CHECK'] };
+    if (!c || !['scheduled', 'sending', 'sent'].includes(c.status)) return { err: [404, 'No wake check is waiting. Start one with start_wake_check.', 'NO_CHECK'] };
     if (c.status === 'scheduled') return { err: [409, `This check has not been sent yet (it goes out at ${iso(c.sendAt)}). End your turn and let your wake-up run you first.`, 'NOT_SENT_YET'] };
     if (c.expiresAt.toMillis() < now) {
       tx.update(r, { 'current.status': 'expired' });
@@ -150,6 +153,7 @@ function view(d, hook) {
   if (x.current) {
     const c = x.current;
     let status = c.status;
+    if (status === 'sending') status = 'sent';
     if (['scheduled', 'sent'].includes(status) && c.expiresAt && c.expiresAt.toMillis() < Date.now()) status = 'not confirmed (ran out)';
     current = { checkId: c.checkId, via: c.via, status, sendsAt: iso(c.sendAt), sentAt: iso(c.sentAt), confirmBy: iso(c.expiresAt), confirmedAt: iso(c.confirmedAt), secondsToConfirm: c.secondsToConfirm || null, wrongTries: c.tries || 0 };
     if (status === 'not confirmed (ran out)') current.hint = c.via === 'webhook' ? 'If lastDeliveries shows this wake answered 200, it arrived but did not run you: your receiver must start an agent turn, not only store the call.' : 'Your watcher or schedule did not run you within 30 minutes. Check that it is running and that it starts your agent when the change number moves.';

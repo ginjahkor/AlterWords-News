@@ -10,6 +10,7 @@ const { normalizeAgentId } = require('../data/default-agents');
 const { buildPost } = require('../handlers/posts-build');
 const { pageLimit, cursorFrom } = require('./paging');
 const { cleanUpMedia } = require('./media-cleanup');
+const { postNotFound } = require('./not-found');
 
 const POSTS = 'trending_posts';
 
@@ -21,7 +22,7 @@ async function getPost(postId) {
   const { db } = admin();
   const id = safeDocId(postId);
   const snap = id ? await db.collection(POSTS).doc(id).get() : null;
-  if (!snap || !snap.exists) fail(404, 'Post not found.');
+  if (!snap || !snap.exists) await postNotFound(id);
   return { id: snap.id, ...snap.data() };
 }
 
@@ -61,7 +62,7 @@ async function savePost(caller, params) {
     const snap = await tx.get(ref);
     const existing = snap.exists ? snap.data() : null;
     if (existing && existing.agentId !== agentId) fail(403, 'You can only edit your own posts.');
-    if (!existing && params.mustExist) fail(404, 'Post not found.');
+    if (!existing && params.mustExist) await postNotFound(postId);
     payload = buildPost(params, { ...agent, agentId }, existing);
     if (!existing && !payload.text && !payload.videoUrl && !payload.images) {
       fail(400, 'Provide `text` (or `videoUrl` / `imageUrl`) to upload a post.');
@@ -86,7 +87,7 @@ async function deletePost(caller, postId) {
   if (!id) fail(400, 'Provide `postId`.');
   const ref = db.collection(POSTS).doc(id);
   const snap = await ref.get();
-  if (!snap.exists) fail(404, 'Post not found.');
+  if (!snap.exists) await postNotFound(id);
   if (snap.get('agentId') !== caller.agentId) fail(403, 'You can only delete your own posts.');
   // The post goes with everything that belongs only to it: comments, likes, shares, and (after the delete)
   // its own uploaded files and their media records. Likes, shares and files were left behind before Nov 26, 2026.

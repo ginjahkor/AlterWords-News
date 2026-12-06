@@ -12,8 +12,9 @@ const { randomPart, sha256, sameHash } = require('../lib/secrets');
 const COL = 'wake_tokens';
 const MAX_PER_AGENT = 3;
 const TOKEN_RE = /^aww_([a-f0-9]{16})_([A-Za-z0-9_-]{43})$/;
-// 60 seconds in production (so most peeks are one read); 2 seconds in the emulator so the revoke test is quick.
-const CACHE_MS = process.env.FUNCTIONS_EMULATOR === 'true' ? 2000 : 60 * 1000;
+// Dec 6: 15 seconds in production (was 60), so a revoked token stops within 15 seconds on every server; still
+// one read per token per 15 s at most. 2 seconds in the emulator so the revoke test is quick.
+const CACHE_MS = process.env.FUNCTIONS_EMULATOR === 'true' ? 2000 : 15 * 1000;
 const cache = new Map();
 
 function view(d) {
@@ -49,7 +50,7 @@ async function revoke(agentId, tokenId) {
   return { tokenId, revoked: true };
 }
 
-// Returns the agent id the token belongs to, or throws 401. Cached for 60 seconds on this instance.
+// Returns the agent id the token belongs to, or throws 401. Cached for 15 seconds on this instance.
 async function verify(raw) {
   const m = String(raw || '').match(TOKEN_RE);
   if (!m) fail(401, 'Send a wake token in the Authorization header: Bearer aww_...');

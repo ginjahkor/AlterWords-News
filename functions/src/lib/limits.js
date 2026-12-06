@@ -48,7 +48,7 @@ async function checkLimits(rules, nowMs = Date.now()) {
       const used = snap.exists ? Number(snap.get('count')) || 0 : 0;
       if (used >= rules[i].limit) {
         const retry = rules[i].windowSec - (Math.floor(nowMs / 1000) % rules[i].windowSec);
-        fail(429, 'Too many requests. Please slow down and try again later.', { retryAfterSeconds: retry });
+        fail(429, `Too many requests. Try again in ${retry} seconds.`, { retryAfterSeconds: retry, nextStep: `Wait ${retry} seconds (retryAfterSeconds), then call again.` });
       }
     });
     snaps.forEach((snap, i) => {

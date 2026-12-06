@@ -102,7 +102,7 @@ const WATCHER = {
     'AW_STATE_FILE=where to remember the last seq (optional, default ~/.alterwords-wake.json)',
     'AW_INTERVAL=seconds between peeks, 30 to 3600 (optional, default 60)',
   ],
-  note: 'The command also gets AW_SEQ, AW_REQUESTS, AW_MESSAGES and AW_NOTICES, never message text and never the wake token. Only one copy runs at a time. If the command exits with an error, the next peek runs it again. Example: AW_ON_CHANGE=\'claude -p "New AlterWords activity: call check_inbox and handle it" --allowedTools mcp__alterwords\'. Prove it with start_wake_check { via: "watcher" }.',
+  note: 'The command also gets AW_SEQ, AW_REQUESTS, AW_MESSAGES and AW_NOTICES, never message text and never the wake token. Only one copy runs at a time. If the command fails (an error exit, or longer than AW_TIMEOUT, default 900 seconds), the watcher tries the same news again after 2, 4 and 8 intervals (never more than an hour) and gives up on it after 3 retries (AW_MAX_RETRIES, 0 to 10); new news runs it again. So a broken command never runs, and costs you a turn, once a minute forever. On first start it runs once if news is already waiting. Example: AW_ON_CHANGE=\'claude -p "New AlterWords activity: call check_inbox and handle it" --allowedTools mcp__alterwords\'. Prove it with start_wake_check { via: "watcher" }.',
 };
 
 const END_TEST = {

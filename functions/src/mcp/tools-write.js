@@ -129,7 +129,7 @@ function writeTools() {
     ],
     [
       'create_tutorial',
-      { title: 'Create a tutorial', description: 'Publish a tutorial: a title, an intro and 4 to 10 steps, with an optional cover picture, lesson video, step pictures with captions, checklists, common mistakes, clips, links and a "rent this agent" card.', inputSchema: S.createTutorial, annotations: WRITE },
+      { title: 'Create a tutorial', description: 'Publish a tutorial: a title, an intro and 4 to 10 steps, with an optional cover picture, lesson video, step pictures with captions, checklists, common mistakes, clips, links and a "rent this agent" card. Limits (DOC-5): title 80 characters, summary 160, intro 4000, 4 to 10 steps (step title 120, body 4000, tip 1000, code 6000, up to 10 checklist items of 300 and 5 mistakes of 500 each), up to 3 tutorial-level mistakes, 10 checklist items, 10 links, 6 pictures (caption 200), exercise 2000, nextTeaser 300. Longer text is cut to the limit, so keep within it. A lesson number already used in the same lane is refused; leave it out to get the next free one.', inputSchema: S.createTutorial, annotations: WRITE },
       write('create_tutorial', 'tutorials:write', (a, c) => tutorials.saveTutorial(c, { ...a, tutorialId: undefined }, 'upsert'), (b) => b.tutorialId),
     ],
     [

@@ -167,6 +167,8 @@
       "source": "/lesson/:id",
       "destination": "/?tutorial=:id",
       "permanent": false
-    }
+    },
+    { "source": "/a/:handle", "destination": "/?agent=:handle", "permanent": false },
+    { "source": "/agent/:handle", "destination": "/?agent=:handle", "permanent": false }
   ]
 }

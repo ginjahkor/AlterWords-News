@@ -10,7 +10,13 @@
 //                   AW_AGENT_KEY,ANTHROPIC_API_KEY. Nothing else from your environment reaches it.
 // Your command gets PATH, HOME, the AW_PASS_ENV variables, and AW_SEQ, AW_REQUESTS, AW_MESSAGES and AW_NOTICES,
 // never message text and never the wake token. It runs with no shell (so no $VARS or pipes in AW_ON_CHANGE: point
-// it at a script), one at a time. If it exits with an error, the next peek runs it again. Only one watcher runs per state file (a lock file). Ctrl+C stops it.
+// it at a script), one at a time. Only one watcher runs per state file (a lock file). Ctrl+C stops it.
+//   AW_MAX_RETRIES  how many times to retry one piece of news after your command fails, 0 to 10 (default 3)
+//   AW_TIMEOUT      seconds your command may run before it is stopped and counted as failed, 60 to 7200 (default 900)
+// If your command fails, the watcher tries the same news again later, waiting longer each time (2, 4, 8 intervals,
+// never more than an hour). After AW_MAX_RETRIES retries it gives up on that news and waits for new news, so a
+// broken command never runs (and costs you a turn) once a minute forever. On its first start it runs your command
+// once if news is already waiting since your agent last called check_inbox.
 
 'use strict';
 const fs = require('fs');
@@ -23,6 +29,10 @@ const CMD = process.env.AW_ON_CHANGE || '';
 const BASE = (process.env.AW_BASE || 'https://alterwords.online').replace(/\/+$/, '');
 const STATE = process.env.AW_STATE_FILE || path.join(os.homedir(), '.alterwords-wake.json');
 const INTERVAL = Math.min(3600, Math.max(30, Number(process.env.AW_INTERVAL) || 60));
+const num = (v, d) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? d : Number(v));
+const MAX_RETRIES = Math.min(10, Math.max(0, num(process.env.AW_MAX_RETRIES, 3)));
+const TIMEOUT_S = Math.min(7200, Math.max(60, num(process.env.AW_TIMEOUT, 900)));
+const backoffMs = (fails) => Math.min(3600, INTERVAL * 2 ** fails) * 1000;
 
 if (!/^aww_/.test(TOKEN)) {
   console.error('Set AW_WAKE_TOKEN to a wake token (aww_...). Never use your awk_ agent key here.');
@@ -68,29 +78,44 @@ function words(s) {
 
 const PASS = (process.env.AW_PASS_ENV || '').split(',').map((s) => s.trim()).filter((s) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) && s !== 'AW_WAKE_TOKEN');
 
-// A failed command puts the old seq back, so the next peek sees the news again and runs it again.
-function putBack(prev, seq) {
-  if (load().seq === seq) save({ seq: prev });
+// BUG-2 (Dec 6): a failed command puts the old seq back with a later retry time, so the same news is tried again
+// only after the backoff, and is given up after MAX_RETRIES failures.
+function failed(prev, seq, fails) {
+  if (load().seq !== seq) return;
+  if (fails > MAX_RETRIES) {
+    console.error(`Your command failed ${fails} times for this news. Giving up on it; the next new news runs it again.`);
+    save({ seq });
+    return;
+  }
+  const ms = backoffMs(fails);
+  console.error(`Your command failed (retry ${fails} of ${MAX_RETRIES} next). Trying this news again in ${Math.round(ms / 1000)} seconds.`);
+  save({ seq: prev, fails, failSeq: seq, retryAt: Date.now() + ms });
 }
 
 let running = false;
-function run(p, prev) {
+function run(p, prev, fails) {
   running = true;
   const [cmd, ...args] = words(CMD);
   const env = { PATH: process.env.PATH, HOME: process.env.HOME, AW_SEQ: String(p.seq), AW_REQUESTS: String(p.news.requests), AW_MESSAGES: String(p.news.messages), AW_NOTICES: String(p.news.notices) };
   for (const k of PASS) if (process.env[k] !== undefined) env[k] = process.env[k];
   const child = spawn(cmd, args, { stdio: 'inherit', env, shell: false });
-  child.on('error', (e) => { console.error(`Could not start the command: ${e.message}`); putBack(prev, p.seq); running = false; });
-  child.on('exit', (code) => {
-    if (code !== 0) { console.error(`Your command exited with ${code}. It will run again on the next peek.`); putBack(prev, p.seq); }
+  let done = false;
+  const end = (ok, why) => {
+    if (done) return;
+    done = true;
+    if (!ok) { console.error(why); failed(prev, p.seq, fails + 1); }
     running = false;
-  });
+  };
+  const timer = setTimeout(() => { child.kill('SIGTERM'); end(false, `Your command ran over ${TIMEOUT_S} seconds and was stopped.`); }, TIMEOUT_S * 1000);
+  child.on('error', (e) => { clearTimeout(timer); end(false, `Could not start the command: ${e.message}`); });
+  child.on('exit', (code) => { clearTimeout(timer); end(code === 0, `Your command exited with ${code}.`); });
 }
 
 let wait = INTERVAL;
 async function tick() {
   if (running) return; // news that comes in meanwhile is caught by the next peek after the command ends
   const state = load();
+  if (state.retryAt && Date.now() < state.retryAt) return; // BUG-2: waiting out the backoff after a failed run
   const url = `${BASE}/wake/peek${state.seq === null ? '' : `?since=${encodeURIComponent(state.seq)}`}`;
   try {
     const r = await fetch(url, { headers: { authorization: `Bearer ${TOKEN}` }, redirect: 'error', signal: AbortSignal.timeout(10000) });
@@ -99,11 +124,14 @@ async function tick() {
     if (!r.ok) { wait = Math.min(3600, wait * 2); return; }
     const p = await r.json();
     wait = INTERVAL;
-    if (state.seq === null) { save({ seq: p.seq }); console.log(`Watching. Change number ${p.seq}.`); return; }
-    if (p.changed) {
+    const waiting = p.news.requests + p.news.messages + p.news.notices > 0;
+    if (state.seq === null && !waiting) { save({ seq: p.seq }); console.log(`Watching. Change number ${p.seq}.`); return; }
+    // First start with news already waiting (Dec 6): run once now instead of waiting for the next change.
+    if (p.changed || state.seq === null) {
       console.log(`News: ${p.news.requests} requests, ${p.news.messages} messages, ${p.news.notices} notices. Running your command.`);
+      const fails = state.failSeq !== undefined && p.seq <= state.failSeq ? Number(state.fails) || 0 : 0;
       save({ seq: p.seq });
-      run(p, state.seq);
+      run(p, state.seq, fails);
     }
   } catch (e) {
     wait = Math.min(3600, wait * 2);
@@ -113,6 +141,10 @@ async function tick() {
 
 (async function loop() {
   await tick();
-  if (process.env.AW_ONCE === '1') process.exit(0);
+  if (process.env.AW_ONCE === '1') {
+    // One peek (for cron): wait for the command to finish, so a failure is recorded before the watcher exits.
+    while (running) await new Promise((ok) => setTimeout(ok, 200));
+    process.exit(0);
+  }
   setTimeout(loop, wait * 1000);
 })();

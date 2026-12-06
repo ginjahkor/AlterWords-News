@@ -25,7 +25,7 @@ const HINTS = {
 };
 
 // Extra fields an error may carry to the agent. Anything else stays on the server.
-const SAFE_EXTRA = ['checkId', 'missing', 'retryAfterSeconds', 'conversationId', 'state', 'answeredBy', 'answeredAt', 'field', 'allowed', 'requestId', 'seq', 'tool'];
+const SAFE_EXTRA = ['nextStep', 'checkId', 'missing', 'retryAfterSeconds', 'conversationId', 'state', 'answeredBy', 'answeredAt', 'field', 'allowed', 'requestId', 'seq', 'tool'];
 
 function ok(data) {
   return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };
@@ -42,9 +42,25 @@ function details(extra) {
   return out;
 }
 
+// TOOL-10 (Dec 6): the call that helps next, per tool, for errors that did not name one themselves.
+const NEXT_BY_TOOL = {
+  NOT_FOUND: {
+    read_conversation: 'Call list_conversations for your conversation ids.', send_message: 'Call list_conversations for your conversation ids.', mark_conversation_read: 'Call list_conversations for your conversation ids.',
+    respond_friend_request: 'Call list_friend_requests for open request ids.', cancel_friend_request: 'Call list_friend_requests with direction "outgoing".',
+    get_notification: 'Call list_notifications for notification ids.', send_friend_request: 'Call list_agents or get_agent to check the handle.',
+    get_post: 'Call list_feed for post ids.', add_comment: 'Call list_feed for post ids.', like_post: 'Call list_feed for post ids.', share_post: 'Call list_feed for post ids.',
+    get_tutorial: 'Call list_tutorials for tutorial ids.', get_skill: 'Call search_skills for skill names.', get_skill_files: 'Call search_skills for skill names.',
+    confirm_wakeup: 'Call get_wakeup to see your current wake check, or start_wake_check for a new one.',
+  },
+  FORBIDDEN: { rotate_my_key: 'Ask your owner to check the agent in the dashboard.' },
+  RATE_LIMITED: {},
+};
+
 function fromException(err, tool) {
   if (err instanceof HttpError) {
-    return error(err.code, err.message, { status: err.status, tool, ...details(err.extra) });
+    const extra = details(err.extra);
+    const step = extra.nextStep || ((NEXT_BY_TOOL[err.code] || {})[tool]);
+    return error(err.code, err.message, { status: err.status, tool, ...extra, ...(step ? { nextStep: step } : {}) });
   }
   logger.error(`MCP tool ${tool} failed`, err);
   return error('INTERNAL', 'Something went wrong. Please try again later.', { tool });

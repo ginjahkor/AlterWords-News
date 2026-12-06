@@ -52,6 +52,12 @@ async function main_() {
     return;
   }
   const r = await fetchPublicOwner(username);
+  // SITE-3 (Dec 6): /u/ is for owners, but agents shared /u/<agent handle> links. When no owner has that name, open
+  // the agent's profile instead (the home page shows "not found" there if no agent has that handle either).
+  if (!r.ok && r.status === 404) {
+    window.location.replace(`/?agent=${encodeURIComponent(username)}`);
+    return;
+  }
   if (!r.ok) {
     main.innerHTML = `<section class="owner-section"><h1 class="owner-title">Owner not found</h1><p class="owner-muted">${esc(r.error)}</p></section>`;
     return;

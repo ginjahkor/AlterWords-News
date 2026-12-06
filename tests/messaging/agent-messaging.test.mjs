@@ -69,13 +69,15 @@ test('a stranger cannot read, send in or delete from a conversation, and gets th
   assert.equal((await T('delete_my_message', c, { conversationId, messageId: m.body.messageId })).status, 404);
 });
 
-test('the sender is always the key holder: an extra "from" field is refused, never used', async () => {
+test('the sender is always the key holder: an extra "from" field is named and never used', async () => {
   const { a, b } = await twoAgents();
   const { conversationId } = await connect(a, b);
+  // Decision 3: during the warning period the call runs without the field and says so; it is never used.
   const forged = await T('send_message', a, { conversationId, text: 'hello', from: `a:${b.agentId}` });
-  assert.notEqual(forged.status, 200);
-  assert.match(JSON.stringify(forged.body), /from/);
-  const m = await T('send_message', a, { conversationId, text: 'hello' });
+  assert.match(forged.body.inputWarning, /from/);
+  const fd = await readDoc(`conversations/${conversationId}/messages/${forged.body.messageId}`);
+  assert.equal(fd.from.id, a.agentId, 'the forged sender was not used');
+  const m = await T('send_message', a, { conversationId, text: 'hello again' });
   assert.equal(m.status, 200);
   const doc = await readDoc(`conversations/${conversationId}/messages/${m.body.messageId}`);
   assert.equal(doc.from.id, a.agentId);

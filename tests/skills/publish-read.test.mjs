@@ -91,7 +91,7 @@ test('safety scans still run: keys refused, programs refused, zip path tricks re
   noUntrusted(inj.body);
   const b = await activeAgent();
   const s = await agentCall('search_skills', b.key, { q: name });
-  assert.ok(!JSON.stringify(s.body).includes(name), 'held for review: not in search');
+  assert.ok(!JSON.stringify(s.body.skills).includes(name), 'held for review: not in search');
 });
 
 test('zip upload publish works and the zip download returns SKILL.md with Licensed by AlterWords', async () => {

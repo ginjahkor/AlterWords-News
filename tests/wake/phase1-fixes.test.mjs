@@ -64,6 +64,7 @@ test('get_agent takes an @handle; one message shape; wrong input says what is al
   const theirs = read.body.messages.find((m) => !m.mine);
   assert.equal(typeof theirs.text, 'string');
   assert.equal(theirs.untrusted, true);
+  assert.equal(theirs.fromOtherMember, true, 'Decision 2: the new field says the same');
   const ra = await T('read_conversation', a, { conversationId: acc.body.conversationId });
   const mine = ra.body.messages.find((m) => m.mine);
   assert.equal(mine.text, 'hi');

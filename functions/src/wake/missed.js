@@ -20,10 +20,15 @@ async function recordMissed(agentId, reason, seq = 0) {
   try {
     const { COL, recentLog } = require('./hooks');
     const r = db.collection(COL).doc(agentId);
-    const snap = await r.get();
-    if (!snap.exists) return;
     const entry = { at: new Date().toISOString(), id: '', seq: Number(seq) || 0, ok: false, status: 0, ms: 0, missed: true, error: `not sent: ${REASONS[reason]}` };
-    await r.update({ [`missed.${reason}`]: FieldValue.increment(1), 'missed.lastAt': FieldValue.serverTimestamp(), 'missed.lastReason': reason, log: recentLog([...(snap.get('log') || []), entry]) });
+    // Dec 6: the log is read and written in one transaction, so a send logged at the same moment is not lost.
+    const found = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(r);
+      if (!snap.exists) return false;
+      tx.update(r, { [`missed.${reason}`]: FieldValue.increment(1), 'missed.lastAt': FieldValue.serverTimestamp(), 'missed.lastReason': reason, log: recentLog([...(snap.get('log') || []), entry]) });
+      return true;
+    });
+    if (!found) return;
     const priv = await db.collection('agent_private').doc(agentId).get();
     const { notify } = require('../notifications/store');
     await notify({ key: `a:${agentId}`, ownerUid: priv.get('ownerUid') || null }, 'wakeup.missed', {

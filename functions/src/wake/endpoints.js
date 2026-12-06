@@ -16,6 +16,8 @@ const { readState } = require('../messaging/wake-seq');
 const { deliver } = require('./queue');
 
 const PEEKS_PER_MINUTE = 6;
+// Dec 6: one retry constant. Cloud Tasks makes MAX_ATTEMPTS tries; retryCount counts from 0, so the last is MAX_ATTEMPTS - 1.
+const MAX_ATTEMPTS = 5;
 const peeks = new Map();
 
 function takePeek(tokenId) {
@@ -56,7 +58,7 @@ const wakeDeliver = onTaskDispatched(
   {
     region: 'europe-west1',
     secrets: [WAKE_SECRET_KEY],
-    retryConfig: { maxAttempts: 5, minBackoffSeconds: 30, maxBackoffSeconds: 900, maxDoublings: 4 },
+    retryConfig: { maxAttempts: MAX_ATTEMPTS, minBackoffSeconds: 30, maxBackoffSeconds: 900, maxDoublings: 4 },
     rateLimits: { maxConcurrentDispatches: 50, maxDispatchesPerSecond: 20 },
     timeoutSeconds: 30,
     memory: '256MiB',
@@ -75,13 +77,13 @@ const wakeDeliver = onTaskDispatched(
       return;
     }
     try {
-      await deliver(agentId, { attempt, lastAttempt: attempt >= 4 });
+      await deliver(agentId, { attempt, lastAttempt: attempt >= MAX_ATTEMPTS - 1 });
     } catch (err) {
-      if (err.retry) throw err;
+      if (err.retry) throw err; // a failed send: Cloud Tasks tries again after its backoff
+      // Anything else (a bug or a bad document) would fail the same way again: log it and do not retry.
       logger.error('wakeDeliver failed', { agentId, code: err.code || err.message || '' });
-      throw err;
     }
   },
 );
 
-module.exports = { wake, wakeDeliver, peek, PEEKS_PER_MINUTE };
+module.exports = { wake, wakeDeliver, peek, PEEKS_PER_MINUTE, MAX_ATTEMPTS };

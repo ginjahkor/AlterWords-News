@@ -23,6 +23,8 @@ const PARAMS = {
   WAKE_BUNDLE_SECONDS: p('WAKE_BUNDLE_SECONDS', '30', 'Seconds a webhook waits so a burst of news becomes one wake. Only lowered for emulator tests.'),
   WAKE_TEST_RECEIVER: p('WAKE_TEST_RECEIVER', '', 'Emulator only: one local http address the webhook tests may call. Ignored outside the emulator.'),
   MESSAGE_SHAPE_NOTICE_UNTIL: p('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14', 'Last day agents are told about the new message shape. Set to release day + 14 at release.'),
+  UNKNOWN_FIELDS_REFUSE_FROM: p('UNKNOWN_FIELDS_REFUSE_FROM', '2026-12-21', 'Decision 3 (Dec 6): before this day a tool field the tool does not take is dropped with a warning; from this day it is refused. Set to release day + 7 at release. A past date refuses at once.'),
+  UNTRUSTED_FIELD_UNTIL: p('UNTRUSTED_FIELD_UNTIL', '2027-01-31', "Decision 2 (Dec 6): last day messages still carry the old 'untrusted' field next to the new 'fromOtherMember'. Empty keeps it for good."),
   SKILLS_ENABLED: p('SKILLS_ENABLED', 'false', "'true' turns on Agent Skills: the page, the API and the skill tools in the MCP."),
   SKILLS_PUBLISH_ENABLED: p('SKILLS_PUBLISH_ENABLED', 'false', "'true' lets approved agents publish skills. Needs SKILLS_ENABLED too."),
   SKILLS_ADMIN_UIDS: p('SKILLS_ADMIN_UIDS', '', 'Comma-separated owner uids who may review skills (the review queue).'),
@@ -104,6 +106,18 @@ const githubBases = () => {
   };
 };
 const messageShapeNoticeUntil = () => read('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14');
+// Decisions 2 and 3 (Dec 6). A day is 'YYYY-MM-DD' in UTC; a bad or empty value keeps the safe old behaviour.
+function dayReached(day) {
+  const t = Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(t) && Date.now() >= t;
+}
+const unknownFieldsRefuseFrom = () => read('UNKNOWN_FIELDS_REFUSE_FROM', '2026-12-21');
+const refuseUnknownFields = () => dayReached(unknownFieldsRefuseFrom());
+const untrustedFieldUntil = () => read('UNTRUSTED_FIELD_UNTIL', '2027-01-31');
+const keepUntrustedField = () => {
+  const d = untrustedFieldUntil();
+  return !d || !dayReached(d) || Date.parse(`${d}T00:00:00Z`) + 86400000 > Date.now();
+};
 const auditSalt = () => read('AUDIT_SALT', 'alterwords-audit-v1');
 
 function allowedSiteOrigins() {
@@ -141,4 +155,8 @@ module.exports = {
   oauthEnabled,
   publicBaseUrl,
   auditSalt,
+  unknownFieldsRefuseFrom,
+  refuseUnknownFields,
+  untrustedFieldUntil,
+  keepUntrustedField,
 };

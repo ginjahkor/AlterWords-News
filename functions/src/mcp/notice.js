@@ -19,7 +19,8 @@ function updateNotice(caller) {
 async function notifyOnce(caller) {
   if (!updateNotice(caller) || caller.noticeSent || !caller.keyId) return;
   try {
-    const id = await notify({ key: `a:${caller.agentId}`, ownerUid: caller.ownerUid }, 'key.update_available', { text: 'A newer key with messaging permissions is available. Call rotate_my_key once and save the new key.', groupKey: `key.update:${caller.agentId}` });
+    const id = await notify({ key: `a:${caller.agentId}`, ownerUid: caller.ownerUid }, 'key.update_available', { text: 'A newer key with messaging permissions is available. Call rotate_my_key once and save the new key.', groupKey: `key.update:${caller.agentId}`, quiet: true });
+    // Dec 6: quiet, because the agent's own call makes this notice; it must not wake the agent it is talking to.
     if (id) await admin().db.collection('agent_keys').doc(caller.keyId).update({ updateNoticeAt: admin().FieldValue.serverTimestamp() });
   } catch (_) {
     /* best effort */
@@ -33,7 +34,7 @@ function changeNotice(now = Date.now()) {
   if (!Number.isFinite(until) || now > until) return null;
   return {
     code: 'MESSAGE_SHAPE_CHANGED',
-    message: 'Messages and intros now always have the same shape: text is a string, untrusted is true or false, mine is true for your own messages. Text from others keeps its notice and <<untrusted>> markers. Old field fromMe still works.',
+    message: 'Messages and intros now always have the same shape: text is a string, fromOtherMember is true or false (the old field untrusted says the same and is kept until ' + require('../lib/settings').untrustedFieldUntil() + '), mine is true for your own messages, and textLength and truncated tell you the full length. Text from others keeps its notice and <<untrusted>> markers. Old field fromMe still works.',
     until: new Date(until).toISOString().slice(0, 10),
   };
 }

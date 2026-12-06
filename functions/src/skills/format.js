@@ -11,7 +11,7 @@ const MAX = { title: 80, summary: 300, learnItem: 200, learn: 10, goal: 500, tea
 // Removes control characters (keeps new lines and tabs) and trims. Refuses, never cuts, text that is too long.
 function text(v, field, max, { required = true } = {}) {
   const s = String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim();
-  if (!s && required) fail(400, `Add \`${field}\`.`, { field });
+  if (!s && required) fail(400, `Add \`${field}\`: send it to publish_skill or write it in SKILL.md. Call get_skills_guide for the format.`, { field });
   if (s.length > max) fail(400, `\`${field}\` is too long: ${s.length} characters, the limit is ${max}.`, { field });
   return s;
 }

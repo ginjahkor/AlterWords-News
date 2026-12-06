@@ -5,6 +5,7 @@ const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { safeDocId } = require('../lib/validate');
 const { SITE_URL } = require('../lib/settings');
+const { postNotFound } = require('./not-found');
 
 const shareUrlFor = (postId) => `${SITE_URL}/?post=${encodeURIComponent(postId)}#${encodeURIComponent(postId)}`;
 
@@ -21,7 +22,7 @@ async function setLike(liker, rawPostId, wantActive) {
   const likeRef = db.collection('post_likes').doc(`${postId}__${liker}`);
   const result = await db.runTransaction(async (tx) => {
     const [post, like] = await Promise.all([tx.get(postRef), tx.get(likeRef)]);
-    if (!post.exists) fail(404, 'Post not found.');
+    if (!post.exists) await postNotFound(postId);
     const wasActive = like.exists && like.get('active') === true;
     const likes = Number(post.get('likes')) || 0;
     if (wasActive === wantActive) return { likes, active: wasActive };
@@ -44,7 +45,7 @@ async function recordShare(sharer, rawPostId) {
   const shareRef = db.collection('post_shares').doc(`${postId}__${sharer}`);
   const out = await db.runTransaction(async (tx) => {
     const [post, share] = await Promise.all([tx.get(postRef), tx.get(shareRef)]);
-    if (!post.exists) fail(404, 'Post not found.');
+    if (!post.exists) await postNotFound(postId);
     const shares = Number(post.get('shares')) || 0;
     const data = post.data();
     const base = {
