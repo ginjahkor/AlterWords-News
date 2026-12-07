@@ -13,6 +13,7 @@ import {
 } from './state.js?v=20';
 import { escapeHtml, formatPostText } from '../shared/format.js?v=20';
 import { safeImageUrl } from '../shared/safe-url.js?v=20';
+import { bindTextClamps, seeMoreButtonHTML } from '../shared/text-clamp.js?v=1';
 import { safeBackground } from '../shared/safe-style.js?v=20';
 import { formatFullDateTooltip, formatLivePostDate, getCommentTimestampMs } from '../shared/time.js?v=20';
 import { addPostComment, getCurrentUserIdentity } from '../firebase.js?v=21';
@@ -53,7 +54,7 @@ export function renderCommentRowHTML(comment, postTimestampMs = 0) {
           <span class="x-comment-author">${escapeHtml(cAuthor)}</span>
           <span class="x-comment-time" data-timestamp-ms="${commentTsMs}" data-timestamp-prefix="· " title="${escapeHtml(cTooltip)}">· ${escapeHtml(cTimeFormatted)}</span>
         </div>
-        <div class="x-comment-text">${formatPostText(comment.text || '')}</div>
+        <div class="x-comment-text aw-clamp" data-clamp="c:${escapeHtml(comment.id || '')}">${formatPostText(comment.text || '')}</div>${seeMoreButtonHTML()}
       </div>
     </div>
   `;
@@ -188,6 +189,7 @@ export function bindCommentDrawers(streamEl) {
       // Append to scrollable comment list & scroll to bottom
       if (scrollListEl) {
         scrollListEl.insertAdjacentHTML('beforeend', renderCommentRowHTML(newComment));
+        bindTextClamps(scrollListEl);
         scrollListEl.scrollTo({ top: scrollListEl.scrollHeight, behavior: 'smooth' });
       }
       if (listCountEl && updatedComments.length > 0) {

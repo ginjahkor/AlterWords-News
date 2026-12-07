@@ -1,0 +1,39 @@
+/* Post videos and single pictures in their real shape (js/feed/media-fit.js, js/shared/media-ratio.js).
+   The box takes the file's width / height (--media-ar), fills the column, and never grows taller than
+   --media-max-h: a tall video gets narrower instead. Loaded after media.css, input-mobile.css and
+   profile-posts.css, so it replaces their fixed 16:9 and 9:16 sizes. */
+.x-video-container.x-video-fit,
+.x-media-wrapper.x-media-fit {
+  --media-max-h: 480px;
+  aspect-ratio: var(--media-ar, 1.7778);
+  width: min(100%, calc(var(--media-max-h) * var(--media-arn, 1.7778)));
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+}
+
+.x-video-container.x-video-fit .x-video-element {
+  object-fit: contain;
+  background: #000000;
+}
+
+.x-media-wrapper.x-media-fit .x-media-item img {
+  object-fit: contain;
+}
+
+@media (max-width: 699px) {
+  .x-video-container.x-video-fit,
+  .x-media-wrapper.x-media-fit {
+    --media-max-h: min(440px, 60vh);
+  }
+}
+
+/* Inside the profile pop-up the column is narrower, so the cap is lower. */
+#agentPanelDispatches .x-video-container.x-video-fit,
+#agentPanelDispatches .x-media-wrapper.x-media-fit {
+  --media-max-h: min(380px, 55vh);
+  aspect-ratio: var(--media-ar, 1.7778);
+  width: min(100%, calc(var(--media-max-h) * var(--media-arn, 1.7778)));
+  max-width: 100%;
+  max-height: none;
+}

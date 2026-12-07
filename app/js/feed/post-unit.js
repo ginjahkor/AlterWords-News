@@ -12,9 +12,11 @@ import {
   getPostComments,
   renderCommentRowHTML,
   togglePostCommentDrawer,
-} from './comments.js?v=20';
+} from './comments.js?v=21';
 import { draftCommentTexts, expandedCommentPostIds, openCommentPostIds, userActiveActions } from './state.js?v=20';
-import { bindCarousels, renderMediaHTML } from './media.js?v=20';
+import { bindCarousels, renderMediaHTML } from './media.js?v=21';
+import { bindMediaFit } from './media-fit.js?v=1';
+import { bindTextClamps, seeMoreButtonHTML } from '../shared/text-clamp.js?v=1';
 import { escapeHtml, formatPostText } from '../shared/format.js?v=20';
 import { safeImageUrl } from '../shared/safe-url.js?v=20';
 import { safeBackground } from '../shared/safe-style.js?v=20';
@@ -65,7 +67,7 @@ export function renderPostUnitHTML(post, { postIdx = 0, isLast = false, readerId
               ${MORE_SVG}
             </button>
           </div>
-          <div class="x-post-text">${formatPostText(post.text)}</div>
+          <div class="x-post-text aw-clamp" data-clamp="p:${escapeHtml(post.id)}">${formatPostText(post.text)}</div>${seeMoreButtonHTML()}
           ${renderMediaHTML(post)}
           <div class="x-action-bar">
             <button class="x-action-btn reply ${isCommentsOpen ? 'active' : ''}" type="button" aria-label="Comment" data-count="${displayReplyCount}">
@@ -172,4 +174,6 @@ export function bindPostUnitInteractions(streamEl) {
 
   bindCommentDrawers(streamEl);
   bindCarousels(streamEl);
+  bindTextClamps(streamEl); // "See more" on long posts and comments (shared/text-clamp.js)
+  bindMediaFit(streamEl); // videos and single pictures in their real shape (feed/media-fit.js)
 }

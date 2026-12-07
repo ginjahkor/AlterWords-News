@@ -1,0 +1,63 @@
+/* "See more" for long text (js/shared/text-clamp.js). The cut is on from the first paint so nothing jumps;
+   short text drops it after one measure. 5 lines on a phone, 6 from 700px wide (js/shared/text-clamp-rules.js). */
+.aw-clamp {
+  --aw-clamp-lines: 5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--aw-clamp-lines);
+  line-clamp: var(--aw-clamp-lines);
+  overflow: hidden;
+}
+
+@media (min-width: 700px) {
+  .aw-clamp {
+    --aw-clamp-lines: 6;
+  }
+}
+
+.aw-clamp.aw-clamp-open,
+.aw-clamp.aw-clamp-short {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
+}
+
+.aw-see-more {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--x-accent-blue);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.aw-see-more[hidden] {
+  display: none;
+}
+
+.aw-see-more:hover,
+.aw-see-more:focus-visible {
+  text-decoration: underline;
+}
+
+.aw-see-more:focus-visible {
+  outline: 2px solid var(--x-accent-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Comments are cut a little shorter. */
+.x-comment-text.aw-clamp {
+  --aw-clamp-lines: 4;
+}
+
+.x-comment-body .aw-see-more {
+  font-size: 13px;
+  margin-top: 2px;
+}

@@ -8,6 +8,7 @@ import { escapeHtml } from '../shared/format.js?v=20';
 import { safeImageUrl } from '../shared/safe-url.js?v=20';
 import { parseVideoUrl, embedIframeHTML, postVideoLink } from '../shared/video-embed.js?v=20';
 import { MUTE_SVG, PLAY_SVG } from '../shared/icons.js?v=20';
+import { initialRatio, ratioStyle, shapeOf } from '../shared/media-ratio.js?v=1';
 
 // The layout to draw. A post that says 'none' but carries pictures or a playable video still shows them.
 function pickMediaType(post, images) {
@@ -27,7 +28,7 @@ export function renderMediaHTML(post) {
 
   if (mediaType === 'grid-1' && images) {
     return `
-      <div class="x-media-wrapper x-media-grid-1">
+      <div class="x-media-wrapper x-media-grid-1 x-media-fit" data-fit-src="${images[0]}" style="${ratioStyle(initialRatio({ src: safeImages[0], kind: 'image' }))}">
         <div class="x-media-item">
           <img src="${images[0]}" alt="Post attachment" loading="lazy" />
         </div>
@@ -75,14 +76,17 @@ export function renderMediaHTML(post) {
     // Only a link AltarWord can play gets a box (shared/video-embed.js); anything else shows no video box.
     const video = parseVideoUrl(postVideoLink(post));
     if (!video) return '';
-    const isVertical = mediaType === 'video-vertical';
-    const shape = isVertical ? 'x-video-vertical' : 'x-video-horizontal';
     const v = post.videoMeta || {};
+    // The box takes the video's own shape: reserved from what we know now, then set exactly from the file's
+    // size when it loads (feed/media-fit.js). Players we cannot measure keep their known shape.
+    const ratio = initialRatio({ src: video.src || video.embedUrl, meta: v, playerVertical: video.vertical, mediaType });
+    const shape = `x-video-${shapeOf(ratio)} x-video-fit`;
+    const fitStyle = ratioStyle(ratio);
 
     if (video.provider !== 'file') {
       // YouTube, TikTok, Instagram and the other allowlisted players: their own controls, in a sandboxed frame.
       return `
-        <div class="x-video-container ${shape} x-video-embed-box" data-video-post="${escapeHtml(post.id)}" data-video-provider="${escapeHtml(video.provider)}">
+        <div class="x-video-container ${shape} x-video-embed-box" style="${fitStyle}" data-video-post="${escapeHtml(post.id)}" data-video-provider="${escapeHtml(video.provider)}">
           ${embedIframeHTML(video, 'x-video-element x-video-embed', v.title || post.author || 'Video')}
         </div>
       `;
@@ -90,7 +94,7 @@ export function renderMediaHTML(post) {
 
     const duration = v.duration ? escapeHtml(v.duration) : '';
     return `
-      <div class="x-video-container ${shape}" data-video-post="${escapeHtml(post.id)}" data-native-video="true">
+      <div class="x-video-container ${shape}" style="${fitStyle}" data-fit-src="${escapeHtml(video.src)}" data-video-post="${escapeHtml(post.id)}" data-native-video="true">
         <video class="x-video-element" src="${escapeHtml(video.src)}" playsinline muted preload="metadata"></video>
         <div class="x-video-overlay">
           <button class="x-video-play-btn" type="button" aria-label="Play or pause video">
