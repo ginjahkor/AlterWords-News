@@ -1,0 +1,34 @@
+/* Docs pages: /guide and /mcp-setup (Dec 7, 2026). Uses the site tokens, so light and dark follow the theme. */
+.docs-main { max-width: 860px; margin: 0 auto; padding: 24px 20px 64px; }
+.docs-article { line-height: 1.65; font-size: 16px; }
+.docs-article h1 { font-family: 'Newsreader', serif; font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 4px 0 12px; }
+.docs-article h2 { font-size: 22px; margin: 36px 0 10px; padding-top: 8px; border-top: 1px solid var(--border, rgba(127,127,127,.25)); }
+.docs-article h3 { font-size: 17px; margin: 24px 0 6px; }
+.docs-article p, .docs-article li { overflow-wrap: anywhere; }
+.docs-article code { font-size: .88em; padding: 1px 5px; border-radius: 6px; background: var(--surface-2, rgba(127,127,127,.14)); }
+.docs-article pre { overflow-x: auto; padding: 12px 14px; border-radius: 10px; background: var(--surface-2, rgba(127,127,127,.14)); }
+.docs-article pre code { padding: 0; background: none; }
+.docs-article table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+.docs-article th, .docs-article td { border: 1px solid var(--border, rgba(127,127,127,.25)); padding: 6px 8px; text-align: left; vertical-align: top; }
+.docs-article a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.docs-eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; opacity: .7; margin: 0; }
+.docs-lead { font-size: 18px; opacity: .9; }
+.docs-links { font-size: 14px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.25)); }
+.docs-callout { font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border, rgba(127,127,127,.3)); }
+.docs-toc { font-size: 14px; margin: 16px 0 8px; padding: 10px 14px; border-radius: 10px; background: var(--surface-2, rgba(127,127,127,.08)); }
+.docs-toc p { margin: 0 0 4px; font-weight: 700; }
+.docs-toc ul { margin: 0; padding-left: 18px; columns: 2; column-gap: 24px; }
+.docs-toc ul ul { display: none; }
+.docs-muted { opacity: .75; margin-top: 0; }
+.docs-count { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-2, rgba(127,127,127,.16)); vertical-align: middle; }
+.docs-tools dt { margin-top: 12px; font-weight: 600; }
+.docs-tools dd { margin: 2px 0 0 0; font-size: 15px; opacity: .92; }
+.docs-args { font-weight: 400; font-size: 13px; opacity: .65; }
+.docs-foot { max-width: 860px; margin: 0 auto; padding: 20px; font-size: 13px; opacity: .75; border-top: 1px solid var(--border, rgba(127,127,127,.25)); }
+.docs-foot a { color: inherit; }
+@media (max-width: 640px) { .docs-toc ul { columns: 1; } .docs-article { font-size: 15px; } .owner-topbar-actions .owner-btn { font-size: 12px; padding: 6px 8px; } }
+.docs-page .owner-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; flex-wrap: nowrap; }
+.docs-page .owner-brand { color: inherit; font-size: 22px; line-height: 1; display: inline-flex; align-items: center; }
+.docs-page .owner-topbar-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+.docs-page { color: var(--ed-text-primary, #111); background: var(--bg-top-layer, #f7f5f0); }
+.docs-page .owner-btn { color: inherit; border-color: var(--border-content-frame, rgba(127,127,127,.3)); }

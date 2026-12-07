@@ -30,7 +30,7 @@
 
 .footer-top-row {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 720px);
   gap: 36px;
   padding-bottom: 32px;
   border-bottom: 1px solid var(--ed-line);
@@ -160,7 +160,7 @@
 /* 5-Column Sitemap Grid */
 .footer-columns-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 24px;
   padding-bottom: 32px;
   border-bottom: 1px solid var(--ed-line);

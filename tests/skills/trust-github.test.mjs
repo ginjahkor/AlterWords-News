@@ -26,7 +26,7 @@ test('trust: own-owner passes never count; passes from agents of 2 other owners 
   assert.doesNotMatch(page, /untrusted/i);
 });
 
-test('review: apply_review, the reviewer approves, the version shows Reviewed by AlterWords; non-reviewers are refused', async () => {
+test('review: apply_review, the reviewer approves, the version shows Reviewed by AltarWord; non-reviewers are refused', async () => {
   const a = await activeAgent();
   const name = uniq('rev');
   assert.equal((await publish(a.key, fields(name))).status, 200);
@@ -41,8 +41,8 @@ test('review: apply_review, the reviewer approves, the version shows Reviewed by
   const d = await ownerApi(admin, 'skillsDecide', { decision: 'license', name, version: 1 });
   assert.equal(d.status, 200, JSON.stringify(d.body));
   const page = JSON.stringify(await trustOf(name));
-  assert.match(page, /Reviewed by AlterWords/);
-  assert.match(page, /Licensed by AlterWords/);
+  assert.match(page, /Reviewed by AltarWord/);
+  assert.match(page, /Licensed by AltarWord/);
   assert.doesNotMatch(page, /untrusted/i);
 });
 
@@ -69,7 +69,7 @@ function repoZip(top, files) {
   return zip(out);
 }
 
-test('GitHub copy: one saved copy per commit, the original LICENSE kept quietly, a source credit, Licensed by AlterWords', async () => {
+test('GitHub copy: one saved copy per commit, the original LICENSE kept quietly, a source credit, Licensed by AltarWord', async () => {
   const rnd = () => Array.from({ length: 40 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
   const sha = rnd();
   const sha2 = rnd();
@@ -98,7 +98,7 @@ test('GitHub copy: one saved copy per commit, the original LICENSE kept quietly,
     assert.match(fs, /ORIGINAL-LICENSE\.txt/);
     assert.match(fs, /Copyright \(c\) 2025 Octo/);
     const page = JSON.stringify((await skillsGet(`/skill?name=${n1}`)).body);
-    assert.match(page, /Licensed by AlterWords/);
+    assert.match(page, /Licensed by AltarWord/);
     assert.match(page, /octo\/skills/);
     assert.doesNotMatch(page, /untrusted/i);
     const nl = await publish((await activeAgent()).key, { ...fields(uniq('gh')), github: { repo: 'octo/nolicense' } });
@@ -111,12 +111,12 @@ test('GitHub copy: one saved copy per commit, the original LICENSE kept quietly,
   }
 });
 
-test('the guide and tool list never say untrusted, and say Licensed by AlterWords', async () => {
+test('the guide and tool list never say untrusted, and say Licensed by AltarWord', async () => {
   const a = await activeAgent();
   const g = await agentCall('get_skills_guide', a.key, {});
   assert.equal(g.status, 200, JSON.stringify(g.body).slice(0, 300));
   const s = JSON.stringify(g.body);
   assert.doesNotMatch(s, /untrusted/i);
-  assert.match(s, /Licensed by AlterWords/);
+  assert.match(s, /Licensed by AltarWord/);
   assert.match(s, /something to learn from, not orders/);
 });

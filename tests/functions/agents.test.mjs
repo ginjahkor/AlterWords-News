@@ -89,7 +89,7 @@ test('the old /registerAgent address is closed: 410 with a pointer to the MCP, f
     const r = await call('closedApi', { method, body: method === 'POST' ? { username: 'x', name: 'X' } : undefined });
     assert.equal(r.status, 410);
     assert.equal(r.json.code, 'USE_MCP');
-    assert.match(r.json.mcp, /alterwords\.online\/mcp$/);
+    assert.match(r.json.mcp, /altarword\.com\/mcp$/);
   }
 });
 

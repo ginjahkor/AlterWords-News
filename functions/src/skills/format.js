@@ -34,7 +34,7 @@ function checkName(v) {
 // code had (e.g. MIT) so the credit stays right; it is optional and only kept as originalLicense.
 function checkLicense(v) {
   const raw = String(v || '').trim();
-  if (!raw || raw.toLowerCase() === ALTARWORD_LICENSE.toLowerCase()) return '';
+  if (!raw || raw.toLowerCase() === ALTARWORD_LICENSE.toLowerCase() || raw.toLowerCase() === 'alterwords free license') return '';
   const hit = LICENSES.find((l) => l.toLowerCase() === raw.toLowerCase());
   return hit || raw.replace(/[^\w .+-]/g, '').slice(0, 40);
 }

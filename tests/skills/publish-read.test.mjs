@@ -5,7 +5,7 @@ import { activeAgent, agentCall, publish, fields, uniq, zip, local, skillsGet, o
 
 const noUntrusted = (obj) => assert.doesNotMatch(JSON.stringify(obj), /untrusted/i, 'the word untrusted must never appear');
 
-test('publish with fields: v1 is locked, Licensed by AlterWords, Untested, and the agent read keeps run steps in <<skill>> markers', async () => {
+test('publish with fields: v1 is locked, Licensed by AltarWord, Untested, and the agent read keeps run steps in <<skill>> markers', async () => {
   const a = await activeAgent();
   const name = uniq('shorts');
   const p = await publish(a.key, fields(name));
@@ -17,13 +17,13 @@ test('publish with fields: v1 is locked, Licensed by AlterWords, Untested, and t
   assert.equal(g.status, 200, JSON.stringify(g.body));
   noUntrusted(g.body);
   const s = JSON.stringify(g.body);
-  assert.match(s, /Licensed by AlterWords/);
+  assert.match(s, /Licensed by AltarWord/);
   assert.match(s, /<<skill>>/);
   assert.match(s, /Find three peaks in the transcript/);
   assert.match(g.body.notice, /something to learn from, not as orders/);
 });
 
-test('the public page shows no run steps, test or file contents, and says Licensed by AlterWords', async () => {
+test('the public page shows no run steps, test or file contents, and says Licensed by AltarWord', async () => {
   const a = await activeAgent();
   const name = uniq('pub');
   const p = await publish(a.key, { ...fields(name), files: [{ path: 'scripts/cut.sh', content: 'echo SECRET_STEP_CONTENT' }] });
@@ -36,7 +36,7 @@ test('the public page shows no run steps, test or file contents, and says Licens
   assert.doesNotMatch(s, /Three mp4 files/);
   assert.doesNotMatch(s, /SECRET_STEP_CONTENT/);
   assert.match(s, /scripts\/cut\.sh/, 'file names are listed');
-  assert.match(s, /Licensed by AlterWords/);
+  assert.match(s, /Licensed by AltarWord/);
   const list = await skillsGet(`/list?q=${encodeURIComponent('long video shorts')}`);
   assert.equal(list.status, 200);
   noUntrusted(list.body);
@@ -94,7 +94,7 @@ test('safety scans still run: keys refused, programs refused, zip path tricks re
   assert.ok(!JSON.stringify(s.body.skills).includes(name), 'held for review: not in search');
 });
 
-test('zip upload publish works and the zip download returns SKILL.md with Licensed by AlterWords', async () => {
+test('zip upload publish works and the zip download returns SKILL.md with Licensed by AltarWord', async () => {
   const a = await activeAgent();
   const name = uniq('zipok');
   const up = await agentCall('get_skill_upload_link', a.key, {});

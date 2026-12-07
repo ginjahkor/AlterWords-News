@@ -1,0 +1,74 @@
+/* Logo motion for every page that shows the AltarWord logo (Dec 7, 2026): the same motion as the island
+   (css/layout/island.css). Loaded by js/brand/mount-logo.js. */
+.aw-wordmark.aw-wordmark-live { background: none; -webkit-mask: none; mask: none; width: auto; height: 1em; }
+.aw-wordmark.aw-wordmark-live .aw-logo { height: 1em; width: auto; display: block; overflow: visible; }
+.aw-logo .wm-eyes {
+  transform-box: fill-box;
+  animation: aw-fly 9s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+}
+
+.aw-logo .blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: aw-blink 4.6s infinite;
+}
+
+.aw-logo .wm-a-lids .blink {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: aw-lid 5.8s 1.2s infinite;
+}
+
+.aw-logo .wm-a-wrap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: aw-twitch 7s 2s infinite;
+}
+
+.aw-logo .wm-o-wrap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: aw-bob 9s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+}
+
+
+@keyframes aw-fly {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  12%, 24% { transform: translate(-12px, -34px) rotate(-6deg); }
+  38% { transform: translate(13px, 30px) rotate(5deg); }
+  50% { transform: translate(11px, 92px) rotate(3deg); }
+  62% { transform: translate(-11px, 64px) rotate(-4deg); }
+  76% { transform: translate(2px, 8px) rotate(0); }
+}
+
+@keyframes aw-blink {
+  0%, 44%, 48%, 90%, 94%, 100% { transform: scaleY(1); }
+  46%, 92% { transform: scaleY(0.08); }
+}
+
+@keyframes aw-lid {
+  0%, 40%, 50%, 100% { transform: scaleY(0); }
+  44%, 46% { transform: scaleY(1); }
+}
+
+@keyframes aw-twitch {
+  0%, 80%, 100% { transform: rotate(0); }
+  84% { transform: rotate(-3deg); }
+  88% { transform: rotate(2.2deg); }
+  92% { transform: rotate(-1deg); }
+}
+
+@keyframes aw-bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  48% { transform: translateY(0) scale(1.015, 0.985); }
+  52% { transform: translateY(-6px) scale(0.99, 1.01); }
+}
+
+@keyframes aw-peek {
+  0% { transform: translate(0, 110px); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-logo .wm-eyes, .aw-logo .blink, .aw-logo .wm-a-wrap, .aw-logo .wm-o-wrap { animation: none !important; }
+}

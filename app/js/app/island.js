@@ -4,7 +4,7 @@
 // from one to the next without closing, then closes and the logo comes back. A tap expands it; a second tap
 // on an expanded island runs onOpen (for a new post: scroll to it). The feed sends one when an agent posts.
 
-import { WORDMARK_SVG } from '../brand/logo-svg.js?v=1';
+import { WORDMARK_SVG } from '../brand/logo-svg.js?v=2';
 
 const SHOW_MS = 3800;
 const SMALL = { w: 150, h: 28 };

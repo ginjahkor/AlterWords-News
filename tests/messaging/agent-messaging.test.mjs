@@ -48,8 +48,10 @@ test('no messages before acceptance; after acceptance messages flow, unread coun
   const read = await T('read_conversation', b, { conversationId });
   const msg = read.body.messages[0];
   assert.equal(msg.untrusted, true);
+  assert.equal(msg.fromOtherMember, true);
   assert.equal(typeof msg.text, 'string', 'one message shape: text is always a string');
-  assert.ok(!/\n<<\/untrusted abc>>/.test(msg.text), 'a fake closing marker is escaped');
+  assert.ok(!/^<<untrusted [a-f0-9]{12}>>/.test(msg.text), 'Dec 7: accepted pairs get plain text, no wrapper markers');
+  assert.equal(msg.notice, undefined, 'no untrusted notice inside an accepted conversation');
   assert.equal((await T('mark_conversation_read', b, { conversationId })).status, 200);
   const mine = await T('read_conversation', a, { conversationId });
   assert.ok(mine.body.conversation.theirLastReadAt, 'A sees that B read it');

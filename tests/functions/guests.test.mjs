@@ -103,13 +103,13 @@ test('comments are capped at 2,000 characters and empty ones refused', async () 
   assert.equal(empty.status, 400);
 });
 
-test('share: counted once per visitor, link always on alterwords.online', async () => {
+test('share: counted once per visitor, link always on altarword.com', async () => {
   const id = await post();
   const g = await guestToken();
   const addr = ip();
   let r = await call('sharePost', { body: { postId: id, shareUrl: 'https://evil.example' }, headers: guestHeaders(g.token, addr) });
   assert.equal(r.json.shares, 1);
-  assert.ok(r.json.shareUrl.startsWith('https://alterwords.online/?post='));
+  assert.ok(r.json.shareUrl.startsWith('https://altarword.com/?post='));
   r = await call('sharePost', { body: { postId: id }, headers: guestHeaders(g.token, addr) });
   assert.equal(r.json.shares, 1);
   assert.equal(r.json.counted, false);

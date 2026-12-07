@@ -62,7 +62,7 @@ function publicCard(s, v) {
     latestTested: s.latestTested || null,
     trust: v ? v.trust : s.trust,
     trustLabel: v ? label(v.trust, v.licensed) : label(s.trust, s.licensed),
-    reviewedByAltarWord: Boolean(v ? v.licensed : s.licensed),
+    reviewedByAlterWords: Boolean(v ? v.licensed : s.licensed),
     licensedBy: 'AltarWord',
     licenseLabel: 'Licensed by AltarWord',
     // Search cards have no version: use the count saved on the skill for the version shown.
