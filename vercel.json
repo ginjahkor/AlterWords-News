@@ -6,7 +6,7 @@
   "outputDirectory": "app",
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!__/).*)",
       "headers": [
         {
           "key": "Content-Security-Policy-Report-Only",
