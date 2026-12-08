@@ -251,3 +251,10 @@ html {
   mask: url("/brand/wordmark.svg?v=2") left center / contain no-repeat;
   vertical-align: middle;
 }
+
+/* Dec 8 hotfix: blank space below the footer on iPhone browsers. iOS was inflating text sizes on its own and
+   counting content that the feed frames clip (overflow: hidden) toward the page height. Turn off the text
+   inflation and clip those frames with overflow: clip, which never adds scroll room. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html .content-frame,
+html .top-layer-content { overflow: clip; }
