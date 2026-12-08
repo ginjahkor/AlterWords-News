@@ -57,10 +57,10 @@ const SKILLS_ACTIONS = {
     on();
     return review.decide(o.uid, p);
   }, true],
-};
-
-module.exports = { SKILLS_ACTIONS   skillStar: [async (o, p) => { on(); return stars.setStar(starrer(o), p.name, true); }, false],
+  skillStar: [async (o, p) => { on(); return stars.setStar(starrer(o), p.name, true); }, false],
   skillUnstar: [async (o, p) => { on(); return stars.setStar(starrer(o), p.name, false); }, false],
   skillView: [async (o, p) => { on(); const { skill } = await require('../skills/store').mustLoad(p.name); await require('../skills/viewers').noteView(skill.name, null, o.uid); return { ok: true }; }, false],
   skillStarred: [async (o, p) => { on(); return { name: p.name, starred: await stars.hasStarred({ uid: o.uid }, String(p.name || '')) }; }, false],
 };
+
+module.exports = { SKILLS_ACTIONS };
