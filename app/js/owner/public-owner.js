@@ -4,9 +4,11 @@
 import { fetchPublicOwner } from './owner-firebase.js?v=3';
 import { esc, applyStoredTheme, avatarHTML, copyText } from './owner-ui.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=3';
-import { wireBack } from './owner-shell.js?v=1';
+import { mountTopbar, setMe } from './shell/topbar.js?v=1';
+import { onOwnerChange } from './owner-firebase.js?v=3';
+mountTopbar();
 installIcons();
-wireBack();
+onOwnerChange((u) => setMe(null, u));
 
 applyStoredTheme();
 

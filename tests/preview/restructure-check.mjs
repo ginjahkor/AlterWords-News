@@ -182,7 +182,12 @@ for (const dev of ['phone', 'desktop']) {
         await p.goto(SITE + path, { waitUntil: 'load' });
         await p.waitForTimeout(1500);
         await gap(path);
-        if (path.startsWith('/u/')) await shot('owner-public');
+        if (path.startsWith('/u/')) {
+          await p.waitForTimeout(1500);
+          check(`${tg} owner page header shows your picture`, await p.evaluate(() => { const i = document.querySelector('#ownerMeBtn img'); return !!i && i.naturalWidth > 0; }));
+          check(`${tg} owner page shows bio`, /Building AltarWord/.test(await p.textContent('body')));
+          await shot('owner-public');
+        }
       }
     } catch (e) {
       check(`${tg} run finished without a crash`, false, e.message.split('\n')[0]);
