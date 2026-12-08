@@ -43,19 +43,7 @@ for (const dev of ['phone', 'desktop']) {
       if (SHOTS && m) await p.screenshot({ path: `${SHOTS}/${label}-${scheme}.png` });
     }
 
-    // #9 dashboard labels
-    await p.goto(SITE + '/dashboard.html', { waitUntil: 'load' });
-    await p.waitForTimeout(1200);
-    const pills = await p.$$eval('.owner-pill', (els) => els.map((e) => { const l = e.querySelector('.owner-pill-label'); const r = l && l.getBoundingClientRect(); return { vis: !!r && r.width > 0 && r.height > 0 && getComputedStyle(l).display !== 'none' }; }));
-    check(`${tagp} dashboard: 6 section buttons`, pills.length === 6, String(pills.length));
-    check(`${tagp} dashboard: every button shows its label`, pills.length && pills.every((x) => x.vis));
-    const pillRow = await p.$eval('.owner-pills', (e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
-    check(`${tagp} dashboard: button row fits`, pillRow.sw <= pillRow.cw + 1, JSON.stringify(pillRow));
-    check(`${tagp} dashboard: no sideways scroll`, await noSideScroll());
-    if (SHOTS && m) {
-      await p.evaluate(() => { const d = document.querySelector('.aw-auth-overlay, #authModal, .auth-modal'); if (d) d.remove(); });
-      await p.screenshot({ path: `${SHOTS}/dash-${scheme}.png`, clip: { x: 0, y: 0, width: 390, height: 160 } });
-    }
+    // #9 dashboard labels: replaced on Dec 8 by the icon bar (only the open icon shows its name), checked in restructure-check.mjs.
 
     // #10 Skills
     await p.goto(SITE + '/skills.html', { waitUntil: 'load' });
