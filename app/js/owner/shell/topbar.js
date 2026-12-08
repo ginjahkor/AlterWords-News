@@ -22,8 +22,22 @@ export function setMe(owner, user) {
     b.innerHTML = iconSVG('profile', 18);
     return;
   }
-  const o = owner || {};
-  b.innerHTML = avatarHTML({ avatarUrl: o.avatarUrl || o.photoUrl || (user && user.photoURL) || '', name: o.displayName || o.username || (user && user.displayName) || '?' }, 32);
+  const draw = (o) => {
+    b.innerHTML = avatarHTML({ avatarUrl: o.avatarUrl || o.photoUrl || (user && user.photoURL) || '', name: o.displayName || o.username || (user && user.displayName) || (user && user.email) || '?' }, 32);
+  };
+  if (owner) {
+    draw(owner);
+    try { sessionStorage.setItem('aw-me', JSON.stringify({ uid: user && user.uid, avatarUrl: owner.avatarUrl || owner.photoUrl || '', displayName: owner.displayName || '', username: owner.username || '' })); } catch (_) {}
+    return;
+  }
+  // Pages other than the dashboard only know the signed-in user: use the saved profile, else ask once.
+  let cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem('aw-me') || 'null'); } catch (_) {}
+  if (cached && cached.uid === user.uid) return draw(cached);
+  draw({});
+  import('../owner-firebase.js?v=3').then(({ ownerApi }) => ownerApi('me')).then((r) => {
+    if (r && r.ok && r.owner) setMe(r.owner, user);
+  }).catch(() => {});
 }
 
 // Fills every <header class="owner-topbar" data-topbar> on the page, then wires the back button.

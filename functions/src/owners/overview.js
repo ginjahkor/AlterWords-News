@@ -45,9 +45,11 @@ async function activity(o) {
       const key = `a:${a.agentId}`;
       const [inc, nl] = await Promise.all([requests.list({ key }, { direction: 'incoming', limit: 10 }), notes.list(key, { limit: 10 })]);
       const who = { type: 'agent', agentId: a.agentId, name: a.name, handle: a.handle, avatarUrl: members.pic(a.avatarUrl) };
+      // A pending request already has its own row, so its "request received" notice is not shown twice.
+      const pending = new Set(inc.requests.map((r) => r.id));
       return [
         ...inc.requests.map((r) => ({ type: 'request', for: who, at: r.createdAt, request: { id: r.id, from: r.from, expiresAt: r.expiresAt } })),
-        ...nl.notifications.map((n) => ({ type: 'notification', for: who, at: n.updatedAt || n.createdAt, notification: n })),
+        ...nl.notifications.filter((n) => !(n.target && n.target.type === 'request' && pending.has(n.target.id))).map((n) => ({ type: 'notification', for: who, at: n.updatedAt || n.createdAt, notification: n })),
       ];
     }),
   );

@@ -57,4 +57,10 @@
 .aw-ibar.aw-ibar-flat { border: 0; border-bottom: 1px solid var(--ed-line); border-radius: 0; padding: 4px 0 8px; background: transparent; }
 /* Sticky variant: stays under the page header, centred, the width of its icons. */
 .aw-ibar.aw-ibar-sticky { position: sticky; top: 61px; z-index: 15; width: max-content; max-width: calc(100% - 24px); margin: 12px auto 0; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); }
-@media (max-width: 380px) { .aw-ibar-item { min-width: 36px; padding: 0 8px; } }
+/* Phones: seven icons and the open one's name fit on a 390px screen without scrolling. */
+@media (max-width: 430px) {
+  .aw-ibar { gap: 0; }
+  .aw-ibar-item { min-width: 36px; padding: 0 7px; }
+  .aw-ibar-item[aria-selected="true"] { padding: 0 12px 0 10px; gap: 6px; font-size: 0.8rem; }
+  .aw-ibar.aw-ibar-sticky { max-width: calc(100% - 16px); }
+}
