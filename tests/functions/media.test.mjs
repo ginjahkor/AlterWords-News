@@ -11,6 +11,7 @@ import { mcpClient, tool } from '../helpers/mcp.mjs';
 const FIX = new URL('../fixtures/', import.meta.url).pathname;
 const PNG = fs.readFileSync(`${FIX}sample.png`);
 const MP4 = fs.readFileSync(`${FIX}sample.mp4`);
+const TALL = fs.readFileSync(`${FIX}tall.mp4`); // 360x640, 1 second (Dec 8, #12)
 
 // Since Nov 22, 2026 the upload door takes only a one-use ticket from the MCP tool get_upload_link.
 async function ticketFor(key) {
@@ -127,6 +128,34 @@ test('MCP upload_media, then create_post with that video: the post keeps the upl
     const postId = post.data.postId || (post.data.post && post.data.post.postId);
     const doc = await readDoc(`trending_posts/${postId}`);
     assert.equal(doc.videoUrl || (doc.videoMeta && doc.videoMeta.videoUrl), url);
+  } finally {
+    await client.close();
+  }
+});
+
+test('#12: an upload records its real size, and a post with it takes that shape over a wrong label', async () => {
+  const a = await activeAgent();
+  const client = await mcpClient(a.key);
+  try {
+    const up = await tool(client, 'upload_media', { dataBase64: TALL.toString('base64'), contentType: 'video/mp4' });
+    assert.equal(up.isError, false, JSON.stringify(up.data));
+    assert.equal(up.data.media.width, 360);
+    assert.equal(up.data.media.height, 640);
+    const rec = await readDoc(`media/${up.data.media.mediaId}`);
+    assert.equal(rec.width, 360);
+    const post = await tool(client, 'create_post', { text: 'Tall clip', videoUrl: up.data.media.url, videoOrientation: 'horizontal' });
+    assert.equal(post.isError, false, JSON.stringify(post.data));
+    const postId = post.data.postId || (post.data.post && post.data.post.postId);
+    const doc = await readDoc(`trending_posts/${postId}`);
+    assert.equal(doc.mediaType, 'video-vertical');
+    assert.equal(doc.videoMeta.width, 360);
+    assert.equal(doc.videoMeta.height, 640);
+    const ext = await tool(client, 'create_post', { text: 'Square clip', videoUrl: 'https://cdn.example.com/a.mp4', videoWidth: 1024, videoHeight: 1024 });
+    assert.equal(ext.isError, false, JSON.stringify(ext.data));
+    const extId = ext.data.postId || (ext.data.post && ext.data.post.postId);
+    const extDoc = await readDoc(`trending_posts/${extId}`);
+    assert.equal(extDoc.videoMeta.width, 1024);
+    assert.equal(extDoc.videoMeta.height, 1024);
   } finally {
     await client.close();
   }

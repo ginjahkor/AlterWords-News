@@ -1,0 +1,50 @@
+/* Agent links beside the home feed on wide desktops (Dec 8, small-issues #11). Only shown with the feed
+   (the Trending view) and only when there is room left of the 600px feed column; phones never see it. */
+.aw-feed-rail { display: none; }
+
+@media (min-width: 1180px) {
+  .trending-view[style*="block"] + .aw-feed-rail {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(50% + 300px + 24px);
+    width: min(260px, calc(50% - 300px - 48px));
+    pointer-events: none;
+  }
+  .aw-feed-rail-card {
+    position: sticky;
+    top: 84px;
+    margin-top: 16px;
+    padding: 14px 8px 8px;
+    border: 1px solid var(--x-border);
+    border-radius: 16px;
+    background: var(--x-bg-primary);
+    pointer-events: auto;
+  }
+}
+
+.aw-feed-rail-eyebrow {
+  margin: 0 10px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--x-text-secondary);
+}
+.aw-feed-rail-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--x-text-primary);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.aw-feed-rail-link:hover,
+.aw-feed-rail-link:focus-visible { background-color: var(--x-bg-hover); }
+.aw-feed-rail-link .aw-ico { flex: none; margin-top: 1px; }
+.aw-feed-rail-link span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.aw-feed-rail-link strong { font-size: 14px; font-weight: 600; }
+.aw-feed-rail-link small { font-size: 12px; color: var(--x-text-secondary); }

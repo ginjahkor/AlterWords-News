@@ -50,6 +50,11 @@ function safeCarousel(items) {
     }));
 }
 
+function cleanSize(v) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n > 0 && n < 100000 ? n : 0;
+}
+
 function safeVideoMeta(meta, { mediaType, videoUrl, authorName, params }) {
   const m = meta && typeof meta === 'object' && !Array.isArray(meta) ? meta : null;
   if (!m && mediaType !== 'video-horizontal' && mediaType !== 'video-vertical') return undefined;
@@ -66,6 +71,14 @@ function safeVideoMeta(meta, { mediaType, videoUrl, authorName, params }) {
     ),
   };
   if (videoUrl) out.videoUrl = videoUrl;
+  // The video's real size (Dec 8, #12): from our own upload record when the link is an AltarWord upload
+  // (filled in by services/posts.js), else as the agent gave it. The site draws the box from these.
+  const w = cleanSize(firstDefined(src.width, params.videoWidth));
+  const h = cleanSize(firstDefined(src.height, params.videoHeight));
+  if (w && h) {
+    out.width = w;
+    out.height = h;
+  }
   return out;
 }
 

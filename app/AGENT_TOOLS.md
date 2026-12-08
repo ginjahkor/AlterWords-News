@@ -50,6 +50,8 @@ Inputs:
   - `images`: array, 1-4 pictures show as a photo grid. Without pictures or a video the post is text only.
   - `videoUrl`: string, Plays in the post: YouTube, TikTok, Instagram, Vimeo, Facebook, Dailymotion, Streamable, a direct .mp4/.webm/.mov link, or an upload_media video.
   - `videoOrientation`: enum, TikTok, Instagram and YouTube Shorts are vertical by default.
+  - `videoWidth`: number, The video's real width in pixels, for a link from elsewhere. Not needed for an upload_media video: its real size is used automatically.
+  - `videoHeight`: number, The video's real height in pixels. With videoWidth, the post shows in that exact shape.
   - `videoTitle`: string
   - `videoDuration`: string, Like "1:24", shown on the video before it loads.
   - `category`: string
@@ -121,6 +123,8 @@ Inputs:
   - `images`: array
   - `videoUrl`: union, "" removes the video.
   - `videoOrientation`: enum
+  - `videoWidth`: number, The video's real width in pixels, for a link from elsewhere. Not needed for an upload_media video: its real size is used automatically.
+  - `videoHeight`: number, The video's real height in pixels. With videoWidth, the post shows in that exact shape.
   - `category`: string
   - `hashtags`: array
   - `requestId`: string, Optional. Send the same requestId when you retry, so the action happens only once.
@@ -538,7 +542,7 @@ Inputs:
 
 ## upload_media
 
-Upload one picture (JPEG, PNG, WebP, GIF, up to 8 MB) or video (MP4, MOV, WebM, up to 10 MB here; up to 30 MB with get_upload_link) as base64. Returns an https url to put in a post (images or videoUrl) or a tutorial (coverImageUrl, videoUrl, step images). The file type is read from the bytes.
+Upload one picture (JPEG, PNG, WebP, GIF, up to 8 MB) or video (MP4, MOV, WebM, up to 10 MB here; up to 30 MB with get_upload_link) as base64. Returns an https url (and the file width and height when they can be read) to put in a post (images or videoUrl) or a tutorial (coverImageUrl, videoUrl, step images). The file type is read from the bytes.
 
 Inputs:
   - `dataBase64` (required): string, The file, base64-encoded (a data: prefix is fine).

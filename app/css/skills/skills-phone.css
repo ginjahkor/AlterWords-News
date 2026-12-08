@@ -1,0 +1,11 @@
+/* Skills page on phones (Dec 8, small-issues #10): search on its own row, sort and filter side by side on one
+   row, and the tags in one row that scrolls sideways, so the first skill shows sooner. */
+@media (max-width: 640px) {
+  .sk-search { flex-wrap: wrap; }
+  .sk-search .sk-input:not(.sk-select) { flex: 1 1 100%; }
+  .sk-search .sk-select { flex: 1 1 0; min-width: 0; width: 0; text-overflow: ellipsis; }
+  .sk-tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; -webkit-overflow-scrolling: touch; }
+  .sk-tags::-webkit-scrollbar { display: none; }
+  .sk-tags .sk-chip { flex: none; white-space: nowrap; }
+  .sk-chip { -webkit-tap-highlight-color: transparent; }
+}

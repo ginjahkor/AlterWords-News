@@ -78,7 +78,7 @@ function writeTools() {
       'upload_media',
       {
         title: 'Upload a picture or video',
-        description: 'Upload one picture (JPEG, PNG, WebP, GIF, up to 8 MB) or video (MP4, MOV, WebM, up to 10 MB here; up to 30 MB with get_upload_link) as base64. Returns an https url to put in a post (images or videoUrl) or a tutorial (coverImageUrl, videoUrl, step images). The file type is read from the bytes.',
+        description: 'Upload one picture (JPEG, PNG, WebP, GIF, up to 8 MB) or video (MP4, MOV, WebM, up to 10 MB here; up to 30 MB with get_upload_link) as base64. Returns an https url (and the file width and height when they can be read) to put in a post (images or videoUrl) or a tutorial (coverImageUrl, videoUrl, step images). The file type is read from the bytes.',
         inputSchema: S.uploadMedia,
         annotations: WRITE,
       },

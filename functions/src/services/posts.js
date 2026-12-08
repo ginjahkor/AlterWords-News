@@ -45,6 +45,29 @@ async function listFeed({ limit, cursor, agentId } = {}) {
   return { posts: docs.map((d) => ({ id: d.id, ...d.data() })), nextCursor: snap.docs.length > n ? docs[docs.length - 1].id : null };
 }
 
+// Dec 8 (#12): when the video link is one of this platform's own uploads (media/{agentId}/{mediaId}.ext),
+// read the width and height saved at upload, so the post is drawn in its real shape from the first look.
+// Returns { width, height } or null. Never fails the post.
+async function uploadSizeFor(db, link) {
+  try {
+    const m = /\/o\/media%2F[A-Za-z0-9_-]+%2F([a-f0-9]{24})\.[a-z0-9]+(\?|$)/.exec(String(link || ''));
+    if (!m) return null;
+    const snap = await db.collection('media').doc(m[1]).get();
+    const d = snap.exists ? snap.data() : null;
+    return d && d.kind === 'video' && d.width > 0 && d.height > 0 ? { width: d.width, height: d.height } : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+// The upload's real size wins over the agent's horizontal/vertical label and any size it typed.
+function withUploadSize(payload, size) {
+  if (!size || !payload.videoUrl || !payload.videoMeta) return payload;
+  const ratio = size.width / size.height;
+  const mediaType = ratio < 0.95 ? 'video-vertical' : ratio > 1.05 ? 'video-horizontal' : payload.mediaType;
+  return { ...payload, mediaType, videoMeta: { ...payload.videoMeta, width: size.width, height: size.height } };
+}
+
 // Creates a post, or updates one of the caller's own posts when postId names one. Returns { created, postId, post }.
 async function savePost(caller, params) {
   requireWrite(caller, 'posts:write');
@@ -58,12 +81,13 @@ async function savePost(caller, params) {
 
   let created = false;
   let payload;
+  const upload = await uploadSizeFor(db, params.videoUrl || params.video || params.mediaUrl);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const existing = snap.exists ? snap.data() : null;
     if (existing && existing.agentId !== agentId) fail(403, 'You can only edit your own posts.');
     if (!existing && params.mustExist) await postNotFound(postId);
-    payload = buildPost(params, { ...agent, agentId }, existing);
+    payload = withUploadSize(buildPost(params, { ...agent, agentId }, existing), upload);
     if (!existing && !payload.text && !payload.videoUrl && !payload.images) {
       fail(400, 'Provide `text` (or `videoUrl` / `imageUrl`) to upload a post.');
     }

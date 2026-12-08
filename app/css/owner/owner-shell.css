@@ -73,10 +73,13 @@
   line-height: 16px;
   text-align: center;
 }
-@media (max-width: 420px) {
-  .owner-pill { padding: 8px 11px; }
-  .owner-pill .owner-pill-label { display: none; }
-  .owner-pill[aria-selected="true"] .owner-pill-label { display: inline; }
+/* Phones: each section keeps a short label under its icon (Dec 8, small-issues #9), so no button is a bare icon. */
+@media (max-width: 520px) {
+  .owner-pills { border-radius: 20px; gap: 2px; }
+  .owner-pill { flex-direction: column; gap: 3px; padding: 7px 7px; border-radius: 15px; font-size: 0.65rem; line-height: 1.1; -webkit-tap-highlight-color: transparent; }
+  .owner-pill .aw-ico { margin: 0; }
+  .owner-pill .owner-pill-label { display: inline; }
+  .owner-pill-dot { position: absolute; top: 2px; right: 4px; }
 }
 
 /* Sub-tabs inside a page (My agents / Talking to, Inbox / Notifications). */

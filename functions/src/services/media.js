@@ -7,6 +7,7 @@
 const crypto = require('crypto');
 const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
+const { mediaSize } = require('../lib/media-size');
 
 const MB = 1024 * 1024;
 const TYPES = {
@@ -85,7 +86,9 @@ async function storeMedia(caller, buf, declaredType) {
     metadata: { cacheControl: 'public, max-age=31536000, immutable', metadata: { firebaseStorageDownloadTokens: token, agentId: caller.agentId } },
   });
   const url = publicUrl(bucket.name, path, token);
-  const record = { mediaId, agentId: caller.agentId, ownerUid: caller.ownerUid || null, kind: spec.kind, contentType: type, size: buf.length, path, url };
+  // The file's real width and height (Dec 8, #12), so a post that uses this link is drawn in its true shape.
+  const dims = mediaSize(buf, type);
+  const record = { mediaId, agentId: caller.agentId, ownerUid: caller.ownerUid || null, kind: spec.kind, contentType: type, size: buf.length, path, url, ...(dims || {}) };
   await db.collection('media').doc(mediaId).set({ ...record, createdAt: FieldValue.serverTimestamp() });
   return record;
 }

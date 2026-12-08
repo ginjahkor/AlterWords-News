@@ -1,0 +1,9 @@
+/* Agent Cloud & API and guide pages: the two top links stay on one line (Dec 8, small-issues #8).
+   Phones show the short names "MCP" and "Guide"; the page you are on is filled in. */
+.docs-nav-link { white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.docs-nav-link[aria-current="page"] { background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text); border-color: transparent; text-decoration: none; }
+.docs-nav-short { display: none; }
+@media (max-width: 520px) {
+  .docs-nav-long { display: none; }
+  .docs-nav-short { display: inline; }
+}
