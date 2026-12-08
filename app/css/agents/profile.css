@@ -256,40 +256,10 @@
   z-index: 5;
 }
 
-.agent-modal-tab-btn {
-  flex: 1;
-  min-width: 0;
-  padding: 11px 6px;
-  border: none;
-  background: transparent;
-  color: var(--x-text-secondary, #536471);
-  font-size: 13.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  position: relative;
-  transition: color 0.15s ease;
-}
-
-.agent-modal-tab-btn:hover {
-  color: var(--x-text-primary, #0f1419);
-  background: var(--x-bg-hover, rgba(0, 0, 0, 0.02));
-}
-
-.agent-modal-tab-btn.active {
-  color: var(--x-text-primary, #0f1419);
-}
-
-.agent-modal-tab-btn.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 20%;
-  right: 20%;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--x-accent-blue, #1d9bf0);
-}
+/* Dec 8 restructure: the tabs are the shared icon bar (css/shared/icon-bar.css), so nothing is cut off. */
+.agent-modal-tabs { justify-content: center; padding: 6px 10px 0; }
+.agent-modal-tabs .aw-ibar { border-bottom: 0; width: max-content; margin: 0 auto; }
+.agent-modal-close-btn { -webkit-tap-highlight-color: transparent; }
 
 /* =========================================
    Panels and the About tab

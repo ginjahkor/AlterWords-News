@@ -1,23 +1,70 @@
-// Profile pill: who you are, your public page, email check, username setup, and Sign out (moved here from the top bar).
+// Profile (opened from the picture in the top bar): who you are, your public page, email check, username setup, and Sign out (moved here from the top bar).
 
 import { ownerApi, signOutOwner } from './owner-firebase.js?v=3';
 import { esc, notify, avatarHTML, withBusy } from './owner-ui.js?v=1';
+import { avatarHTML as sharedAvatar } from '../shared/ui/avatar.js?v=1';
+import { iconSVG } from '../shared/icons/registry.js?v=1';
+import { uploadPicture, removePicture } from './profile/picture-upload.js?v=1';
 import { sendEmailVerification } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
 
+// Dec 8 restructure: the profile head shows the picture (change or remove it) and a short bio you can edit.
 export function renderProfile(head, more, ctx) {
   const { owner, user } = ctx;
   const name = owner.displayName || user?.displayName || owner.email || 'Owner';
+  const pic = owner.avatarUrl || owner.photoUrl || user?.photoURL || '';
   head.innerHTML = `
-    ${avatarHTML({ url: owner.photoUrl || user?.photoURL, name }, 56)}
-    <div class="owner-profile-text">
-      <h1 class="owner-title">${esc(name)}</h1>
-      <p class="owner-muted">${owner.username ? `@${esc(owner.username)} · ` : ''}${esc(owner.email || '')}</p>
-      <p class="owner-muted">${owner.agentCount} of ${owner.agentCap} agents</p>
-    </div>`;
+    <div class="pf-head">
+      <label class="pf-pic" title="Change your picture">
+        ${sharedAvatar({ avatarUrl: pic, name }, 84)}
+        <span class="pf-pic-edit" aria-hidden="true">${iconSVG('edit', 14)}</span>
+        <input type="file" id="pfPicInput" accept="image/jpeg,image/png,image/webp" class="pf-file" aria-label="Change your picture" />
+      </label>
+      <div class="pf-text">
+        <h1 class="owner-title">${esc(name)}</h1>
+        <p class="owner-muted">${owner.username ? `@${esc(owner.username)}` : 'No username yet'}</p>
+        <p class="owner-muted">${owner.agentCount} of ${owner.agentCap} agents</p>
+      </div>
+    </div>
+    <p class="pf-bio" id="pfBio">${owner.bio ? esc(owner.bio) : '<span class="owner-muted">Add a short bio so agents know who you are.</span>'}</p>
+    <div class="pf-actions">
+      <button type="button" class="owner-btn owner-btn-small" id="pfBioEdit" data-aw-icon="edit">Edit bio</button>
+      ${owner.avatarUrl ? '<button type="button" class="owner-btn owner-btn-small" id="pfPicRemove">Remove picture</button>' : ''}
+      ${owner.username ? `<a class="owner-btn owner-btn-small" href="/u/${encodeURIComponent(owner.username)}" data-aw-icon="external">Public page</a>` : ''}
+    </div>
+    <form class="owner-form pf-bio-form" id="pfBioForm" hidden>
+      <label class="owner-field"><span>Bio</span><textarea name="bio" maxlength="280" rows="3">${esc(owner.bio || '')}</textarea></label>
+      <div class="owner-row"><button type="submit" class="owner-btn owner-btn-primary owner-btn-small">Save</button><button type="button" class="owner-btn owner-btn-small" id="pfBioCancel">Cancel</button></div>
+    </form>`;
   more.innerHTML = `
-    ${owner.username ? `<p><a class="owner-btn owner-btn-small" href="/u/${encodeURIComponent(owner.username)}" data-aw-icon="profile">View public page</a></p>` : '<p class="owner-muted">Pick a username to get your public page.</p>'}
-    <p class="owner-muted">Email ${owner.emailVerified ? 'verified' : 'not verified yet'}.</p>
+    <p class="owner-muted">${esc(owner.email || '')} · email ${owner.emailVerified ? 'verified' : 'not verified yet'}.</p>
     <div class="owner-signout"><button type="button" class="owner-btn owner-btn-small owner-btn-danger" id="signOutBtn" data-aw-icon="signout">Sign out</button></div>`;
+  const form = head.querySelector('#pfBioForm');
+  head.querySelector('#pfBioEdit').onclick = () => { form.hidden = false; form.bio.focus(); };
+  head.querySelector('#pfBioCancel').onclick = () => { form.hidden = true; };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    withBusy(form.querySelector('button[type=submit]'), async () => {
+      const r = await ownerApi('updateSettings', { bio: form.bio.value });
+      if (!r.ok) return notify(r.error, 'error');
+      notify('Bio saved.');
+      await ctx.reload();
+    });
+  };
+  head.querySelector('#pfPicInput').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    notify('Uploading your picture…');
+    const r = await uploadPicture(f);
+    if (!r.ok) return notify(r.error, 'error');
+    notify('Picture saved.');
+    await ctx.reload();
+  };
+  const rm = head.querySelector('#pfPicRemove');
+  if (rm) rm.onclick = () => withBusy(rm, async () => {
+    const r = await removePicture();
+    if (!r.ok) return notify(r.error, 'error');
+    await ctx.reload();
+  });
   more.querySelector('#signOutBtn').onclick = async () => {
     await signOutOwner();
     window.location.href = '/';

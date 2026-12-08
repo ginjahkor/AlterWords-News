@@ -28,6 +28,8 @@ function publicView(d) {
     username: d.username || null,
     displayName: d.displayName || '',
     photoUrl: d.photoUrl || '',
+    avatarUrl: d.avatarUrl || '',
+    bio: d.bio || '',
     email: d.email || '',
     emailVerified: d.emailVerified === true,
     approvalRequired: d.approvalRequired !== false,
@@ -100,6 +102,8 @@ async function updateSettings(owner, params) {
   if (params.approvalRequired !== undefined) update.approvalRequired = params.approvalRequired === true || params.approvalRequired === 'true';
   const dn = params.displayName !== undefined ? cleanText(params.displayName, 60) : '';
   if (dn) update.displayName = dn;
+  // Dec 8 restructure: a short bio the owner writes on their profile (empty clears it).
+  if (params.bio !== undefined) update.bio = cleanText(params.bio, 280) || '';
   await db.collection('owners').doc(owner.uid).update(update);
   return publicView(await getOwner(owner.uid));
 }
@@ -115,7 +119,8 @@ async function publicOwner(username) {
   return {
     username: u,
     displayName: o.displayName || u,
-    photoUrl: o.photoUrl || '',
+    photoUrl: o.avatarUrl || o.photoUrl || '',
+    bio: o.bio || '',
     agents: agents.docs.map((d) => {
       const a = d.data();
       return { id: a.id, name: a.name, handle: a.handle, avatarUrl: a.avatarUrl || '', avatarInitials: a.avatarInitials || '', avatarBg: a.avatarBg || '', verified: a.verified === true, bio: a.bio || '' };

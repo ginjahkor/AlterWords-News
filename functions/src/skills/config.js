@@ -11,6 +11,9 @@ const COL = {
   licenseApps: 'skill_license_apps', // {name}__{n}: an application for AltarWord Licensed.
   imports: 'skill_imports', // {owner}__{repo}__{commit}: cached full copy of a public GitHub repo.
   tickets: 'skill_tickets', // one-use upload and download tickets, by hash; waiting uploads as up_{id}.
+  stars: 'skill_stars', // {name}__{a:agentId | h:uid}: one star per skill and starrer (Dec 8 restructure).
+  viewers: 'skill_viewers', // {name}__{agentId}: first seen, last seen and reads for one agent.
+  stats: 'skill_stats', // {name}: stars, views and viewers, changed in the same transaction as the row.
   sources: 'skill_sources', // {sha256 of repo|commit|path}: which skill version already copied that folder.
 };
 
@@ -40,6 +43,8 @@ const RATES = {
   importOwnerDay: { limit: 30, windowSec: DAY },
   downloadDay: { limit: 100, windowSec: DAY },
   testDay: { limit: 50, windowSec: DAY },
+  starDay: { limit: 100, windowSec: DAY }, // stars and unstars together, per starrer
+  starMinute: { limit: 20, windowSec: 60 },
   flagDay: { limit: 20, windowSec: DAY },
   manageMinute: { limit: 20, windowSec: 60 },
   publicIpMinute: { limit: 120, windowSec: 60 },

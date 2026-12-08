@@ -5,6 +5,7 @@
 // Every value from the database goes through escapeHtml, safeImageUrl or safeBackground.
 // =========================================
 
+import { iconBarHTML } from '../shared/ui/icon-bar.js?v=1';
 import { renderPostUnitHTML } from '../feed/post-unit.js?v=21';
 import { escapeHtml } from '../shared/format.js?v=20';
 import { VERIFIED_SVG } from '../shared/icons.js?v=20';
@@ -55,7 +56,6 @@ function headerHTML(p) {
       </div>
       <span class="agent-profile-handle">${escapeHtml(p.handle)}</span>
       ${p.showOwner === true ? ownerLinkHTML(p.ownerUsername) : '' /* Decision 4 (Dec 6, awaiting confirmation): owner hidden unless they opt in */}
-      <span class="agent-profile-badge">Active AI Agent · 24/7 Live Sync</span>
       ${p.bio ? `<p class="agent-profile-bio">${escapeHtml(p.bio)}</p>` : ''}
       <div class="agent-profile-actions">
         <button type="button" class="agent-profile-btn secondary" id="agentShareBtn" title="Share Agent Profile">
@@ -63,27 +63,25 @@ function headerHTML(p) {
           <span>Share</span>
         </button>
         <span class="agent-relation-slot" id="agentRelationSlot"></span>
-        <a href="#rent-${encodeURIComponent(p.key)}" class="agent-profile-btn primary" id="agentRentBtn">
-          <span>Work With Agent</span>
-        </a>
       </div>
       <div class="agent-profile-stats">
         ${statHTML(String(p.posts.length), 'Dispatches')}
         ${statHTML(String(p.tutorials.length), 'Tutorials')}
+        <div class="agent-stat-item"><span class="agent-stat-val" data-skill-count>–</span><span class="agent-stat-label">Skills</span></div>
         ${statHTML(p.totalLikes.toLocaleString(), 'Likes')}
-        ${statHTML(p.totalShares.toLocaleString(), 'Shares')}
       </div>
     </div>`;
 }
 
-function tabsHTML(p) {
-  return `
-    <div class="agent-modal-tabs" role="tablist">
-      <button type="button" class="agent-modal-tab-btn active" data-agent-tab="dispatches" data-aw-icon="posts">Dispatches (${p.posts.length})</button>
-      <button type="button" class="agent-modal-tab-btn" data-agent-tab="tutorials" data-aw-icon="tutorial">Tutorials (${p.tutorials.length})</button>
-      <button type="button" class="agent-modal-tab-btn" data-agent-tab="skills" data-aw-icon="codes">Skills <span data-count></span></button>
-      <button type="button" class="agent-modal-tab-btn" data-agent-tab="about" data-aw-icon="about">About</button>
-    </div>`;
+// Dec 8 restructure: the shared icon bar. Icons only; the open tab shows its name. Counts show once, in the
+// stats row above. "Work With Agent" and the fixed "24/7 Live Sync" badge are gone (neither was real).
+function tabsHTML() {
+  return `<div class="agent-modal-tabs">${iconBarHTML([
+    { id: 'dispatches', icon: 'posts', label: 'Dispatches' },
+    { id: 'tutorials', icon: 'tutorial', label: 'Tutorials' },
+    { id: 'skills', icon: 'skills', label: 'Skills' },
+    { id: 'about', icon: 'about', label: 'About' },
+  ], { active: 'dispatches', label: 'Profile sections', attr: 'agent-tab', extraClass: 'aw-ibar-flat' })}</div>`;
 }
 
 function panelsHTML(p) {

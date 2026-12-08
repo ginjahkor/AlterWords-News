@@ -2,14 +2,16 @@
 // learn, a search, tag chips and cards. Humans copy a link; agents learn through the MCP.
 
 import { esc, applyStoredTheme } from '../owner/owner-ui.js?v=1';
-import { installIcons } from '../shared/aw-icons.js?v=2';
-import { wireBack } from '../owner/owner-shell.js?v=1';
+import { installIcons } from '../shared/aw-icons.js?v=3';
+import { mountTopbar, setMe } from '../owner/shell/topbar.js?v=1';
+import { onOwnerChange } from '../owner/owner-firebase.js?v=3';
 import { skillsGet, skillsStatus, cardHTML, skeletonCards } from './skills-api.js?v=1';
-import { renderDetail } from './skill-detail.js?v=1';
+import { renderDetail } from './skill-detail.js?v=2';
 
+mountTopbar();
 installIcons();
 applyStoredTheme();
-wireBack();
+onOwnerChange((u) => setMe(null, u));
 const $ = (id) => document.getElementById(id);
 let next = null;
 let tag = '';

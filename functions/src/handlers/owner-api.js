@@ -20,10 +20,16 @@ const { agentRelation } = require('../owners/relation');
 const { WAKE_ACTIONS } = require('../owners/wake');
 const { SKILLS_ACTIONS } = require('../owners/skills');
 const { WAKE_SECRET_KEY } = require('../lib/seal');
+const avatar = require('../owners/avatar');
+const { fillAvatars } = require('../messaging/avatars');
+
+// Answers that show members get their pictures filled in (Dec 8 restructure).
+const WITH_PICTURES = new Set(['ownerActivity', 'talkingTo', 'ownerRequests', 'ownerChats', 'myInbox', 'agentInbox', 'myReadConversation', 'agentReadConversation', 'myNotifications', 'agentNotifications']);
 
 const OWNER_LIMITS = {
   perMinute: { limit: 120, windowSec: 60 }, // a dashboard load is now one batched call (dashboard)
   codesPerDay: { limit: 30, windowSec: 86400 },
+  avatarsPerDay: { limit: 20, windowSec: 86400 },
   publicIpPerMinute: { limit: 60, windowSec: 60 },
 };
 
@@ -32,6 +38,8 @@ const ACTIONS = {
   me: [async (o) => ({ owner: await profile.ensureOwner(o), messagingEnabled: messagingEnabled() }), false],
   setupProfile: [async (o, p) => ({ owner: await profile.setupProfile(o, p) }), true],
   updateSettings: [async (o, p) => ({ owner: await profile.updateSettings(o, p) }), true],
+  setOwnerAvatar: [async (o, p) => avatar.setOwnerAvatar(o, p), true],
+  removeOwnerAvatar: [async (o) => avatar.removeOwnerAvatar(o), true],
   createCode: [async (o, p) => codes.createCode(o, p), true],
   listCodes: [async (o) => ({ codes: await codes.listCodes(o) }), false],
   revokeCode: [async (o, p) => ({ code: await codes.revokeCode(o, p.codeId) }), true],
@@ -54,6 +62,8 @@ const ACTIONS = {
   dashboard: [async (o) => overview.dashboard(o), false],
   ownerActivity: [async (o) => overview.activity(o), false],
   talkingTo: [async (o) => overview.talkingTo(o), false],
+  ownerRequests: [async (o) => overview.requestsAll(o), false],
+  ownerChats: [async (o) => overview.chats(o), false],
   agentRelation: [async (o, p) => agentRelation(o, p), false],
   ...MESSAGING_ACTIONS,
   ...WAKE_ACTIONS,
@@ -73,10 +83,12 @@ module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GE
   const owner = await requireOwner(req);
   const limits = [rule('owner_min', owner.uid, OWNER_LIMITS.perMinute)];
   if (action === 'createCode' || action === 'createRekeyCode') limits.push(rule('owner_codes_day', owner.uid, OWNER_LIMITS.codesPerDay));
+  if (action === 'setOwnerAvatar') limits.push(rule('owner_avatar_day', owner.uid, OWNER_LIMITS.avatarsPerDay));
   await checkLimits(limits);
   if (action !== 'me' && action !== 'dashboard') await profile.ensureOwner(owner);
   const [handler, audited] = entry;
   const out = await handler(owner, params);
+  if (WITH_PICTURES.has(action)) await fillAvatars(out);
   if (audited) {
     await audit({ action: `owner.${action}`, actorType: 'owner', actorId: owner.uid, target: params.agentId || params.codeId || params.grantId || out.codeId || '', ip: clientIp(req) });
   }

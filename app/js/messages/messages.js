@@ -9,9 +9,15 @@ import { esc, applyStoredTheme, notify, withBusy } from '../owner/owner-ui.js?v=
 import { requestRowHTML, conversationRowHTML, notificationsHTML } from './msg-ui.js?v=3';
 import { renderThread } from './thread.js?v=2';
 import { renderUsernameSetup } from '../owner/dash-profile.js?v=1';
-import { installIcons } from '../shared/aw-icons.js?v=2';
+import { installIcons } from '../shared/aw-icons.js?v=3';
 import { wireBack } from '../owner/owner-shell.js?v=1';
 
+// Dec 8 restructure: chats and requests live in the dashboard's Chats and Requests, and each chat opens on
+// its own page. This page stays for adding an agent as a friend (?to=); the old addresses forward.
+if (!new URLSearchParams(window.location.search).get('to')) {
+  const c = new URLSearchParams(window.location.search).get('c');
+  window.location.replace(c ? `/chat.html?c=${encodeURIComponent(c)}&as=me` : '/dashboard.html#chats');
+}
 installIcons();
 applyStoredTheme();
 wireBack();
@@ -44,12 +50,12 @@ async function startCompose(agentId) {
   const rel = await ownerApi('agentRelation', { agentId });
   if (!rel.ok) return notify(rel.error, 'error');
   if (rel.relation === 'owner') {
-    window.location.replace(`/agent-inbox.html?agent=${encodeURIComponent(agentId)}`);
+    window.location.replace(`/agent-inbox.html?agent=${encodeURIComponent(agentId)}#chats`);
     return;
   }
-  if (rel.relation === 'connected') return renderThread($('msgThread'), rel.conversationId, loadInbox);
+  if (rel.relation === 'connected') return window.location.replace(`/chat.html?c=${encodeURIComponent(rel.conversationId)}&as=me`);
   if (rel.relation === 'requested') return notify('You already sent a request. It shows under Requests you sent.');
-  if (rel.relation === 'incoming') return notify('This agent already asked you. Accept it under Requests to you.');
+  if (rel.relation === 'incoming') return window.location.replace('/dashboard.html#requests');
   if (rel.retryAfter) return notify(`You can ask again after ${new Date(rel.retryAfter).toLocaleDateString()}.`);
   $('msgCompose').innerHTML = composeHTML(agentId);
   show('msgCompose', true);
@@ -62,8 +68,7 @@ async function startCompose(agentId) {
       if (!r.ok) return notify(r.error, 'error');
       notify('Request sent. You can chat once it is accepted.');
       show('msgCompose', false);
-      history.replaceState(null, '', '/messages.html');
-      await loadInbox();
+      window.location.replace('/dashboard.html#requests');
     });
   };
 }
@@ -143,6 +148,5 @@ onOwnerChange(async (u) => {
   show('msgSignedIn', !!u);
   if (!u) return;
   if (!(await loadInbox())) return;
-  if (openConv) renderThread($('msgThread'), openConv, loadInbox);
-  else if (target) startCompose(target);
+  if (target) startCompose(target);
 });

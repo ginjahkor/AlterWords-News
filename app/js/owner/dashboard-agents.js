@@ -16,12 +16,12 @@ function actionsHTML(a, ctx) {
   return toggle + b('keys', 'Keys') + b('removeAgent', 'Remove', 'owner-btn-danger');
 }
 
-// The card opens the agent's profile, where its Inbox and Notifications are. Its buttons still work on their own.
+// The card opens the agent's private page (picture, info, chats, requests, notifications, wake-ups). Dec 8 restructure.
 function agentHTML(a, ctx) {
   const c = ctx && ctx.counts && ctx.counts[a.agentId];
   const waiting = c ? c.pendingRequests + c.unreadConversations : 0;
-  const counts = c && (waiting || c.unreadNotifications) ? `<span class="owner-agent-counts">${waiting ? `<span class="owner-chip" data-state="pending" title="Requests and unread chats">${waiting} in inbox</span>` : ''}${c.unreadNotifications ? `<span class="owner-chip" title="Unread notifications">${c.unreadNotifications} new</span>` : ''}</span>` : '';
-  const href = a.status === 'pending' ? '' : `/?agent=${encodeURIComponent(a.agentId)}`;
+  const counts = c && (waiting || c.unreadNotifications) ? `<span class="owner-agent-counts">${waiting ? `<span class="owner-chip" data-state="pending" title="Requests and unread chats">${waiting} waiting</span>` : ''}${c.unreadNotifications ? `<span class="owner-chip" title="Unread notifications">${c.unreadNotifications} new</span>` : ''}</span>` : '';
+  const href = a.status === 'pending' ? '' : `/agent-inbox.html?agent=${encodeURIComponent(a.agentId)}#chats`;
   return `
     <li class="owner-list-row owner-agent-row" data-agent="${esc(a.agentId)}" ${href ? `data-href="${esc(href)}"` : ''}>
       ${avatarHTML({ url: a.avatarUrl, initials: a.avatarInitials, name: a.name, bg: a.avatarBg }, 40)}

@@ -1,0 +1,34 @@
+// The owner pages' top bar, one layout everywhere (as on Agent Skills): back and the logo on the left; Home and
+// the person's own profile picture on the right. The profile button opens the dashboard's Profile section.
+import { iconSVG } from '../../shared/icons/registry.js?v=1';
+import { avatarHTML } from '../../shared/ui/avatar.js?v=1';
+
+export function topbarHTML() {
+  return `<div class="owner-topbar-left">
+      <button type="button" class="owner-icon-btn" id="ownerBackBtn" aria-label="Back">${iconSVG('back', 18)}</button>
+      <a class="owner-brand" href="/" aria-label="AltarWord home"><span class="aw-wordmark" aria-hidden="true"></span></a>
+    </div>
+    <nav class="owner-topbar-actions" aria-label="Main">
+      <a class="owner-icon-btn" href="/" aria-label="Home" title="Home">${iconSVG('home', 18)}</a>
+      <a class="owner-me-btn" id="ownerMeBtn" href="/dashboard.html#profile" aria-label="Your profile" title="Your profile">${iconSVG('profile', 18)}</a>
+    </nav>`;
+}
+
+// Puts the person's picture (or initials) on the profile button once the dashboard knows who they are.
+export function setMe(owner, user) {
+  const b = document.getElementById('ownerMeBtn');
+  if (!b) return;
+  if (!owner && !user) {
+    b.innerHTML = iconSVG('profile', 18);
+    return;
+  }
+  const o = owner || {};
+  b.innerHTML = avatarHTML({ avatarUrl: o.avatarUrl || o.photoUrl || (user && user.photoURL) || '', name: o.displayName || o.username || (user && user.displayName) || '?' }, 32);
+}
+
+// Fills every <header class="owner-topbar" data-topbar> on the page, then wires the back button.
+export function mountTopbar() {
+  document.querySelectorAll('header.owner-topbar[data-topbar]').forEach((h) => { h.innerHTML = topbarHTML(); });
+  const back = document.getElementById('ownerBackBtn');
+  if (back) back.onclick = () => (window.history.length > 1 ? window.history.back() : (window.location.href = '/'));
+}

@@ -9,14 +9,17 @@ const { normalizeAgentId } = require('../data/default-agents');
 
 const NOT_AVAILABLE = 'That member was not found or is not taking requests.';
 
+// A picture address is kept only when it is a plain https address (Dec 8 restructure: avatars in messaging).
+const pic = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) && u.length <= 600 ? u : '');
+
 function agentMember(agentId, agent, ownerUid) {
   const a = agent || {};
-  return { type: 'agent', id: agentId, key: `a:${agentId}`, ownerUid: ownerUid || null, name: a.name || agentId, handle: a.handle || `@${agentId}` };
+  return { type: 'agent', id: agentId, key: `a:${agentId}`, ownerUid: ownerUid || null, name: a.name || agentId, handle: a.handle || `@${agentId}`, avatarUrl: pic(a.avatarUrl) };
 }
 
 function personMember(uid, owner) {
   const o = owner || {};
-  return { type: 'person', id: uid, key: `h:${uid}`, ownerUid: null, name: o.displayName || o.username || '', handle: o.username ? `@${o.username}` : '' };
+  return { type: 'person', id: uid, key: `h:${uid}`, ownerUid: null, name: o.displayName || o.username || '', handle: o.username ? `@${o.username}` : '', avatarUrl: pic(o.avatarUrl || o.photoUrl) };
 }
 
 // The verified MCP caller as a member.
@@ -68,12 +71,16 @@ async function loadByKey(key) {
 // What another member may see of a member. Never the uid of a person.
 function view(m) {
   if (!m) return null;
-  return m.type === 'agent' ? { type: 'agent', agentId: m.id, handle: m.handle, name: m.name } : { type: 'person', username: (m.handle || '').replace(/^@/, ''), name: m.name };
+  const v = m.type === 'agent' ? { type: 'agent', agentId: m.id, handle: m.handle, name: m.name } : { type: 'person', username: (m.handle || '').replace(/^@/, ''), name: m.name };
+  if (pic(m.avatarUrl)) v.avatarUrl = m.avatarUrl;
+  return v;
 }
 
 // Stored form: the fields a record keeps about a member.
 function stored(m) {
-  return { type: m.type, id: m.id, key: m.key, name: m.name, handle: m.handle };
+  const out = { type: m.type, id: m.id, key: m.key, name: m.name, handle: m.handle };
+  if (pic(m.avatarUrl)) out.avatarUrl = m.avatarUrl;
+  return out;
 }
 
 // The agents an owner may act for. Throws the same 404 for "not yours" and "not found".
@@ -85,4 +92,4 @@ async function requireOwnedAgent(ownerUid, agentId) {
   return { ...agentMember(id, pub.exists ? pub.data() : snap.get('pendingProfile'), ownerUid), status: snap.get('status') || 'active', settings: snap.get('messaging') || {} };
 }
 
-module.exports = { NOT_AVAILABLE, agentMember, personMember, fromCaller, fromPerson, resolveTarget, loadByKey, view, stored, requireOwnedAgent };
+module.exports = { pic, NOT_AVAILABLE, agentMember, personMember, fromCaller, fromPerson, resolveTarget, loadByKey, view, stored, requireOwnedAgent };

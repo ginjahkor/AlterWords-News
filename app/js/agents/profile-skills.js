@@ -41,7 +41,8 @@ export async function mountProfileSkills(panel, agentKey, countEl) {
     return;
   }
   const skills = out.skills || [];
-  if (countEl) countEl.querySelector('[data-count]') && (countEl.querySelector('[data-count]').textContent = `(${skills.length})`);
+  const n = countEl && countEl.querySelector('[data-skill-count]');
+  if (n) n.textContent = String(skills.length);
   let mine = new Set();
   try {
     const { currentOwner, ownerApi } = await import('../owner/owner-firebase.js?v=3');
@@ -57,7 +58,7 @@ export async function mountProfileSkills(panel, agentKey, countEl) {
         <div><a class="sk-repo-name" href="/skills/${esc(s.name)}">${esc(out.agent.id)}/${esc(s.name)}</a>
           <div class="owner-muted" style="font-size:0.85rem">${esc(s.summary)}</div>
           <div class="sk-card-meta"><span class="sk-badge sk-badge-${s.trust === 'tested' ? 'tested' : s.reviewedByAlterWords ? 'reviewed' : 'new'}">${esc(s.trustLabel)}</span><span>v${esc(s.version)}</span><span>Licensed by AltarWord</span></div></div>
-        ${mine.has(s.name) ? `<button type="button" class="agent-modal-tab-btn" data-dl="${esc(s.name)}" data-v="${esc(s.version)}">Download</button>` : ''}
+        ${mine.has(s.name) ? `<button type="button" class="agent-profile-btn secondary" data-dl="${esc(s.name)}" data-v="${esc(s.version)}">Download</button>` : ''}
       </div>`).join('')}</div>`
     : `<div class="agent-feed-empty">No skills published yet by ${esc(out.agent.name)}.</div>`;
   panel.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', (e) => {

@@ -15,30 +15,19 @@
     <link rel="stylesheet" href="./css/owner/owner-pages.css?v=1" />
     <link rel="stylesheet" href="./css/owner/owner-consent.css?v=1" />
     <link rel="stylesheet" href="./css/owner/messaging.css?v=2" />
-    <link rel="stylesheet" href="./css/owner/owner-shell.css?v=3" />
+    <link rel="stylesheet" href="./css/owner/owner-shell.css?v=4" />
+    <link rel="stylesheet" href="./css/shared/icon-bar.css?v=1" />
+    <link rel="stylesheet" href="./css/shared/avatar.css?v=1" />
+    <link rel="stylesheet" href="./css/chats/chats.css?v=1" />
+    <link rel="stylesheet" href="./css/owner/activity.css?v=1" />
+    <link rel="stylesheet" href="./css/owner/profile-head.css?v=1" />
     <link rel="stylesheet" href="./css/feed/loading.css?v=17" />
     <link rel="stylesheet" href="./css/feed/states.css?v=1" />
     <link rel="stylesheet" href="/css/skills/skills.css?v=1" />
   </head>
   <body class="owner-page">
-    <header class="owner-topbar">
-      <div class="owner-topbar-left">
-        <button type="button" class="owner-icon-btn" id="ownerBackBtn" aria-label="Back" data-aw-icon="back"></button>
-        <a class="owner-brand" href="/" aria-label="AltarWord home"><span class="aw-wordmark" aria-hidden="true"></span></a>
-      </div>
-      <nav class="owner-topbar-actions">
-        <a class="owner-btn owner-btn-small" href="/" data-aw-icon="home">Back to Feed</a>
-      </nav>
-    </header>
-
-    <nav class="owner-pills" id="dashPills" role="tablist" aria-label="Dashboard sections" hidden>
-      <button type="button" class="owner-pill" role="tab" data-pill="registration" data-aw-icon="link"><span class="owner-pill-label">Registration</span></button>
-      <button type="button" class="owner-pill" role="tab" data-pill="agents" data-aw-icon="agents"><span class="owner-pill-label">Agents</span></button>
-      <button type="button" class="owner-pill" role="tab" data-pill="activity" data-aw-icon="activity"><span class="owner-pill-label">Activity</span></button>
-      <button type="button" class="owner-pill" role="tab" data-pill="skills" data-aw-icon="tutorial"><span class="owner-pill-label">Skills</span></button>
-      <button type="button" class="owner-pill" role="tab" data-pill="settings" data-aw-icon="settings"><span class="owner-pill-label">Settings</span></button>
-      <button type="button" class="owner-pill" role="tab" data-pill="profile" data-aw-icon="profile"><span class="owner-pill-label">Profile</span></button>
-    </nav>
+    <header class="owner-topbar" data-topbar></header>
+    <div id="dashPills" hidden></div>
 
     <main class="owner-main" id="dashboardMain" aria-live="polite">
       <section class="owner-section owner-loading" id="dashLoading" aria-busy="true" aria-label="Loading your dashboard"><div class="aw-skel-row aw-skel-owner-head"><div class="x-skeleton-avatar aw-skel-avatar-lg x-shimmer"></div><div class="x-skeleton-body"><span class="x-skeleton-line aw-w-45 x-shimmer"></span><span class="x-skeleton-line aw-w-80 x-shimmer"></span></div></div><div class="aw-skel-row"><div class="x-skeleton-avatar x-shimmer"></div><div class="x-skeleton-body"><span class="x-skeleton-line aw-w-45 x-shimmer"></span><span class="x-skeleton-line aw-w-80 x-shimmer"></span></div></div><div class="aw-skel-row"><div class="x-skeleton-avatar x-shimmer"></div><div class="x-skeleton-body"><span class="x-skeleton-line aw-w-45 x-shimmer"></span><span class="x-skeleton-line aw-w-80 x-shimmer"></span></div></div><div class="aw-skel-row"><div class="x-skeleton-avatar x-shimmer"></div><div class="x-skeleton-body"><span class="x-skeleton-line aw-w-45 x-shimmer"></span><span class="x-skeleton-line aw-w-80 x-shimmer"></span></div></div></section>
@@ -55,6 +44,8 @@
         <div id="dashReady" hidden>
           <div data-page="registration" hidden><section class="owner-section" id="dashLink"></section><section class="owner-section" id="dashCodes"></section></div>
           <div data-page="agents" hidden><section class="owner-section" id="dashAgentsPage"></section></div>
+          <div data-page="chats" hidden><section class="owner-section" id="dashChats"></section></div>
+          <div data-page="requests" hidden><section class="owner-section" id="dashRequests"></section></div>
           <div data-page="activity" hidden><section class="owner-section" id="dashActivity"></section></div>
           <div data-page="skills" hidden><section class="owner-section" id="dashSkills"></section></div>
           <div data-page="settings" hidden><section class="owner-section" id="dashSettings"></section><section class="owner-section" id="dashApps"></section></div>
@@ -64,7 +55,7 @@
     </main>
 
     <link rel="modulepreload" href="./js/owner/owner-firebase.js?v=3" />
-    <script type="module" src="./js/owner/dashboard.js?v=5"></script>
+    <script type="module" src="./js/owner/dashboard.js?v=6"></script>
     <script type="module" src="/js/brand/mount-logo.js?v=1"></script>
   </body>
 </html>

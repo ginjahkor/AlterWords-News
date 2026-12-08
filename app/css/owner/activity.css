@@ -1,0 +1,11 @@
+/* Activity rows (js/owner/activity/*): avatars, one sentence, the time; the whole row is a link. */
+.act-list { list-style: none; margin: 0; padding: 0; }
+.act-row + .act-row { border-top: 1px solid var(--ed-line); }
+.act-link { display: flex; align-items: center; gap: 12px; padding: 12px 4px; color: inherit; text-decoration: none; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.act-link:hover { background: var(--ed-surface, rgba(127, 127, 127, 0.06)); }
+.act-link:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.act-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.act-text { line-height: 1.35; overflow-wrap: anywhere; }
+.act-row.is-unread .act-text { font-weight: 700; }
+.act-time { font-size: 0.76rem; color: var(--ed-text-secondary); }
+.act-dot { flex: none; width: 9px; height: 9px; border-radius: 999px; background: var(--ed-accent); }

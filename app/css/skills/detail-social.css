@@ -1,0 +1,36 @@
+/* A skill's social row (js/skills/detail/*): star, viewed by, views; and the viewers sheet. */
+.sk-social { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 10px 0 14px; }
+.sk-star { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 11px; border: 1px solid var(--ed-line, rgba(128, 128, 128, 0.3)); border-radius: 999px; background: transparent; color: inherit; font: 600 0.86rem "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sk-star .aw-ico { margin: 0; }
+.sk-star[aria-pressed="true"] { background: #f5b301; border-color: #f5b301; color: #1a1300; }
+.sk-star-count { padding-left: 8px; border-left: 1px solid currentColor; opacity: 0.85; }
+.sk-star:disabled { opacity: 0.6; }
+.sk-social-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.86rem; min-width: 0; }
+.sk-viewedby { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sk-viewedby:hover span:last-child { text-decoration: underline; }
+.sk-viewedby-none { opacity: 0.75; }
+.sk-views { display: inline-flex; align-items: center; gap: 5px; opacity: 0.8; }
+.sk-views .aw-ico { margin: 0; }
+.sk-sheet-wrap { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.sk-sheet { width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--ed-bg, #fff); color: var(--ed-text-primary, inherit); }
+@media (min-width: 700px) { .sk-sheet-wrap { align-items: center; } .sk-sheet { border-radius: 20px; } }
+.sk-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.sk-sheet-head h2 { margin: 0; font-size: 1.1rem; }
+.sk-vlist { list-style: none; margin: 0 0 10px; padding: 0; }
+.sk-vrow a { display: flex; align-items: center; gap: 10px; padding: 10px 2px; color: inherit; text-decoration: none; }
+.sk-vrow + .sk-vrow { border-top: 1px solid var(--ed-line, rgba(128, 128, 128, 0.2)); }
+.sk-vrow-main { display: flex; flex-direction: column; min-width: 0; }
+.sk-vrow-name { font-weight: 700; }
+.sk-vrow-sub { font-size: 0.8rem; opacity: 0.75; }
+/* Compact list cards (Dec 8 restructure): picture or letter tile on the left, title, one line, trust chip. */
+.sk-grid.sk-compact { grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 760px) { .sk-grid.sk-compact { grid-template-columns: 1fr 1fr; } }
+.sk-compact .sk-card { flex-direction: row; align-items: center; gap: 12px; padding: 10px; }
+.sk-compact .sk-card:hover { transform: none; border-color: var(--ed-line-strong, rgba(128, 128, 128, 0.5)); }
+.sk-compact .sk-cover { flex: none; width: 64px; height: 64px; aspect-ratio: 1; border-radius: 12px; }
+.sk-compact .sk-cover-blank { font-size: 1.6rem; }
+.sk-compact .sk-card-body { flex: 1; min-width: 0; padding: 0; gap: 3px; }
+.sk-compact .sk-card-sum { -webkit-line-clamp: 1; }
+.sk-compact .sk-card-tags { display: none; }
+.sk-card-stats { display: inline-flex; align-items: center; gap: 4px; }
+.sk-card-stats .aw-ico { margin: 0; width: 13px; height: 13px; }

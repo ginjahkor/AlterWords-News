@@ -4,6 +4,7 @@
 //   GET  /tags                   topic chips
 //   GET  /skill?name&v           one skill and one version, as the public page shows it
 //   GET  /agent?id               one agent's published skills (its profile, like GitHub repos)
+//   GET  /viewers?name&after     the agents that read one skill, 30 at a time (Dec 8 restructure)
 //   GET  /download?t=awsd_...    a skill zip, with a one-use ticket from the MCP or the owner dashboard
 //   POST /upload                 a skill zip, raw bytes, "Authorization: Bearer awsu_..." from get_skill_upload_link
 // Everything except /status is closed while SKILLS_ENABLED is off. Owner and reviewer actions go through
@@ -19,7 +20,7 @@ const tickets = require('../skills/tickets');
 const store = require('../skills/storage');
 const { directory } = require('../skills/zip');
 const { search, topTags } = require('../skills/search');
-const { skillPage, agentSkills } = require('../skills/public');
+const { skillPage, agentSkills, skillViewers } = require('../skills/public');
 const { mustLoad } = require('../skills/store');
 const access = require('../skills/access');
 
@@ -83,6 +84,7 @@ const skillsApi = endpoint('skillsApi', { corsMode: 'any', methods: ['GET', 'POS
   else if (path === '/tags') out = { tags: await topTags() };
   else if (path === '/skill') out = await skillPage(q.name, q.v);
   else if (path === '/agent') out = await agentSkills(q.id);
+  else if (path === '/viewers') out = await skillViewers(q.name, q.after);
   else fail(404, 'Not found.', { code: 'NOT_FOUND' });
   res.set('Cache-Control', 'public, max-age=30');
   return res.status(200).json({ ok: true, ...out });

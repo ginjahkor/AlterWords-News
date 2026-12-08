@@ -132,3 +132,10 @@
   color: var(--ed-text-primary);
   font: inherit;
 }
+
+/* Dec 8 restructure: the profile button in the top bar shows the person's picture. */
+.owner-me-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--ed-line); color: var(--ed-text-primary); text-decoration: none; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.owner-me-btn .aw-avatar { width: 34px !important; height: 34px !important; }
+.owner-me-btn[aria-current="page"] { box-shadow: 0 0 0 2px var(--ed-text-primary); }
+.owner-icon-btn, .owner-subtab { -webkit-tap-highlight-color: transparent; }
+.owner-public-bio { margin: 8px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }

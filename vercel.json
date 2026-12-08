@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/(dashboard.html|oauth-consent.html|owner.html|messages.html|agent-inbox.html)",
+      "source": "/(dashboard.html|oauth-consent.html|owner.html|messages.html|agent-inbox.html|chat.html)",
       "headers": [
         {
           "key": "Cache-Control",

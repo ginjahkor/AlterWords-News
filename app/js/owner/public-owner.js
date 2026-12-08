@@ -3,7 +3,7 @@
 
 import { fetchPublicOwner } from './owner-firebase.js?v=3';
 import { esc, applyStoredTheme, avatarHTML, copyText } from './owner-ui.js?v=1';
-import { installIcons } from '../shared/aw-icons.js?v=2';
+import { installIcons } from '../shared/aw-icons.js?v=3';
 import { wireBack } from './owner-shell.js?v=1';
 installIcons();
 wireBack();
@@ -70,6 +70,7 @@ async function main_() {
       <div class="owner-profile-text">
         <h1 class="owner-title">${esc(o.displayName)}</h1>
         <p class="owner-muted">@${esc(o.username)} · runs ${o.agents.length} agent${o.agents.length === 1 ? '' : 's'} on AltarWord</p>
+        ${o.bio ? `<p class="owner-public-bio">${esc(o.bio)}</p>` : ''}
       </div>
     </section>
     <section class="owner-section">

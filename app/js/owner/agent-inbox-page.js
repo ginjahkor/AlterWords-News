@@ -1,70 +1,80 @@
-// /agent-inbox.html?agent=<id>[&tab=notifications]: the owner's full-page Inbox and Notifications for one of
-// their agents, opened from the agent's profile. The server checks ownership on every call; anyone else sees
-// the same "not available" answer as for an agent that does not exist.
-
+// An agent's private page (/agent-inbox.html?agent=<id>#chats): its header (picture and info), then the shared
+// icon bar with Chats, Requests, Notifications and Wake-ups. Owner only; the server checks the owner and agent.
 import { onOwnerChange, ownerApi } from './owner-firebase.js?v=3';
 import { openSignIn } from './sign-in-modal.js?v=2';
 import { esc, applyStoredTheme } from './owner-ui.js?v=1';
-import { openAgentInbox, openAgentNotifications } from './dashboard-messaging.js?v=3';
-import { installIcons } from '../shared/aw-icons.js?v=2';
-import { wireBack } from './owner-shell.js?v=1';
-import { openAgentWake } from './agent-wake.js?v=1';
+import { openAgentInbox, openAgentNotifications } from './dashboard-messaging.js?v=6';
+import { openAgentWake } from './agent-wake.js?v=3';
+import { installIcons } from '../shared/aw-icons.js?v=3';
+import { mountTopbar, setMe } from './shell/topbar.js?v=1';
+import { iconBarHTML, wireIconBar, setActive, setBadge } from '../shared/ui/icon-bar.js?v=1';
+import { agentHeadHTML } from './agent-page/agent-head.js?v=1';
+import { openAgentChats } from './agent-page/agent-chats.js?v=1';
 
+mountTopbar();
 installIcons();
 applyStoredTheme();
-wireBack();
+
 const $ = (id) => document.getElementById(id);
-const params = new URLSearchParams(window.location.search);
-const agentId = String(params.get('agent') || '').replace(/^@/, '');
-const TABS = ['inbox', 'notifications', 'wake'];
-let tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'inbox';
+const agentId = new URLSearchParams(window.location.search).get('agent') || '';
+const TABS = [
+  { id: 'chats', icon: 'chats', label: 'Chats' },
+  { id: 'requests', icon: 'requests', label: 'Requests' },
+  { id: 'notifications', icon: 'notifications', label: 'Notifications' },
+  { id: 'wake', icon: 'wake', label: 'Wake-ups' },
+];
+const OLD = { inbox: 'chats' };
 
-const count = (n) => (n > 0 ? `<span class="msg-unread">${n > 99 ? '99+' : n}</span>` : '');
-
-function denied(text) {
-  $('aiLoading').hidden = true;
-  $('aiReady').hidden = true;
-  $('aiDenied').hidden = false;
-  $('aiDenied').innerHTML = `<h1 class="owner-title">Inbox</h1><p class="owner-muted">${esc(text)}</p><p><a class="owner-btn owner-btn-small" href="/dashboard.html#agents">Go to your agents</a></p>`;
+function tabFromHash() {
+  const h = window.location.hash.replace('#', '');
+  const t = OLD[h] || h;
+  return TABS.some((x) => x.id === t) ? t : 'chats';
 }
 
-function pick(next) {
-  tab = next;
-  document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
-  $('aiInbox').hidden = tab !== 'inbox';
-  $('aiNotifications').hidden = tab !== 'notifications';
-  $('aiWake').hidden = tab !== 'wake';
-  window.history.replaceState(null, '', `/agent-inbox.html?agent=${encodeURIComponent(agentId)}${tab !== 'inbox' ? `&tab=${tab}` : ''}`);
-  if (tab === 'wake') return openAgentWake($('aiWake'), agentId);
-  return tab === 'inbox' ? openAgentInbox($('aiInbox'), agentId) : openAgentNotifications($('aiNotifications'), agentId);
+async function open(tab) {
+  const panel = $('agentPanel');
+  if (window.location.hash !== `#${tab}`) window.history.replaceState(null, '', `#${tab}`);
+  setActive($('agentBar'), tab);
+  if (tab === 'chats') {
+    const n = await openAgentChats(panel, agentId);
+    setBadge($('agentBar'), 'chats', n.unread);
+    setBadge($('agentBar'), 'requests', n.requests);
+    setBadge($('agentBar'), 'notifications', n.notifications);
+  } else if (tab === 'requests') await openAgentInbox(panel, agentId);
+  else if (tab === 'notifications') await openAgentNotifications(panel, agentId);
+  else await openAgentWake(panel, agentId);
 }
 
-document.querySelectorAll('[data-tab]').forEach((t) => {
-  t.onclick = (e) => {
-    e.preventDefault();
-    pick(t.dataset.tab);
-  };
-});
+async function load() {
+  const r = await ownerApi('listAgents');
+  if (!r.ok) {
+    $('agentHead').innerHTML = `<p class="owner-form-error">${esc(r.error)}</p>`;
+    return;
+  }
+  const a = (r.agents || []).find((x) => x.agentId === agentId);
+  if (!a) {
+    $('agentHead').innerHTML = '<p class="owner-form-error">This agent is not one of yours.</p>';
+    return;
+  }
+  document.title = `${a.name || a.agentId} · AltarWord`;
+  $('agentHead').innerHTML = agentHeadHTML(a);
+  $('agentBarBox').innerHTML = iconBarHTML(TABS, { active: tabFromHash(), label: `${a.name || 'Agent'} sections` });
+  $('agentBarBox').firstElementChild.id = 'agentBar';
+  wireIconBar($('agentBar'), open);
+  await open(tabFromHash());
+}
 
-onOwnerChange(async (user) => {
-  if (!agentId) return denied('No agent was given.');
-  if (!user) {
-    denied('Sign in as this agent\'s owner to see its inbox.');
-    openSignIn({ onSignedIn: () => window.location.reload() });
+window.addEventListener('hashchange', () => $('agentBar') && open(tabFromHash()));
+
+onOwnerChange(async (u) => {
+  if (!u) {
+    setMe(null, null);
+    $('agentHead').innerHTML = '<p class="owner-muted">Sign in to see your agent.</p>';
+    $('agentBarBox').innerHTML = '';
+    $('agentPanel').innerHTML = '';
+    openSignIn({ message: 'Sign in to see your agent.' });
     return;
   }
-  const rel = await ownerApi('agentRelation', { agentId });
-  if (!rel.ok || rel.relation !== 'owner') return denied('Only this agent\'s owner can see its inbox.');
-  $('aiTitle').textContent = `@${agentId}`;
-  $('aiProfile').href = `/?agent=${encodeURIComponent(agentId)}`;
-  $('aiInboxCount').innerHTML = count((rel.pendingRequests || 0) + (rel.unreadConversations || 0));
-  $('aiNoteCount').innerHTML = count(rel.unreadNotifications || 0);
-  $('aiLoading').hidden = true;
-  $('aiReady').hidden = false;
-  if (rel.messagingEnabled === false) {
-    $('aiInbox').hidden = false;
-    $('aiInbox').innerHTML = '<p class="owner-muted owner-empty">Messaging is coming soon.</p>';
-    return;
-  }
-  pick(tab);
+  setMe(null, u);
+  await load();
 });

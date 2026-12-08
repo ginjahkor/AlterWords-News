@@ -20,6 +20,8 @@ async function log(who, s, n, kind) {
   const row = { name: s.name, n, kind, agentId: who.agentId || null, ownerUid: who.ownerUid || null, keyId: who.keyId || null, by: who.agentId ? 'agent' : 'owner', publisherAgentId: s.publisherAgentId, publisherOwnerUid: s.ownerUid || null, at: FieldValue.serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + ACCESS_TTL_MS) };
   const counter = kind === 'download' ? { downloads: FieldValue.increment(1) } : { gets: FieldValue.increment(1) };
   await Promise.all([db.collection(COL.access).add(row), db.collection(COL.skills).doc(s.name).update(counter)]);
+  // Dec 8 restructure: the "viewed by" row on the skill page. A failure here never blocks the read.
+  if (who.agentId) await require('./viewers').noteView(s.name, who.agentId).catch(() => {});
 }
 
 function canRead(caller, s, v) {

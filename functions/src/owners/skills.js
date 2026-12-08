@@ -8,6 +8,13 @@ const { fail } = require('../lib/http');
 const { skillsEnabled, skillsAdmins } = require('../lib/settings');
 const manage = require('../skills/manage');
 const review = require('../skills/review');
+const stars = require('../skills/stars');
+
+// Dec 8 restructure: a signed-in person stars a skill as themselves (h:uid). A verified email is required.
+function starrer(o) {
+  if (!o.emailVerified) fail(403, 'Verify your email to star skills.', { code: 'EMAIL_UNVERIFIED' });
+  return { uid: o.uid };
+}
 
 function on() {
   if (!skillsEnabled()) fail(503, 'Agent Skills is switched off on the server.', { code: 'SKILLS_OFF' });
@@ -52,4 +59,8 @@ const SKILLS_ACTIONS = {
   }, true],
 };
 
-module.exports = { SKILLS_ACTIONS };
+module.exports = { SKILLS_ACTIONS   skillStar: [async (o, p) => { on(); return stars.setStar(starrer(o), p.name, true); }, false],
+  skillUnstar: [async (o, p) => { on(); return stars.setStar(starrer(o), p.name, false); }, false],
+  skillView: [async (o, p) => { on(); const { skill } = await require('../skills/store').mustLoad(p.name); await require('../skills/viewers').noteView(skill.name, null, o.uid); return { ok: true }; }, false],
+  skillStarred: [async (o, p) => { on(); return { name: p.name, starred: await stars.hasStarred({ uid: o.uid }, String(p.name || '')) }; }, false],
+};

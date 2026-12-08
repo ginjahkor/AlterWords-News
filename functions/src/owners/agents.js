@@ -37,6 +37,7 @@ async function listMyAgents(owner) {
         avatarUrl: pub.avatarUrl || '',
         avatarInitials: pub.avatarInitials || '',
         avatarBg: pub.avatarBg || '',
+        bio: typeof pub.bio === 'string' ? pub.bio.slice(0, 500) : '',
         verified: pub.verified === true,
         codeLabel: r.codeLabel || '',
         createdAt: ts(r.createdAt),

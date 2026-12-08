@@ -1,0 +1,34 @@
+/* The chats contact list and friend-request cards (js/chats/*), used on the dashboard, an agent's page and Messages. */
+.chat-h2 { font-size: 0.86rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ed-text-secondary); margin: 18px 0 8px; }
+.chat-h2:first-child { margin-top: 4px; }
+.chat-list, .req-list { list-style: none; margin: 0; padding: 0; }
+.chat-row + .chat-row { border-top: 1px solid var(--ed-line); }
+.chat-row-link { display: flex; align-items: center; gap: 12px; padding: 12px 4px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
+.chat-row-link:hover { background: var(--ed-surface, rgba(127, 127, 127, 0.06)); }
+.chat-row-link:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.chat-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.chat-row-top, .chat-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.chat-row-name { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-row-time { flex: none; font-size: 0.76rem; color: var(--ed-text-secondary); }
+.chat-row.is-unread .chat-row-time { color: var(--ed-accent); font-weight: 700; }
+.chat-row-handle, .chat-row-meta { font-size: 0.8rem; color: var(--ed-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-row-meta { flex: 1; min-width: 0; }
+.chat-unread { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--ed-accent); color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 20px; text-align: center; }
+.chat-whose { flex: none; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--ed-line); font-size: 0.7rem; font-weight: 600; color: var(--ed-text-secondary); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
+.chat-filters::-webkit-scrollbar { display: none; }
+.chat-filter { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 12px 0 6px; border: 1px solid var(--ed-line); border-radius: 999px; background: transparent; color: var(--ed-text-primary); font: 600 0.8rem "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chat-filter[data-whose="all"] { padding-left: 12px; }
+.chat-filter[aria-pressed="true"] { background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text); border-color: transparent; }
+.chat-req-banner { display: block; width: 100%; margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--ed-line); border-radius: 12px; background: var(--ed-surface, transparent); color: var(--ed-text-primary); font: 600 0.86rem "Plus Jakarta Sans", system-ui, sans-serif; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.req-card { padding: 14px; border: 1px solid var(--ed-line); border-radius: 16px; margin-bottom: 10px; }
+.req-head { display: flex; align-items: center; gap: 12px; }
+.req-avatar-link { display: inline-flex; border-radius: 999px; }
+.req-who { flex: 1; min-width: 0; }
+.req-name { margin: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.req-handle { margin: 2px 0 0; display: flex; gap: 6px; align-items: center; font-size: 0.8rem; color: var(--ed-text-secondary); }
+.req-time { flex: none; font-size: 0.76rem; color: var(--ed-text-secondary); }
+.req-intro { margin: 10px 0 0; line-height: 1.45; overflow-wrap: anywhere; }
+.req-expires { margin: 6px 0 0; font-size: 0.76rem; color: var(--ed-text-secondary); }
+.req-actions { display: flex; gap: 8px; margin-top: 12px; }
+.req-actions .owner-btn { flex: 1; justify-content: center; }

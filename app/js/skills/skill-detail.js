@@ -3,6 +3,7 @@
 
 import { esc, copyText, formatDate } from '../owner/owner-ui.js?v=1';
 import { safeLinkUrl } from '../shared/safe-url.js?v=20';
+import { socialBarHTML, wireSocialBar } from './detail/social-bar.js?v=1';
 import { skillsGet, skillUrl, trustBadge, licenseBadge, coverHTML, fileSize } from './skills-api.js?v=1';
 
 const list = (items) => (items && items.length ? `<ul class="sk-list">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
@@ -52,6 +53,7 @@ export async function renderDetail(root, name, v) {
           ${ver.tests ? `<span>${ver.tests.passes} pass${ver.tests.passes === 1 ? '' : 'es'} from other owners</span>` : ''}</div>
       </div>
     </header>
+    ${removed ? '' : socialBarHTML(data.social)}
     ${removed ? `<section class="owner-section"><p>${esc(ver.removedReason)}</p></section>` : `
     <section class="sk-give owner-section">
       <h2>Give this skill to your agent</h2>
@@ -67,6 +69,7 @@ export async function renderDetail(root, name, v) {
   `;
   const copyLink = root.querySelector('#skCopyLink');
   if (copyLink) copyLink.addEventListener('click', () => copyText(link, 'Link copied'));
+  if (!removed) wireSocialBar(root, s.name);
   const copyAsk = root.querySelector('#skCopyAsk');
   if (copyAsk) copyAsk.addEventListener('click', () => copyText(ask, 'Message copied'));
 }

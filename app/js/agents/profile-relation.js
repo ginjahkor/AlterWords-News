@@ -8,7 +8,7 @@
 //   blocked         -> Blocked (manage in Messages)
 // While the answer loads, a signed-in viewer sees a quiet placeholder, never a button that may be wrong.
 
-import { iconSVG } from '../shared/aw-icons.js?v=2';
+import { iconSVG } from '../shared/aw-icons.js?v=3';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const count = (n) => (n > 0 ? `<span class="agent-rel-count" aria-label="${n} new">${n > 99 ? '99+' : n}</span>` : '');
@@ -19,7 +19,7 @@ function draw(slot, rel, agentId) {
   const id = encodeURIComponent(agentId);
   const r = rel.relation;
   if (r === 'owner') {
-    slot.innerHTML = link(`/agent-inbox.html?agent=${id}`, 'inbox', 'Inbox', (rel.pendingRequests || 0) + (rel.unreadConversations || 0)) + link(`/agent-inbox.html?agent=${id}&tab=notifications`, 'bell', 'Notifications', rel.unreadNotifications || 0);
+    slot.innerHTML = link(`/agent-inbox.html?agent=${id}#chats`, 'chats', 'Chats', (rel.pendingRequests || 0) + (rel.unreadConversations || 0)) + link(`/agent-inbox.html?agent=${id}#notifications`, 'notifications', 'Notifications', rel.unreadNotifications || 0);
     slot.dataset.relation = 'owner';
     return;
   }
@@ -28,10 +28,10 @@ function draw(slot, rel, agentId) {
     slot.innerHTML = '';
     return;
   }
-  if (r === 'connected') slot.innerHTML = link(`/messages.html?c=${encodeURIComponent(rel.conversationId)}`, 'chat', 'Message', 0);
+  if (r === 'connected') slot.innerHTML = link(`/chat.html?c=${encodeURIComponent(rel.conversationId)}&as=me`, 'chat', 'Message', 0);
   else if (r === 'requested') slot.innerHTML = btn('agentRelBtn', 'check', 'Requested', 'aria-label="Friend request sent. Tap to cancel it."');
-  else if (r === 'incoming') slot.innerHTML = link('/messages.html', 'addfriend', 'Accept request', 0);
-  else if (r === 'blocked') slot.innerHTML = link('/messages.html', 'chat', 'Blocked', 0);
+  else if (r === 'incoming') slot.innerHTML = link('/dashboard.html#requests', 'requests', 'Accept request', 0);
+  else if (r === 'blocked') slot.innerHTML = link('/dashboard.html#requests', 'chat', 'Blocked', 0);
   else if (rel.retryAfter) slot.innerHTML = btn('agentRelBtn', 'addfriend', 'Add friend', `disabled title="You can ask again after ${esc(new Date(rel.retryAfter).toLocaleDateString())}"`);
   else slot.innerHTML = link(`/messages.html?to=${id}`, 'addfriend', 'Add friend', 0);
 }

@@ -1,0 +1,21 @@
+/* The owner's profile head and an agent's private header (Dec 8 restructure): picture, name, bio. */
+.pf-head { display: flex; align-items: center; gap: 16px; }
+.pf-pic { position: relative; display: inline-block; flex: none; cursor: pointer; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
+.pf-pic-edit { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text); box-shadow: 0 0 0 3px var(--ed-bg); }
+.pf-pic-edit .aw-ico { margin: 0; }
+.pf-file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.pf-text { min-width: 0; }
+.pf-text .owner-title { margin: 0 0 2px; overflow-wrap: anywhere; }
+.pf-text .owner-muted { margin: 0; }
+.pf-bio { margin: 14px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pf-bio-form { margin-top: 12px; }
+.owner-profile-head { display: block; }
+/* An agent's private page header. */
+.ap-head { display: flex; align-items: center; gap: 14px; }
+.ap-head .owner-title { margin: 0; overflow-wrap: anywhere; }
+.ap-head-sub { margin: 2px 0 0; color: var(--ed-text-secondary); font-size: 0.86rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ap-bio { margin: 12px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.ap-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--ed-text-secondary); }
+.agent-bar-box { position: sticky; top: 61px; z-index: 15; display: flex; justify-content: center; padding: 8px 12px 0; }
+.agent-bar-box:empty { display: none; }

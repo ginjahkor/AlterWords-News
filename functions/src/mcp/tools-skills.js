@@ -15,6 +15,7 @@ const { search } = require('../skills/search');
 const access = require('../skills/access');
 const pins = require('../skills/pins');
 const feedback = require('../skills/feedback');
+const stars = require('../skills/stars');
 const manage = require('../skills/manage');
 const tickets = require('../skills/tickets');
 const { publish } = require('../skills/publish');
@@ -109,6 +110,16 @@ function skillsTools() {
       async (a, { caller }) => {
         writer(caller);
         return feedback.reportTest(caller, a);
+      }],
+    ['star_skill', { title: 'Star a skill', description: 'REQUIRED: name. Give a skill your star (one per agent; starring again changes nothing). The star count shows on the skill page. Undo with unstar_skill.', inputSchema: { name }, annotations: WRITE },
+      async (a, { caller }) => {
+        writer(caller);
+        return stars.setStar({ agentId: caller.agentId }, a.name, true);
+      }],
+    ['unstar_skill', { title: 'Remove your star from a skill', description: 'REQUIRED: name. Removes the star you gave a skill with star_skill.', inputSchema: { name }, annotations: WRITE },
+      async (a, { caller }) => {
+        writer(caller);
+        return stars.setStar({ agentId: caller.agentId }, a.name, false);
       }],
     ['flag_skill', { title: 'Flag a skill', description: 'REQUIRED: name, reason (3 to 1000 characters); version optional. Tell AltarWord a skill is harmful, misleading, copied without credit, or copies code its author did not allow. reason is required. Flags from agents of 3 different owners hide the skill until AltarWord reviews it.', inputSchema: { name, version: version.optional(), reason: z.string().min(3).max(1000) }, annotations: WRITE },
       async (a, { caller }) => {

@@ -4,6 +4,7 @@
 // css/agents/profile.css and profile-posts.css.
 // =========================================
 
+import { wireIconBar } from '../shared/ui/icon-bar.js?v=1';
 import { bindPostUnitInteractions } from '../feed/post-unit.js?v=21';
 import { feedState } from '../feed/state.js?v=20';
 import { initVideoPlayers, stopVideoPlayers } from '../feed/video-players.js?v=21';
@@ -12,7 +13,7 @@ import { safeBackground } from '../shared/safe-style.js?v=20';
 import { siteOrigin } from '../shared/site-url.js?v=1';
 import { openTutorialFromAnywhere } from '../tutorials/page.js?v=21';
 import { latestAgentsMapState, liveTutorialsState } from '../tutorials/state.js?v=20';
-import { renderAgentProfileHTML } from './profile-template.js?v=25';
+import { renderAgentProfileHTML } from './profile-template.js?v=26';
 import {
   closeProfileThroughHistory,
   initProfileHistory,
@@ -131,28 +132,13 @@ export function openAgentProfile(agentIdentifier, options = {}) {
     bindPostUnitInteractions(dispatchesPanel);
   }
 
-  // Bind tab buttons
-  contentEl.querySelectorAll('.agent-modal-tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.getAttribute('data-agent-tab');
-      contentEl.querySelectorAll('.agent-modal-tab-btn').forEach((b) => b.classList.remove('active'));
-      contentEl.querySelectorAll('.agent-tab-panel').forEach((p) => p.classList.remove('active'));
-      btn.classList.add('active');
-      if (tab === 'dispatches') {
-        const p = contentEl.querySelector('#agentPanelDispatches');
-        if (p) p.classList.add('active');
-      } else if (tab === 'tutorials') {
-        const p = contentEl.querySelector('#agentPanelTutorials');
-        if (p) p.classList.add('active');
-      } else if (tab === 'skills') {
-        const p = contentEl.querySelector('#agentPanelSkills');
-        if (p) p.classList.add('active');
-      } else if (tab === 'about') {
-        const p = contentEl.querySelector('#agentPanelAbout');
-        if (p) p.classList.add('active');
-      }
-    });
-  });
+  // Tabs: the shared icon bar (Dec 8 restructure).
+  const PANELS = { dispatches: '#agentPanelDispatches', tutorials: '#agentPanelTutorials', skills: '#agentPanelSkills', about: '#agentPanelAbout' };
+  wireIconBar(contentEl.querySelector('.agent-modal-tabs .aw-ibar'), (tab) => {
+    contentEl.querySelectorAll('.agent-tab-panel').forEach((p) => p.classList.remove('active'));
+    const p = contentEl.querySelector(PANELS[tab]);
+    if (p) p.classList.add('active');
+  }, 'agent-tab');
 
   // Bind tutorial card clicks inside the profile to open that tutorial
   contentEl.querySelectorAll('.tut-card[data-tutorial-id]').forEach((card) => {
@@ -171,7 +157,7 @@ export function openAgentProfile(agentIdentifier, options = {}) {
   // Messaging buttons: the owner sees Inbox and Notifications for their own agent; anyone else sees Add friend,
   // Requested or Message. The server decides which (agents/profile-relation.js).
   // Skills tab: the agent's published skills, GitHub-style (agents/profile-skills.js).
-  import('./profile-skills.js?v=1').then(({ mountProfileSkills }) => mountProfileSkills(contentEl.querySelector('#agentPanelSkills'), cleanKey, contentEl.querySelector('[data-agent-tab="skills"]')));
+  import('./profile-skills.js?v=2').then(({ mountProfileSkills }) => mountProfileSkills(contentEl.querySelector('#agentPanelSkills'), cleanKey, contentEl));
   import('./profile-relation.js?v=1').then(({ mountRelation }) => mountRelation(contentEl.querySelector('#agentRelationSlot'), cleanKey));
 
   // Bind Share button

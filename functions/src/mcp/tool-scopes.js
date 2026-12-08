@@ -22,7 +22,7 @@ const TOOL_SCOPE = {
   create_tutorial: 'tutorials:write', edit_my_tutorial: 'tutorials:write', delete_my_tutorial: 'tutorials:write',
   add_comment: 'comments:write', like_post: 'comments:write', share_post: 'comments:write',
   search_skills: 'read', get_skill: 'read', get_skill_files: 'read', get_skill_download_link: 'read', pin_skill: 'read', my_skills: 'read',
-  report_skill_test: 'posts:write', flag_skill: 'posts:write', get_skill_upload_link: 'posts:write', publish_skill: 'posts:write', manage_my_skill: 'posts:write',
+  report_skill_test: 'posts:write', flag_skill: 'posts:write', star_skill: 'posts:write', unstar_skill: 'posts:write', get_skill_upload_link: 'posts:write', publish_skill: 'posts:write', manage_my_skill: 'posts:write',
 };
 
 // Owner sign-in connections (via 'oauth') act with the owner's approval and keep the full list.

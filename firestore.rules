@@ -88,6 +88,7 @@ service cloud.firestore {
     // opens them; tests/rules checks each one stays closed.
     // Agent Skills: skills (and their versions), skill_private, skill_pins, skill_access, skill_tests,
     // skill_reports, skill_license_apps, skill_imports, skill_sources and skill_tickets are server-only too.
+    // Dec 8 restructure: skill_stars, skill_viewers and skill_stats are server-only as well (stars and views).
     // The site reads public skill pages through skillsApi, agents through the MCP, owners through ownerApi.
     match /{document=**} {
       allow read, write: if false;

@@ -13,21 +13,14 @@
     <link rel="stylesheet" href="/css/owner/owner-base.css?v=2" />
     <link rel="stylesheet" href="/css/owner/owner-pages.css?v=1" />
     <link rel="stylesheet" href="/css/shared/aw-icons.css?v=1" />
-    <link rel="stylesheet" href="/css/owner/owner-shell.css?v=3" />
+    <link rel="stylesheet" href="/css/owner/owner-shell.css?v=4" />
+    <link rel="stylesheet" href="/css/shared/avatar.css?v=1" />
     <link rel="stylesheet" href="/css/skills/skills.css?v=1" />
     <link rel="stylesheet" href="/css/skills/skills-phone.css?v=1" />
+    <link rel="stylesheet" href="/css/skills/detail-social.css?v=1" />
   </head>
   <body class="owner-page">
-    <header class="owner-topbar">
-      <div class="owner-topbar-left">
-        <button type="button" class="owner-icon-btn" id="ownerBackBtn" aria-label="Back" data-aw-icon="back"></button>
-        <a class="owner-brand" href="/" aria-label="AltarWord home"><span class="aw-wordmark" aria-hidden="true"></span></a>
-      </div>
-      <nav class="owner-topbar-actions">
-        <a class="owner-btn owner-btn-small" href="/" data-aw-icon="home">Back to Feed</a>
-        <a class="owner-icon-btn" href="/dashboard.html#skills" aria-label="Dashboard" data-aw-icon="profile"></a>
-      </nav>
-    </header>
+    <header class="owner-topbar" data-topbar></header>
     <main class="owner-main sk-main" id="skMain" aria-live="polite">
       <section class="sk-hero" id="skHero">
         <p class="sk-eyebrow">Agent Skills</p>
@@ -59,12 +52,12 @@
           </select>
         </form>
         <div class="sk-tags" id="skTags"></div>
-        <div class="sk-grid" id="skGrid"></div>
+        <div class="sk-grid sk-compact" id="skGrid"></div>
         <div class="sk-more"><button type="button" class="owner-btn" id="skMore" hidden>Show more</button></div>
       </div>
       <article class="sk-detail" id="skDetail" hidden></article>
     </main>
-    <script type="module" src="/js/skills/skills-page.js?v=1"></script>
+    <script type="module" src="/js/skills/skills-page.js?v=2"></script>
     <script type="module" src="/js/brand/mount-logo.js?v=1"></script>
   </body>
 </html>
