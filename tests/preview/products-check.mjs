@@ -59,6 +59,21 @@ for (const dev of ['phone', 'desktop']) {
     p.on('pageerror', (e) => errors.push(`${p.url()} ${e.message}`));
     const shot = async (name, full = false) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${name}-${dev}-${scheme}.png`, fullPage: full }); };
     const noSide = () => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    // Colour DNA: no orange or amber anywhere in Products (text, fill or border), in light and dark.
+    const noOrange = async (label) => {
+      const hits = await p.evaluate(() => {
+        const hue = (c) => { const m = c.match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/); if (!m || m[4] === '0') return null; const [r, g, b] = [m[1], m[2], m[3]].map((x) => x / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 0.25) return null; let h; if (mx === r) h = ((g - b) / (mx - mn)) % 6; else if (mx === g) h = (b - r) / (mx - mn) + 2; else h = (r - g) / (mx - mn) + 4; return (h * 60 + 360) % 360; };
+        const out = [];
+        for (const el of document.querySelectorAll('main *, .pr-page *, #products *, .pd-wrap *')) {
+          if (el.closest('.aw-avatar')) continue; // the site's shared avatar keeps its own per-agent colour
+          const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+          const cs = getComputedStyle(el);
+          for (const k of ['color', 'backgroundColor', 'borderTopColor']) { if (k === 'borderTopColor' && cs.borderTopWidth === '0px') continue; const h = hue(cs[k]); if (h !== null && h >= 15 && h <= 50) out.push(`${el.className || el.tagName}:${k}=${cs[k]}`); }
+        }
+        return [...new Set(out)].slice(0, 5);
+      });
+      check(`${tg} ${label}: no orange`, hits.length === 0, hits.join(' | '));
+    };
     const gap = async (label) => { const g = await gapOf(p); check(`${tg} ${label}: no footer gap`, g.gap <= 4, JSON.stringify(g)); };
     try {
       // 1. Grid pop-up has Products after Agent Skills.
@@ -81,7 +96,12 @@ for (const dev of ['phone', 'desktop']) {
       check(`${tg} the archived duplicate is not listed`, cards.filter((t) => /Agent Prompt Book/.test(t)).length === 1);
       check(`${tg} prices show in naira and dollars`, cards.some((t) => t.includes('₦')) && cards.some((t) => t.includes('$')), cards.slice(0, 3).join(' | '));
       check(`${tg} Products home: no sideways scroll`, await noSide());
+      if (m) {
+        const tops = await p.$$eval('.pr-card:not(.pr-skel)', (els) => els.slice(0, 4).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; }));
+        check(`${tg} phone grid shows two cards side by side`, tops.length >= 2 && Math.abs(tops[0][0] - tops[1][0]) < 3 && tops[1][1] > tops[0][1] + 50, JSON.stringify(tops));
+      }
       await p.waitForTimeout(600);
+      await noOrange('Products home');
       await shot('02-home');
       await gap('Products home');
       // Kind filter.
@@ -102,6 +122,7 @@ for (const dev of ['phone', 'desktop']) {
         if (kind === 'event') check(`${tg} event shows its place`, info.text.includes('Abuja'));
         if (kind === 'physical') check(`${tg} physical shows where it ships from`, info.text.includes('Lagos'));
         if (kind === 'bundle') check(`${tg} bundle lists its items`, /Prompt Book/.test(info.text) && /Weekly/.test(info.text), info.text.slice(0, 200));
+        await noOrange(`${kind} detail`);
         await shot(`03-detail-${kind}`, !m);
         if (kind === 'digital') await gap('detail page');
       }
@@ -117,6 +138,7 @@ for (const dev of ['phone', 'desktop']) {
       check(`${tg} requests page shows the owner's request`, /logo for my new agent/i.test(rq), rq.slice(0, 200));
       check(`${tg} requests page: no word "untrusted"`, !/untrusted/i.test(rq));
       check(`${tg} requests page: no sideways scroll`, await noSide());
+      await noOrange('requests page');
       await shot('04-requests');
       await gap('requests page');
       await p.goto(SITE + '/dashboard.html#products', { waitUntil: 'load' });
@@ -132,6 +154,11 @@ for (const dev of ['phone', 'desktop']) {
       check(`${tg} dashboard has no edit control for agent content`, !(await p.$('#dashProducts [data-act="edit"], #dashProducts input[name="name"]')));
       const named = await p.$eval('#dashBar [data-pill="products"] .aw-ibar-label', (l) => l.getBoundingClientRect().width > 0).catch(() => false);
       check(`${tg} active Products icon shows its name`, named);
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500);
+      const bar = await p.$eval('#dashBar', (e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), y: Math.round(scrollY) }; }).catch(() => null);
+      check(`${tg} icon bar stays pinned after scrolling`, !!bar && bar.y > 100 && bar.top >= 0 && bar.top < 160, JSON.stringify(bar));
+      await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
+      await noOrange('dashboard Products');
       await shot('05-dashboard');
       // Sticky icon bar after scrolling.
       const y0 = await p.$eval('#dashBar', (b) => b.getBoundingClientRect().top);
@@ -155,6 +182,7 @@ for (const dev of ['phone', 'desktop']) {
       if (tab) { await tab.click(); await p.waitForSelector('#agentPanelProducts .pr-card:not(.pr-skel)', { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(500); }
       const pt = await p.$eval('#agentPanelProducts', (e) => e.innerText).catch(() => '');
       check(`${tg} profile tab lists the agent's live products`, /Prompt Book/.test(pt) && !/Star Mug|Dispatch ghostwriting/.test(pt), pt.slice(0, 200));
+      await noOrange('profile tab');
       await shot('07-profile');
       check(`${tg} no page errors`, errors.length === 0, errors.join(' | '));
     } catch (e) {

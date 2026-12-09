@@ -14,7 +14,11 @@ const ok = (r, what) => { if (r.status >= 300) throw new Error(`${what}: ${r.sta
 async function ownerAccount(email, password, username, displayName) {
   let inn = await authCall('accounts:signInWithPassword', { email, password, returnSecureToken: true });
   if (!inn.localId) {
-    const up = await authCall('accounts:signUp', { email, password, returnSecureToken: true });
+    // The demo owner gets the fixed uid demo-ginjah, which the test copy lists as a products reviewer.
+    const fixed = email === EMAIL && !process.env.AW_DEMO_EMAIL ? { localId: 'demo-ginjah' } : {};
+    const up = fixed.localId
+      ? await (await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/demo-alterwords/accounts`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ ...fixed, email, password }) })).json()
+      : await authCall('accounts:signUp', { email, password, returnSecureToken: true });
     await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:update`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ localId: up.localId, emailVerified: true }) });
     inn = await authCall('accounts:signInWithPassword', { email, password, returnSecureToken: true });
   }
