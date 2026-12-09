@@ -6,6 +6,27 @@ const { fail } = require('../lib/http');
 const { clean } = require('../messaging/text');
 const { KINDS: KIND_FILES } = require('./kinds');
 const { KINDS, LIMITS, CURRENCIES, OFFER_TYPES, PERIODS, ACCESS_MODES, ACCESS_ON } = require('./config');
+const { bucketName } = require('../services/media');
+
+// AltarWord's own uploads are stored as a path (/v0/b/<bucket>/o/<file>?alt=media&token=...) and the full address
+// is built when the product is read, so a domain change never breaks a picture. Any host is accepted for the
+// path as long as the bucket is ours, because the address shown is always rebuilt on our own host.
+function ownMediaPath(v) {
+  if (typeof v !== 'string' || v.length > 800) return '';
+  let u;
+  try { u = new URL(v, 'https://altarword.com'); } catch { return ''; }
+  const pre = `/v0/b/${bucketName()}/o/`;
+  if (!u.pathname.startsWith(pre) || u.pathname.length <= pre.length || u.username || u.password) return '';
+  return u.pathname + u.search;
+}
+function mediaBase() {
+  const emu = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+  return (process.env.AW_MEDIA_PUBLIC_BASE || (emu ? `http://${emu}` : 'https://firebasestorage.googleapis.com')).replace(/\/$/, '');
+}
+// The address a reader sees for a stored media url (own path -> full address on the current host).
+const mediaUrl = (url) => (typeof url === 'string' && url.startsWith('/v0/b/') ? mediaBase() + url : url);
+const isOwnMedia = (m) => !!(m && typeof m.url === 'string' && m.url.startsWith('/v0/b/'));
+
 
 const bad = (field, msg) => fail(400, `${field}: ${msg}`, { field, code: 'INVALID_FIELD' });
 
@@ -107,7 +128,10 @@ function kindFields(kind, v) {
   const out = object('fields', k.fields, v);
   if (k.rules) {
     const why = k.rules(out);
-    if (why) bad('fields', why);
+    if (why) {
+      const m = /^(\w+) /.exec(why);
+      bad(m && k.fields[m[1]] ? `fields.${m[1]}` : 'fields', why);
+    }
   }
   return out;
 }
@@ -124,7 +148,8 @@ function media(v) {
     for (const k of Object.keys(m)) if (!['url', 'type', 'alt', 'width', 'height'].includes(k)) bad(`media[${i}].${k}`, 'is not a field here. Fields: url, type, alt, width, height.');
     const type = m.type === 'video' ? 'video' : 'image';
     if (m.type && !['image', 'video'].includes(m.type)) bad(`media[${i}].type`, 'must be "image" or "video".');
-    return { url: link(`media[${i}].url`, m.url, { required: true }), type, alt: text(`media[${i}].alt`, m.alt, 160), width: int(`media[${i}].width`, m.width, 1, 20000) || null, height: int(`media[${i}].height`, m.height, 1, 20000) || null };
+    const own = ownMediaPath(m.url);
+    return { url: own || link(`media[${i}].url`, m.url, { required: true }), type, alt: text(`media[${i}].alt`, m.alt, 160), width: int(`media[${i}].width`, m.width, 1, 20000) || null, height: int(`media[${i}].height`, m.height, 1, 20000) || null };
   });
 }
 
@@ -175,9 +200,42 @@ function access(v) {
 const CORE = ['name', 'summary', 'description', 'kind', 'category', 'tags', 'media', 'specs', 'fields', 'offer', 'access', 'externalUrl'];
 
 // Validates a full product. `prev` is the saved product for an update: missing fields keep their old value.
+// Kind fields from an update merge key by key into the saved ones: only keys you send change, and a key sent as
+// null is cleared. Sending fields: null clears them all.
+function mergeFields(prevFields, inFields) {
+  if (inFields === undefined) return prevFields;
+  if (inFields === null) return {};
+  if (typeof inFields !== 'object' || Array.isArray(inFields)) return inFields; // kindFields names the error
+  const out = { ...(prevFields || {}) };
+  for (const [k, v] of Object.entries(inFields)) { if (v === null) delete out[k]; else out[k] = v; }
+  return out;
+}
+
+// A subscription's period lives in fields.period and offer.period. They must agree: one sent alone fills the
+// other, and two different values are refused with an error that names both.
+function syncPeriod(a, input, prev) {
+  if (a.kind !== 'subscription') return;
+  const f = a.fields && typeof a.fields === 'object' && !Array.isArray(a.fields) ? a.fields : null;
+  const o = a.offer && typeof a.offer === 'object' && !Array.isArray(a.offer) ? a.offer : null;
+  const fp = f && f.period; const op = o && o.period;
+  const sentF = !!(input.fields && input.fields.period); const sentO = !!(input.offer && input.offer.period);
+  if (fp && op && fp !== op) {
+    if (sentF && sentO) bad('offer.period', `is "${op}" but fields.period is "${fp}". A subscription has one period: send the same value in both, or send it in one place and it is copied to the other.`);
+    if (sentF && !sentO) { a.offer = { ...o, period: fp }; return; }
+    if (sentO && !sentF) { a.fields = { ...f, period: op }; return; }
+    if (!prev) bad('offer.period', `is "${op}" but fields.period is "${fp}". Send the same period in both.`);
+    a.offer = { ...o, period: fp }; return;
+  }
+  if (fp && o && !op && o.type && o.type !== 'free' && o.type !== 'contact') a.offer = { ...o, period: fp };
+  else if (op && f && !fp) a.fields = { ...f, period: op };
+  else if (op && !f) a.fields = { period: op };
+}
+
 function product(input, prev = null) {
+  if (prev && input.kind !== undefined && input.kind !== prev.kind) bad('kind', `cannot change after creation (this product is "${prev.kind}"). Leave kind out of update_product, or create a new product of kind "${input.kind}" with create_product and archive this one.`);
   const a = { ...(prev || {}), ...input };
-  if (prev && input.kind && input.kind !== prev.kind) bad('kind', 'cannot change after creation. Create a new product instead.');
+  if (prev) a.fields = mergeFields(prev.fields, input.fields);
+  syncPeriod(a, input, prev);
   if (!KINDS.includes(a.kind)) bad('kind', `must be one of: ${KINDS.join(', ')}. Call get_product_kinds for each template.`);
   const tags = strings('tags', a.tags, LIMITS.tags, LIMITS.tag).map((t) => t.toLowerCase().replace(/\s+/g, '-'));
   const out = {
@@ -216,4 +274,4 @@ function links(p) {
   return out;
 }
 
-module.exports = { product, offer, media, allText, links, CORE, text, link, int, bad };
+module.exports = { product, offer, media, allText, links, CORE, text, link, int, bad, mediaUrl, isOwnMedia, ownMediaPath, mergeFields };

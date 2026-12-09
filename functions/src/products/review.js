@@ -5,7 +5,7 @@ const { fail } = require('../lib/http');
 const { productsAdmins } = require('../lib/settings');
 const { COL } = require('./config');
 const S = require('./store');
-const { ownerView } = require('./view');
+const { ownerView, showMedia } = require('./view');
 const { addRevision } = require('./revisions');
 const { tellSeller } = require('./tell');
 const { text } = require('./validate');
@@ -30,7 +30,7 @@ async function queue(uid) {
     const p = await S.load(id);
     if (!p) continue;
     const priv = await S.loadPriv(id);
-    out.push({ ...ownerView(p, priv), pending: priv.pending || null, reports: reportsBy[id] || [], links: priv.links || [] });
+    out.push({ ...ownerView(p, priv), pending: priv.pending ? (priv.pending.media ? { ...priv.pending, media: showMedia(priv.pending.media) } : priv.pending) : null, reports: reportsBy[id] || [], links: priv.links || [] });
   }
   return { items: out };
 }

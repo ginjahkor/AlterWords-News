@@ -9,7 +9,7 @@ const V = require('./validate');
 const { scanProduct } = require('./scan');
 const S = require('./store');
 const { card, mustOwn } = require('./seller');
-const { sellerView } = require('./view');
+const { sellerView, showMedia } = require('./view');
 const { addRevision } = require('./revisions');
 
 const INPUT = ['name', 'summary', 'description', 'kind', 'category', 'tags', 'media', 'specs', 'fields', 'offer', 'access', 'externalUrl'];
@@ -73,7 +73,16 @@ async function update(caller, a) {
   const now = { ...next };
   const pending = {};
   for (const f of waiting) {
-    if (f === 'links') { pending.externalUrl = next.externalUrl; pending.fields = next.fields; now.externalUrl = prev.externalUrl || ''; now.fields = prev.fields; }
+    if (f === 'links') {
+      // Only the links wait: other kind details sent with them (stock, weight) go live now.
+      pending.externalUrl = next.externalUrl; pending.fields = next.fields; now.externalUrl = prev.externalUrl || '';
+      const keep = { ...(next.fields || {}) };
+      for (const k of Object.keys({ ...(next.fields || {}), ...(prev.fields || {}) })) {
+        if (!/url$/i.test(k)) continue;
+        if (prev.fields && prev.fields[k] !== undefined) keep[k] = prev.fields[k]; else delete keep[k];
+      }
+      now.fields = keep;
+    }
     else { pending[f] = next[f]; now[f] = f === 'offer' ? base.offer : prev[f]; }
   }
   const doc = { ...now, offer: S.offerSummary(now.offer), seller, searchText: S.searchText(now, seller), updatedAt: FieldValue.serverTimestamp() };
@@ -98,7 +107,7 @@ async function mine(caller, id) {
   const offer = await S.offerRef(id).get();
   const v = sellerView(p, priv);
   if (offer.exists) v.offer = { ...v.offer, ...S.offerSummary(offer.data()) };
-  if (priv.pending) v.pending = priv.pending;
+  if (priv.pending) v.pending = priv.pending.media ? { ...priv.pending, media: showMedia(priv.pending.media) } : priv.pending;
   return v;
 }
 

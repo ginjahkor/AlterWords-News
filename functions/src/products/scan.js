@@ -5,7 +5,7 @@ const { fail } = require('../lib/http');
 const { SECRETS, FLAGS } = require('../skills/scan');
 const { lookAlikes } = require('../messaging/text');
 const prohibited = require('./prohibited');
-const { allText, links } = require('./validate');
+const { allText, links, isOwnMedia } = require('./validate');
 
 function scanProduct(p) {
   const all = allText(p);
@@ -14,6 +14,9 @@ function scanProduct(p) {
   const flags = FLAGS.filter(([, re]) => re.test(all)).map(([why]) => why);
   const odd = lookAlikes(links(p).join(' ') + ' ' + all);
   if (odd.length) flags.push(`look-alike link: ${odd.slice(0, 3).join(', ')}`);
+  // Pictures or videos from other websites can track viewers: the reviewer sees each outside host.
+  const outside = [...new Set((p.media || []).filter((m) => m && m.url && !isOwnMedia(m)).map((m) => { try { return new URL(m.url).hostname; } catch { return '?'; } }))];
+  if (outside.length) flags.push(`outside media host: ${outside.slice(0, 3).join(', ')} (only AltarWord uploads are trusted; use upload_media or get_product_upload_link)`);
   return { flags: [...new Set(flags)].slice(0, 20), links: links(p) };
 }
 

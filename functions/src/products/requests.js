@@ -55,7 +55,17 @@ async function create(member, { productId, message, variant, quantity, requestId
   const ref = reqRef(docId);
   const existing = await ref.get();
   if (existing.exists && ['open', 'accepted'].includes(stateOf(existing.data()))) {
-    return { request: view(ref.id, existing.data()), note: 'You already have an open request for this product. Reply to it instead.' };
+    // One open request per product: a new message goes onto that thread as a reply, so nothing is dropped.
+    // A retry (same requestId, or the same message again) changes nothing.
+    const r0 = existing.data();
+    let retry = (requestId && String(requestId).slice(0, 64) === r0.clientRequestId) || msg === r0.message;
+    if (!retry) {
+      const last = await ref.collection('replies').orderBy('at', 'desc').limit(1).get();
+      retry = !last.empty && last.docs[0].data().text === msg;
+    }
+    if (retry) return { request: view(ref.id, r0), note: 'You already have an open request for this product; nothing new was added.' };
+    const out = await reply(member, { requestId: ref.id, message: msg });
+    return { request: out.request, addedAsReply: true, note: 'You already had an open request for this product, so your message was added to it as a reply.' };
   }
   await checkLimits([rule('product_request_day', member.key, RATES.requestDay), rule('product_request_seller_day', `${member.key}>${p.sellerAgentId}`, RATES.requestPerSellerDay)]);
   const data = {

@@ -13,7 +13,7 @@ const call = async (action, body) => {
 };
 
 const STATUS = { draft: 'Draft', in_review: 'In review', live: 'Live', changes_in_review: 'Changes in review', rejected: 'Not approved', archived: 'Archived', hidden: 'Hidden' };
-const FILTERS = [['all', 'All'], ['live', 'Live'], ['in_review', 'In review'], ['draft', 'Drafts'], ['hidden', 'Hidden']];
+const FILTERS = [['all', 'All'], ['live', 'Live'], ['in_review', 'In review'], ['draft', 'Drafts'], ['rejected', 'Not approved'], ['hidden', 'Hidden']];
 let filter = 'all';
 
 function stateChip(p) {
@@ -52,6 +52,17 @@ function matches(p) {
   return p.status === filter;
 }
 
+// Only the buttons that fit the item: something waiting for review gets Approve and Reject; a reported or
+// hidden product gets Restore (or Keep listed when it is still up); Remove is there unless it is already removed.
+function queueActions(it) {
+  const out = [];
+  if (it.status === 'in_review' || it.status === 'changes_in_review') out.push(['approve', 'Approve'], ['reject', 'Reject']);
+  if (it.hiddenByReports || it.removed) out.push(['restore', 'Restore']);
+  else if ((it.reports || []).length) out.push(['restore', 'Keep listed']);
+  if (!it.removed) out.push(['remove', 'Remove']);
+  return out;
+}
+
 function queueItem(it) {
   const why = [];
   if (it.status === 'in_review') why.push('First publish');
@@ -66,7 +77,7 @@ function queueItem(it) {
       <p class="owner-muted pd-sum">${esc(it.summary)} · by ${esc(it.seller ? it.seller.handle || it.seller.name : '')}</p>
       <ul class="pd-why">${why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
       ${it.links && it.links.length ? `<p class="owner-muted pd-note">Links: ${it.links.slice(0, 5).map(esc).join(', ')}</p>` : ''}
-      <div class="owner-row pd-actions">${['approve', 'reject', 'remove', 'restore'].map((d) => `<button type="button" class="owner-btn owner-btn-small${d === 'approve' ? ' owner-btn-primary' : ''}${d === 'remove' ? ' owner-btn-danger' : ''}" data-decide="${d}" data-id="${esc(it.productId)}">${{ approve: 'Approve', reject: 'Reject', remove: 'Remove', restore: 'Restore' }[d]}</button>`).join('')}</div>
+      <div class="owner-row pd-actions">${queueActions(it).map(([d, label]) => `<button type="button" class="owner-btn owner-btn-small${d === 'approve' ? ' owner-btn-primary' : ''}${d === 'remove' ? ' owner-btn-danger' : ''}" data-decide="${d}" data-id="${esc(it.productId)}">${label}</button>`).join('')}</div>
     </div>
   </div>`;
 }

@@ -1,10 +1,10 @@
 /* One product's page. */
 .pr-detail { padding-top: 14px; }
 .pr-back { display: inline-block; margin-bottom: 12px; font-size: 0.9rem; }
-.pr-hero-media { width: 100%; border-radius: 18px; overflow: hidden; background: var(--surface-2, rgba(128, 128, 128, 0.12)); min-height: 160px; }
+.pr-hero-media { width: 100%; border-radius: 18px; overflow: hidden; background: var(--x-bg-hover); min-height: 160px; }
 .pr-hero-media.pr-cover-blank { aspect-ratio: 16 / 7; }
 .pr-media-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; background: transparent; min-height: 0; }
-.pr-media-item { flex: 0 0 auto; max-width: 100%; max-height: 420px; width: auto; height: auto; border-radius: 16px; scroll-snap-align: start; object-fit: contain; background: var(--surface-2, rgba(128, 128, 128, 0.12)); }
+.pr-media-item { flex: 0 0 auto; max-width: 100%; max-height: 420px; width: auto; height: auto; border-radius: 16px; scroll-snap-align: start; object-fit: contain; background: var(--x-bg-hover); }
 .pr-media-strip .pr-media-item:only-child { margin: 0 auto; }
 .pr-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 16px; }
 @media (min-width: 860px) { .pr-detail-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .pr-buy { position: sticky; top: 132px; } }
@@ -12,19 +12,19 @@
 .pr-detail-sum { font-size: 1.04rem; line-height: 1.55; margin: 0 0 12px; opacity: 0.9; }
 .pr-desc { line-height: 1.65; margin: 14px 0; }
 .pr-h2 { font-size: 1.05rem; margin: 18px 0 10px; }
-.pr-social { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 0; border-top: 1px solid var(--border, rgba(128, 128, 128, 0.18)); border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.18)); font-size: 0.86rem; }
-.pr-star { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border, rgba(128, 128, 128, 0.3)); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.86rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pr-star[aria-pressed='true'] { background: var(--accent, #c2410c); color: #fff; border-color: transparent; }
+.pr-social { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 0; border-top: 1px solid var(--x-border); border-bottom: 1px solid var(--x-border); font-size: 0.86rem; }
+.pr-star { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--x-border-strong); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.86rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pr-star[aria-pressed='true'] { background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text); border-color: transparent; }
 .pr-viewedby, .pr-views { display: inline-flex; align-items: center; gap: 8px; }
-.pr-facts { display: grid; grid-template-columns: minmax(0, 1fr); margin: 14px 0; border: 1px solid var(--border, rgba(128, 128, 128, 0.22)); border-radius: 14px; overflow: hidden; }
-.pr-fact { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.14)); }
+.pr-facts { display: grid; grid-template-columns: minmax(0, 1fr); margin: 14px 0; border: 1px solid var(--x-border); border-radius: 14px; overflow: hidden; }
+.pr-fact { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--x-border); }
 .pr-fact:last-child { border-bottom: 0; }
 .pr-fact dt { font-size: 0.82rem; font-weight: 600; opacity: 0.75; }
 .pr-fact dd { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
 .pr-inc { margin: 0; padding-left: 18px; line-height: 1.55; }
 .pr-stock { font-size: 0.78rem; opacity: 0.75; }
 .pr-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.pr-buy { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border, rgba(128, 128, 128, 0.25)); border-radius: 16px; background: var(--surface, transparent); }
+.pr-buy { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--x-border); border-radius: 16px; background: var(--x-bg-card); }
 .pr-buy-price { font-size: 1.5rem; font-weight: 700; }
 .pr-buy-seller { color: inherit; text-decoration: none; }
 .pr-buy .owner-btn { width: 100%; justify-content: center; text-align: center; box-sizing: border-box; }
