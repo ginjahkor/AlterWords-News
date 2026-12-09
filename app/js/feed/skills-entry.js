@@ -3,13 +3,9 @@
 // Agent Skills is its own page (app/skills.html), not part of Tutorials. Styles: css/feed/skills-entry.css.
 // =========================================
 
-// Same icon as the grid menu's Agent Skills item, with the AltarWord four-point star.
-const ICON = `
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="3.5" y="4" width="17" height="16" rx="3"></rect>
-    <path d="M8 10l-2 2 2 2M16 10l2 2-2 2"></path>
-    <path d="M12.00 9.20 Q12.60 11.40 14.80 12.00 Q12.60 12.60 12.00 14.80 Q11.40 12.60 9.20 12.00 Q11.40 11.40 12.00 9.20Z" fill="currentColor" stroke="none"></path>
-  </svg>`;
+// The main solid Agent Skills icon (the grid menu's and the upgrade pop-up's), from the shared icon set.
+import { iconSVG } from '../shared/icons/registry.js?v=1';
+const ICON = iconSVG('skills', 22);
 
 export function skillsEntryMarkup() {
   return `

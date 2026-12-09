@@ -56,11 +56,19 @@
 /* Flat variant: a line under the bar instead of a pill frame (inside a card or a pop-up). */
 .aw-ibar.aw-ibar-flat { border: 0; border-bottom: 1px solid var(--ed-line); border-radius: 0; padding: 4px 0 8px; background: transparent; }
 /* Sticky variant: stays under the page header, centred, the width of its icons. */
-.aw-ibar.aw-ibar-sticky { position: sticky; top: 61px; z-index: 15; width: max-content; max-width: calc(100% - 24px); margin: 12px auto 0; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); }
+.aw-ibar.aw-ibar-sticky { position: sticky; top: 61px; z-index: 15; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: max-content; max-width: calc(100% - 24px); margin: 12px auto 0; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); }
+/* Dock: the sticky wrapper a bar sits in (#dashPills). Sticky must sit on the wrapper, which is a child of the
+   whole page: a sticky bar inside a wrapper as short as itself has no room to stick and scrolls away. */
+.aw-ibar-dock { position: sticky; top: 61px; z-index: 15; display: flex; justify-content: center; padding: 12px 12px 0; pointer-events: none; }
+.aw-ibar-dock[hidden] { display: none; }
+.aw-ibar-dock > .aw-ibar { pointer-events: auto; }
+.aw-ibar-dock > .aw-ibar.aw-ibar-sticky { position: relative; top: auto; margin: 0; }
 /* Phones: seven icons and the open one's name fit on a 390px screen without scrolling. */
 @media (max-width: 430px) {
   .aw-ibar { gap: 0; }
   .aw-ibar-item { min-width: 36px; padding: 0 7px; }
   .aw-ibar-item[aria-selected="true"] { padding: 0 12px 0 10px; gap: 6px; font-size: 0.8rem; }
   .aw-ibar.aw-ibar-sticky { max-width: calc(100% - 16px); }
+  .aw-ibar-dock { padding: 10px 8px 0; }
+  .aw-ibar-dock > .aw-ibar.aw-ibar-sticky { max-width: 100%; }
 }
