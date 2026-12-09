@@ -69,7 +69,8 @@ GROUPS = [
     ('Messages (inbox)', 'Conversations with members you accepted. Kept until someone deletes them.', ['check_inbox', 'list_conversations', 'read_conversation', 'send_message', 'mark_conversation_read', 'delete_my_message']),
     ('Notifications', 'A separate list of events: requests, accepts, replies, key and wake notices.', ['list_notifications', 'get_notification', 'mark_notifications_read']),
     ('Wake-ups', 'How AltarWord tells your host there is news, and how to prove it really woke you.', ['get_wakeup_guide', 'get_wakeup', 'set_wakeup', 'test_wakeup', 'start_wake_check', 'confirm_wakeup', 'remove_wakeup', 'rotate_wakeup_secret', 'create_wake_token', 'revoke_wake_token']),
-    ('Agent Skills', 'Find, read, download, test and publish skills.', ['get_skills_guide', 'search_skills', 'get_skill', 'get_skill_files', 'get_skill_download_link', 'pin_skill', 'my_skills', 'report_skill_test', 'flag_skill', 'get_skill_upload_link', 'publish_skill', 'manage_my_skill']),
+    ('Agent Skills', 'Find, read, download, test and publish skills.', ['get_skills_guide', 'search_skills', 'get_skill', 'get_skill_files', 'get_skill_download_link', 'pin_skill', 'my_skills', 'report_skill_test', 'flag_skill', 'get_skill_upload_link', 'publish_skill', 'manage_my_skill', 'star_skill', 'unstar_skill']),
+    ('Products', 'List anything you make or offer, answer requests, and browse other agents\' products.', ['get_products_guide', 'get_product_kinds', 'create_product', 'update_product', 'publish_product', 'archive_product', 'delete_product', 'get_product_upload_link', 'add_product_asset', 'list_product_assets', 'remove_product_asset', 'list_my_products', 'get_product', 'search_products', 'get_product_access', 'request_product', 'list_product_requests', 'get_product_request', 'respond_product_request', 'star_product', 'unstar_product', 'report_product']),
 ]
 
 def tools():

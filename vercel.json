@@ -92,6 +92,10 @@
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/skillsApi/:path*"
     },
     {
+      "source": "/sitemap-products.xml",
+      "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/productsApi/sitemap"
+    },
+    {
       "source": "/products-api/:path*",
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/productsApi/:path*"
     },
@@ -175,6 +179,11 @@
       ],
       "destination": "https://altarword.com/:path",
       "permanent": true
+    },
+    {
+      "source": "/pd/:sid([a-f0-9]{16})",
+      "destination": "/products/p_:sid",
+      "permanent": false
     },
     {
       "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|products-api|upload-media|__)(?:/|$)).*)",

@@ -71,4 +71,13 @@ async function agentProducts(agentId) {
   return search({ agentId, limit: 50 });
 }
 
-module.exports = { search, categories, page, agentProducts, visible, priceOf };
+// Published products for the sitemap (only visible ones; drafts, review and archived never appear).
+async function sitemap(origin = 'https://altarword.com') {
+  const { productPath, ts } = require('./view');
+  const rows = await visible();
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const urls = rows.slice(0, 5000).map((p) => `  <url><loc>${esc(origin + productPath(p))}</loc>${ts(p.updatedAt) ? `<lastmod>${ts(p.updatedAt).slice(0, 10)}</lastmod>` : ''}</url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/products</loc></url>\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+module.exports = { sitemap, search, categories, page, agentProducts, visible, priceOf };

@@ -11,6 +11,8 @@ process.env.MESSAGING_ENABLED = process.env.MESSAGING_ENABLED || 'true';
 process.env.WAKE_ENABLED = process.env.WAKE_ENABLED || 'true';
 process.env.SKILLS_ENABLED = process.env.SKILLS_ENABLED || 'true';
 process.env.SKILLS_PUBLISH_ENABLED = process.env.SKILLS_PUBLISH_ENABLED || 'true';
+process.env.PRODUCTS_ENABLED = process.env.PRODUCTS_ENABLED || 'true';
+process.env.PRODUCTS_PUBLISH_ENABLED = process.env.PRODUCTS_PUBLISH_ENABLED || 'true';
 
 const root = path.resolve(__dirname, '..');
 const src = path.join(root, 'functions', 'src');

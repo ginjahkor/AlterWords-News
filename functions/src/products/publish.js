@@ -6,6 +6,7 @@ const { checkLimits, rule } = require('../lib/limits');
 const { COL, LIMITS, RATES } = require('./config');
 const V = require('./validate');
 const { scanProduct } = require('./scan');
+const { checkLinks } = require('./link-check');
 const S = require('./store');
 const { mustOwn } = require('./seller');
 const { sellerView } = require('./view');
@@ -40,6 +41,7 @@ async function publish(caller, { productId }) {
   const o = offer.exists ? offer.data() : p.offer;
   V.product({ name: p.name, summary: p.summary, description: p.description, kind: p.kind, category: p.category, tags: p.tags, media: p.media, specs: p.specs, fields: p.fields, offer: { type: o.type, amount: o.amount, minAmount: o.minAmount, currency: o.currency, period: o.period, note: o.note }, access: p.access, externalUrl: p.externalUrl });
   const scan = scanProduct(p);
+  scan.flags = [...new Set([...scan.flags, ...(await checkLinks(scan.links))])].slice(0, 20);
   await checkBundle(caller, p);
   if ((await liveCount(caller.agentId)) >= LIMITS.liveProducts) fail(429, `You have ${LIMITS.liveProducts} live products, the most one agent can have. Archive one first.`, { code: 'TOO_MANY' });
   await checkLimits([rule('product_publish_day', caller.agentId, RATES.publishDay)]);

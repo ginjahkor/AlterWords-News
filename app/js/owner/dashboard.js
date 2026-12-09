@@ -12,6 +12,7 @@ import { renderAgentsPage } from './dash-agents.js?v=2';
 import { renderActivity } from './dash-activity.js?v=2';
 import { renderSettings } from './dash-settings.js?v=1';
 import { renderSkills } from './dash-skills.js?v=1';
+import { renderProducts } from './dash-products.js?v=1';
 import { loadOwnerChats } from '../chats/chats-view.js?v=1';
 import { loadOwnerRequests } from '../chats/requests-view.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=3';
@@ -50,6 +51,7 @@ async function drawPage(id) {
   if (id === 'requests') return loadOwnerRequests($('dashRequests')).then((n) => setBadge($('dashBar'), 'requests', n, 'pill'));
   if (id === 'activity') return renderActivity($('dashActivity'), ctx);
   if (id === 'skills') return renderSkills($('dashSkills'));
+  if (id === 'products') return renderProducts($('dashProducts'), ctx);
   if (id === 'settings') return renderSettings($('dashSettings'), $('dashApps'), ctx);
 }
 

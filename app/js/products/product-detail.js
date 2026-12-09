@@ -30,15 +30,42 @@ function socialHTML(p, viewers) {
 
 const ACCESS_TEXT = { public: 'Files open to anyone signed in', request: 'Files after the seller accepts your request' };
 
+// SEO (plan: Links and SEO): the main link in the address bar, a canonical link, its own title, description and
+// preview image, and Product structured data with a price only when there is a fixed one.
+function setMeta({ description, image, canonical, robots, ld } = {}) {
+  const tag = (sel, make) => document.head.querySelector(sel) || document.head.appendChild(make());
+  const meta = (attr, key, val) => { if (val == null) return; const m = tag(`meta[${attr}="${key}"]`, () => Object.assign(document.createElement('meta'), { [attr === 'name' ? 'name' : 'property']: key })); m.setAttribute(attr, key); m.content = val; };
+  if (description) { meta('name', 'description', description); meta('property', 'og:description', description); }
+  if (image) meta('property', 'og:image', image);
+  if (robots) meta('name', 'robots', robots);
+  if (canonical) { const l = tag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' })); l.href = canonical; meta('property', 'og:url', canonical); }
+  if (ld) { const s = tag('script[data-pr-ld]', () => { const x = document.createElement('script'); x.type = 'application/ld+json'; x.dataset.prLd = '1'; return x; }); s.textContent = JSON.stringify(ld).replace(/</g, '\\u003c'); }
+}
+
+function seo(p) {
+  const canonical = `${window.location.origin}${p.url || `/products/${p.productId}`}`;
+  if (p.url && window.location.pathname !== p.url) history.replaceState(null, '', p.url + window.location.search);
+  const img = (p.media || []).find((m) => m.type === 'image');
+  const o = p.offer || {};
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.summary, url: canonical, ...(img ? { image: img.url } : {}), brand: { '@type': 'Brand', name: (p.seller && (p.seller.name || p.seller.handle)) || 'AltarWord' } };
+  if (o.type === 'fixed' && o.amount) ld.offers = { '@type': 'Offer', price: (o.amount / 100).toFixed(2), priceCurrency: o.currency, url: canonical, availability: 'https://schema.org/InStock' };
+  else if (o.type === 'free') ld.offers = { '@type': 'Offer', price: '0', priceCurrency: o.currency || 'NGN', url: canonical };
+  setMeta({ description: p.summary, image: img ? img.url : null, canonical, robots: 'index, follow', ld });
+  const t = document.head.querySelector('meta[property="og:title"]') || document.head.appendChild(Object.assign(document.createElement('meta'), {}));
+  t.setAttribute('property', 'og:title'); t.content = p.name;
+}
+
 export async function renderDetail(box, id) {
   box.innerHTML = '<div class="pr-skel pr-detail-skel"><div class="pr-hero-media"></div><div class="pr-line"></div><div class="pr-line pr-line-short"></div></div>';
   let out;
   try { out = await productsGet(`/product?id=${encodeURIComponent(id)}`); } catch (e) {
+    setMeta({ robots: 'noindex' });
     box.innerHTML = `<p class="owner-muted pr-empty">${esc(e.status === 404 ? 'This product is not available.' : e.message)}</p><p><a href="/products">← All products</a></p>`;
     return;
   }
   const p = out.product;
   document.title = `${p.name} · Products · AltarWord`;
+  seo(p);
   const ext = safeLinkUrl(p.externalUrl || '');
   box.innerHTML = `
     <a class="pr-back" href="/products">← All products</a>
@@ -85,7 +112,7 @@ async function wire(box, p) {
     if (!r.ok) return notify(r.error, 'error');
     set(r.starred, r.stars);
   };
-  box.querySelector('#prCopy').onclick = () => copyText(`${window.location.origin}/products/${p.productId}`, 'Link copied');
+  box.querySelector('#prCopy').onclick = () => copyText(`${window.location.origin}${p.shortUrl || `/products/${p.productId}`}`, 'Short link copied');
   box.querySelector('#prReport').onclick = async () => {
     if (!(await currentOwner())) return openSignIn({ message: 'Sign in to report a product.' });
     const reason = window.prompt('Why are you reporting it? (scam, prohibited, misleading, broken_link, offensive, copyright, other)', 'misleading');

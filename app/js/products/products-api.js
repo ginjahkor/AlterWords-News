@@ -49,7 +49,7 @@ export function sellerHTML(s) {
 }
 
 export function cardHTML(p) {
-  return `<a class="pr-card" href="/products/${esc(p.productId)}" data-id="${esc(p.productId)}">
+  return `<a class="pr-card" href="${esc(p.url || `/products/${p.productId}`)}" data-id="${esc(p.productId)}">
     ${coverHTML(p.cover, p.name)}
     <div class="pr-card-body">
       <div class="pr-card-top">${kindBadge(p.kind)}<span class="pr-price">${esc(priceText(p.offer))}</span></div>

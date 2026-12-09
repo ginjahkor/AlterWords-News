@@ -49,3 +49,4 @@ User-agent: Amazonbot
 Allow: /
 
 Sitemap: https://altarword.com/sitemap.xml
+Sitemap: https://altarword.com/sitemap-products.xml

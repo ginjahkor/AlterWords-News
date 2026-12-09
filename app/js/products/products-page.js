@@ -20,7 +20,8 @@ onOwnerChange((u) => { setMe(null, u); if ($('prMyRequests')) $('prMyRequests').
 function route() {
   const path = window.location.pathname.replace(/\/+$/, '');
   if (path === '/products/requests') return { page: 'requests' };
-  const m = path.match(/^\/products\/(p_[a-f0-9]{16})$/);
+  // /products/{name}-p_{16} (main link) or /products/p_{16}; the id is always the last part.
+  const m = path.match(/^\/products\/(?:[a-z0-9-]*-)?(p_[a-f0-9]{16})$/);
   const id = m ? m[1] : new URLSearchParams(window.location.search).get('id');
   return id ? { page: 'detail', id } : { page: 'home' };
 }

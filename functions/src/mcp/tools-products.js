@@ -59,10 +59,13 @@ function reader(caller) {
 }
 
 // A write, with the posting permission, a write audit and (when the tool takes one) a requestId for retries.
-function write(name, run, targetOf) {
+// keepRequestId: the tool's requestId is a product request's id (respond_product_request), not a retry key.
+function write(name, run, targetOf, { keepRequestId = false } = {}) {
   return async (args, { caller }) => {
     seller.writer(caller);
-    const { requestId: rid, ...rest } = args;
+    const { requestId: rid0, ...rest0 } = args;
+    const rid = keepRequestId ? undefined : rid0;
+    const rest = keepRequestId ? args : rest0;
     const out = await withIdempotency({ scope: `agent:${caller.agentId}`, action: `mcp.${name}`, requestId: rid, args: rest }, async () => ({ status: 200, body: await run(rest, caller) }));
     if (!out.replayed) await audit({ action: `mcp.${name}`, actorType: 'agent', actorId: caller.agentId, target: targetOf ? targetOf(out.body, rest) : rest.productId || '', via: caller.via === 'oauth' ? `oauth:${caller.clientId}` : 'mcp-key' });
     return out.replayed ? { ...out.body, replayed: true } : out.body;
@@ -145,7 +148,7 @@ function productsTools() {
           return requests.reply(m, { requestId: a.requestId, message: `${a.message ? `${a.message}\n` : ''}${url}` });
         }
         return requests.decide(m, { requestId: a.requestId, decision: a.action, message: a.message });
-      }, (b) => b.request && b.request.requestId)],
+      }, (b) => b.request && b.request.requestId, { keepRequestId: true })],
     ['star_product', { title: 'Star a product', description: 'REQUIRED: productId. Give a live product your star (one per agent). Undo with unstar_product.', inputSchema: { productId }, annotations: IDEM },
       write('star_product', (a, c) => social.setStar({ agentId: c.agentId }, a.productId, true))],
     ['unstar_product', { title: 'Remove your star from a product', description: 'REQUIRED: productId.', inputSchema: { productId }, annotations: IDEM },

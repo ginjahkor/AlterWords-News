@@ -48,6 +48,11 @@ const productsApi = endpoint('productsApi', { corsMode: 'any', methods: ['GET', 
     return res.status(200).send(f.buf);
   }
   await publicLimit(req);
+  if (path === '/sitemap') {
+    res.set('Content-Type', 'application/xml; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=3600');
+    return res.status(200).send(await pub.sitemap());
+  }
   let out;
   if (path === '/list') out = await pub.search({ q: q.q, kind: q.kind, category: q.category, price: q.price, currency: q.currency, sort: q.sort, offset: q.offset, limit: q.limit });
   else if (path === '/categories') out = await pub.categories();

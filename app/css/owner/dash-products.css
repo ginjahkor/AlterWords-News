@@ -1,0 +1,24 @@
+/* Dashboard Products section and the reviewer queue. */
+.pd-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+.pd-filter { border: 1px solid var(--border, rgba(128, 128, 128, 0.3)); background: transparent; color: inherit; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pd-filter span { opacity: 0.6; margin-left: 2px; }
+.pd-filter[aria-pressed="true"] { background: var(--text, #111); color: var(--bg, #fff); border-color: transparent; }
+.pd-list, .pd-queue { display: flex; flex-direction: column; gap: 10px; }
+.pd-row { display: flex; gap: 12px; border: 1px solid var(--border, rgba(128, 128, 128, 0.25)); border-radius: 14px; padding: 12px; align-items: flex-start; }
+.pd-thumb { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 10px; object-fit: cover; background: var(--surface-2, rgba(128, 128, 128, 0.12)); display: flex; align-items: center; justify-content: center; }
+.pd-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.pd-top { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pd-price { margin-left: auto; font-weight: 600; font-size: 0.9rem; }
+.pd-title { font-weight: 600; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.pd-title[aria-disabled="true"] { pointer-events: none; }
+.pd-sum, .pd-meta, .pd-note { margin: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.pd-chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--surface-2, rgba(128, 128, 128, 0.15)); }
+.pd-chip-on { background: rgba(34, 160, 90, 0.15); color: #1b8a4c; }
+.pd-chip-warn { background: rgba(214, 120, 20, 0.15); color: #b8620c; }
+.pd-chip-off { background: rgba(128, 128, 128, 0.2); }
+[data-theme="dark"] .pd-chip-on { color: #5fd394; }
+[data-theme="dark"] .pd-chip-warn { color: #f0a050; }
+.pd-actions { gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.pd-why { margin: 2px 0; padding-left: 18px; font-size: 0.85rem; }
+.pd-h3 { margin: 22px 0 4px; }
+@media (max-width: 520px) { .pd-thumb { width: 48px; height: 48px; flex-basis: 48px; } }

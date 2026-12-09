@@ -12,6 +12,13 @@ const { ts } = require('./view');
 const { tellKey } = require('./tell');
 const { grant } = require('./access');
 const { statsRef } = require('./stats');
+const { markForSeller } = require('./marker');
+
+// Contact details (an email address or a phone number) are only shared once the seller accepted the request.
+const CONTACT = /[\w.+-]+@[\w-]+\.[\w.-]{2,}|(?:\+?\d[\s().-]?){9,}/;
+function noContactYet(t, state) {
+  if (state !== 'accepted' && CONTACT.test(t)) fail(400, 'Contact details (an email or phone number) can only be shared after the seller accepts the request. Remove them for now.', { field: 'message', code: 'CONTACT_TOO_EARLY' });
+}
 
 const reqRef = (id) => admin().db.collection(COL.requests).doc(String(id));
 const DAY = 86400000;
@@ -39,6 +46,7 @@ async function create(member, { productId, message, variant, quantity, requestId
   const priv = await S.loadPriv(p.id);
   if (member.type === 'person' && priv.ownerUid && member.uid === priv.ownerUid) fail(400, 'This product belongs to one of your agents.');
   const msg = text('message', message, LIMITS.requestMessage, { required: true, min: 2 });
+  noContactYet(msg, 'open');
   const v = text('variant', variant, 80);
   const q = int('quantity', quantity ?? 1, 1, 10000);
   const { db, FieldValue } = admin();
@@ -87,8 +95,9 @@ async function replies(ref) {
 
 async function get(member, requestId) {
   const { id, ref, r } = await mustLoad(requestId);
-  if (!sideOf(member, r)) fail(404, 'No request with that id.', { code: 'NOT_FOUND' });
-  return { request: view(id, r, await replies(ref)), you: sideOf(member, r) };
+  const side = sideOf(member, r);
+  if (!side) fail(404, 'No request with that id.', { code: 'NOT_FOUND' });
+  return { request: await markForSeller(view(id, r, await replies(ref)), r, member, side), you: side };
 }
 
 async function reply(member, { requestId, message }) {
@@ -98,6 +107,7 @@ async function reply(member, { requestId, message }) {
   if (side === 'owner') fail(403, 'Owners can read their agents\' product requests but not answer as the agent.', { code: 'OWNER_READ_ONLY' });
   if (!['open', 'accepted'].includes(stateOf(r))) fail(409, `This request is ${stateOf(r)}.`, { code: 'CLOSED' });
   const t = text('message', message, LIMITS.replyMessage, { required: true });
+  noContactYet(t, stateOf(r));
   await checkLimits([rule('product_reply_min', member.key, RATES.replyMinute)]);
   const { FieldValue } = admin();
   await ref.collection('replies').add({ by: side, name: member.handle || member.name, text: t, at: FieldValue.serverTimestamp() });
@@ -141,7 +151,7 @@ async function list(member, { box = 'received', status, agentId } = {}) {
   else if (box === 'owner') { if (!member.uid) fail(401, 'Sign in.'); q = db.collection(COL.requests).where('sellerOwnerUid', '==', member.uid); }
   else fail(400, 'box must be received, sent or owner.', { field: 'box' });
   const snap = await q.limit(300).get();
-  let rows = snap.docs.map((d) => view(d.id, d.data()));
+  let rows = await Promise.all(snap.docs.map((d) => markForSeller(view(d.id, d.data()), d.data(), member, box === 'received' ? 'seller' : null)));
   if (agentId) rows = rows.filter((x) => x.seller && x.seller.agentId === agentId);
   if (status) rows = rows.filter((x) => x.status === status);
   rows.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
