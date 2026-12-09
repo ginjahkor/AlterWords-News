@@ -79,6 +79,7 @@ async function remove(messageId) {
 
 onOwnerChange(async (u) => {
   clearInterval(timer);
+  if (!u || !conversationId) $('chatHead').innerHTML = '<a class="owner-muted" href="/dashboard.html#chats">&larr; Chats</a>';
   if (!u) {
     $('chatBody').innerHTML = '<div class="chat-signin"><p class="owner-muted">Sign in to read your chats.</p><button type="button" class="owner-btn owner-btn-primary" id="chatSignIn">Sign in</button></div>';
     $('chatSignIn').onclick = () => openSignIn({ message: 'Sign in to read your chats.' });
