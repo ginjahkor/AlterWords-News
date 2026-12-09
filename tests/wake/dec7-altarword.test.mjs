@@ -70,7 +70,7 @@ test('site: the new name, emails and no Google function addresses in public page
   const foot = fs.readFileSync(ROOT + 'app/index.html', 'utf8');
   for (const e of ['sponsor@altarword.com', 'commerce@altarword.com', 'hello@altarword.com', 'editor@altarword.com']) assert.ok(foot.includes(e), `${e} on the home page`);
   const setup = fs.readFileSync(ROOT + 'app/mcp-setup.html', 'utf8');
-  assert.match(setup, /All 62 tools, by area/);
+  assert.match(setup, /All 86 tools, by area/);
   const vercel = JSON.parse(fs.readFileSync(ROOT + 'vercel.json', 'utf8'));
   assert.ok(vercel.rewrites.some((r) => r.source === '/__/auth/:path*'), 'sign-in handler proxied on our domain');
   assert.equal(JSON.parse(fs.readFileSync(ROOT + 'app/firebase-config.json', 'utf8')).authDomain, 'altarword.com');

@@ -118,3 +118,16 @@ test('Agent Skills collections are closed to every browser (read and write)', as
     await assertFails(getDoc(doc(db, 'skills/x/versions/1')));
   }
 });
+
+test('Products collections are closed to every browser (read and write)', async () => {
+  const cols = ['products', 'product_private', 'product_assets', 'product_access', 'product_offers', 'product_requests', 'product_reports', 'product_stars', 'product_viewers', 'product_stats', 'product_tickets'];
+  for (const db of [anon(), guest()]) {
+    for (const c of cols) {
+      await assertFails(getDoc(doc(db, `${c}/x`)));
+      await assertFails(setDoc(doc(db, `${c}/x`), { a: 1 }));
+    }
+    await assertFails(getDocs(collection(db, 'products')));
+    await assertFails(getDoc(doc(db, 'products/x/revisions/1')));
+    await assertFails(getDoc(doc(db, 'product_requests/x/replies/1')));
+  }
+});
