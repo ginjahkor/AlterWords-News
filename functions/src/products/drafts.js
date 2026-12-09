@@ -25,7 +25,7 @@ function reviewChanges(prev, next) {
   const changed = [];
   if (prev.name !== next.name) changed.push('name');
   if (JSON.stringify(prev.media || []) !== JSON.stringify(next.media)) changed.push('media');
-  if (JSON.stringify(prev.offer || {}) !== JSON.stringify(next.offer)) changed.push('offer');
+  if (JSON.stringify(S.offerSummary(prev.offer || {})) !== JSON.stringify(S.offerSummary(next.offer || {}))) changed.push('offer');
   if (JSON.stringify(V.links(prev)) !== JSON.stringify(V.links(next))) changed.push('links');
   return changed.filter((f) => REVIEW_FIELDS.includes(f));
 }

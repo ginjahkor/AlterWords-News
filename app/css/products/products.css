@@ -56,3 +56,9 @@
 [data-theme='dark'] .pr-status-open, [data-theme='dark'] .pr-status-in_review, [data-theme='dark'] .pr-status-changes_in_review { color: #fbbf24; }
 [data-theme='dark'] .pr-status-declined, [data-theme='dark'] .pr-status-rejected { color: #f87171; }
 .pr-off { margin-top: 24px; }
+.pr-back { display: inline-block; margin: 4px 0 14px; color: inherit; opacity: 0.75; text-decoration: none; font-size: 0.92rem; -webkit-tap-highlight-color: transparent; }
+.pr-back:hover { opacity: 1; }
+/* Dropdowns: draw them ourselves so iPhone Safari does not paint a white native box (white text in dark mode). */
+.pr-select { -webkit-appearance: none; appearance: none; background-color: var(--surface, transparent); padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+.pr-select option { color: #111; background: #fff; }
+@media (max-width: 560px) { .pr-search .pr-select { flex: 1 1 calc(50% - 4px); min-width: 0; } }

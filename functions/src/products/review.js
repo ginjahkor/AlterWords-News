@@ -69,11 +69,12 @@ async function decide(uid, { productId, decision, note }) {
     msg = `AltarWord removed "${p.name}".${why ? ` Note: ${why}` : ''}`;
   } else if (decision === 'restore') {
     upd.hiddenByReports = false; upd.removed = false;
-    upd.visible = p.status === 'live' && !p.hiddenByOwner;
+    upd.visible = (p.status === 'live' || p.status === 'changes_in_review') && !p.hiddenByOwner;
     msg = `"${p.name}" was checked and is listed again.`;
   } else fail(400, 'decision must be approve, reject, remove or restore.', { field: 'decision' });
   await S.ref(p.id).update(upd);
-  await S.privRef(p.id).set({ pending: null, reviewNote: why, decidedBy: uid, decidedAt: FieldValue.serverTimestamp() }, { merge: true });
+  // Only approve and reject settle waiting changes; remove and restore leave them for review.
+  await S.privRef(p.id).set({ ...(['approve', 'reject'].includes(decision) ? { pending: null } : {}), reviewNote: why, decidedBy: uid, decidedAt: FieldValue.serverTimestamp() }, { merge: true });
   if (['restore', 'remove', 'approve'].includes(decision)) {
     const open = await db.collection(COL.reports).where('productId', '==', p.id).where('resolved', '==', false).get();
     const b = db.batch();

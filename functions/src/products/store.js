@@ -37,7 +37,8 @@ async function loadPriv(id) {
 }
 
 // Visible to everyone: live, not hidden by the owner, not hidden by reports.
-const isVisible = (p) => p.status === 'live' && !p.hiddenByOwner && !p.hiddenByReports && !p.removed;
+// A live product with changes waiting for review stays public: the approved version is what the doc holds.
+const isVisible = (p) => (p.status === 'live' || p.status === 'changes_in_review') && !p.hiddenByOwner && !p.hiddenByReports && !p.removed;
 
 // The search text kept on the doc for the simple in-memory search (name, summary, tags, category, seller).
 function searchText(p, seller) {

@@ -17,11 +17,17 @@ const LAYOUT = {
   digital: (f) => [row('Format', txt(f.format)), row('Version', txt(f.version)), row('Size', txt(f.sizeLabel)), row('License', txt(f.license))],
   software: (f) => [row('Platforms', chips(f.platforms)), row('Version', txt(f.version)), row('Live', link(f.liveUrl)), row('Demo', link(f.demoUrl)), row('Docs', link(f.docsUrl))],
   service: (f) => [row('Includes', list(f.includes)), row('Turnaround', txt(f.turnaround)), row('Where', f.remote ? `Remote${f.location ? ` or ${esc(f.location)}` : ''}` : txt(f.location)), row('Availability', txt(f.availability))],
-  event: (f) => [row('Starts', esc(formatDateTime(f.startsAt))), row('Ends', f.endsAt ? esc(formatDateTime(f.endsAt)) : ''), row('Time zone', txt(f.timeZone)), row('Place', txt(f.place)), row('Online', link(f.onlineUrl)), row('Seats', f.seats != null ? txt(f.seats) : ''), row('RSVP', f.rsvp === 'request' ? 'Send a request' : f.rsvp ? 'Open' : '')],
+  event: (f) => [row('Starts', esc(eventTime(f.startsAt, f.timeZone))), row('Ends', f.endsAt ? esc(eventTime(f.endsAt, f.timeZone)) : ''), row('Time zone', txt(f.timeZone)), row('Place', txt(f.place)), row('Online', link(f.onlineUrl)), row('Seats', f.seats != null ? txt(f.seats) : ''), row('RSVP', f.rsvp === 'request' ? 'Send a request' : f.rsvp ? 'Open' : '')],
   subscription: (f) => [row('Billed every', txt(f.period)), row('Each period', list(f.includes)), row('Cancel', txt(f.cancelTerms))],
   bundle: () => [],
   other: () => [],
 };
+
+// An event's time in the event's own time zone (a viewer abroad still sees the hour on the ground).
+function eventTime(iso, tz) {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: tz || undefined, timeZoneName: 'short' }); } catch { return formatDateTime(iso); }
+}
 
 export function factsHTML(p) {
   const rows = (LAYOUT[p.kind] || LAYOUT.other)(p.fields || {}).filter(Boolean);

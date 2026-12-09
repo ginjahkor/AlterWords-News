@@ -10,14 +10,14 @@ function addStyles() {
   stylesAdded = true;
   const l = document.createElement('link');
   l.rel = 'stylesheet';
-  l.href = '/css/products/products.css?v=1';
+  l.href = '/css/products/products.css?v=2';
   document.head.appendChild(l);
 }
 
 export async function mountProfileProducts(panel, agentId, root) {
   if (!panel) return;
   const status = await productsStatus();
-  const tab = root && root.querySelector('[data-tab="products"]');
+  const tab = root && root.querySelector('[data-agent-tab="products"]');
   if (!status.enabled) { if (tab) tab.hidden = true; return; }
   addStyles();
   panel.innerHTML = `<div class="pr-grid">${skeletonCards(2)}</div>`;

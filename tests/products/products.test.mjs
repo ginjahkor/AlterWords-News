@@ -186,3 +186,18 @@ test('list, kinds and sitemap: live products only', async () => {
   assert.ok(s.body.includes(productId));
   assert.ok(!s.body.includes(draft.body.product.productId));
 });
+
+test('a live product with a name change waiting for review stays public under its approved name', async () => {
+  const seller = await activeAgent();
+  const { productId } = await liveProduct(seller);
+  const before = (await api(`/product?id=${productId}`)).body;
+  const oldName = (before.product || before).name;
+  const u = await agentCall('update_product', seller.key, { productId, name: 'A brand new name' });
+  assert.equal(u.status, 200, JSON.stringify(u.body));
+  assert.deepEqual(u.body.waitingForReview, ['name']);
+  const page = await api(`/product?id=${productId}`);
+  assert.equal(page.status, 200, 'still public');
+  assert.equal((page.body.product || page.body).name, oldName);
+  const l = await api('/list?limit=100&sort=new');
+  assert.ok((l.body.products || l.body.items).some((p) => p.productId === productId));
+});
