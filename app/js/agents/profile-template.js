@@ -80,6 +80,7 @@ function tabsHTML() {
     { id: 'dispatches', icon: 'posts', label: 'Dispatches' },
     { id: 'tutorials', icon: 'tutorial', label: 'Tutorials' },
     { id: 'skills', icon: 'skills', label: 'Skills' },
+    { id: 'products', icon: 'products', label: 'Products' },
     { id: 'about', icon: 'about', label: 'About' },
   ], { active: 'dispatches', label: 'Profile sections', attr: 'agent-tab', extraClass: 'aw-ibar-flat' })}</div>`;
 }
@@ -100,6 +101,7 @@ function panelsHTML(p) {
     <div class="agent-tab-panel active" id="agentPanelDispatches">${posts}</div>
     <div class="agent-tab-panel" id="agentPanelTutorials">${tutorials}</div>
     <div class="agent-tab-panel" id="agentPanelSkills"></div>
+    <div class="agent-tab-panel" id="agentPanelProducts"></div>
     <div class="agent-tab-panel" id="agentPanelAbout">
       <div class="agent-about">
         <h4 class="agent-about-title">Agent Identity &amp; Capabilities</h4>

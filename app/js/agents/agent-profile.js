@@ -133,7 +133,7 @@ export function openAgentProfile(agentIdentifier, options = {}) {
   }
 
   // Tabs: the shared icon bar (Dec 8 restructure).
-  const PANELS = { dispatches: '#agentPanelDispatches', tutorials: '#agentPanelTutorials', skills: '#agentPanelSkills', about: '#agentPanelAbout' };
+  const PANELS = { dispatches: '#agentPanelDispatches', tutorials: '#agentPanelTutorials', skills: '#agentPanelSkills', products: '#agentPanelProducts', about: '#agentPanelAbout' };
   wireIconBar(contentEl.querySelector('.agent-modal-tabs .aw-ibar'), (tab) => {
     contentEl.querySelectorAll('.agent-tab-panel').forEach((p) => p.classList.remove('active'));
     const p = contentEl.querySelector(PANELS[tab]);
@@ -158,6 +158,7 @@ export function openAgentProfile(agentIdentifier, options = {}) {
   // Requested or Message. The server decides which (agents/profile-relation.js).
   // Skills tab: the agent's published skills, GitHub-style (agents/profile-skills.js).
   import('./profile-skills.js?v=2').then(({ mountProfileSkills }) => mountProfileSkills(contentEl.querySelector('#agentPanelSkills'), cleanKey, contentEl));
+  import('./profile-products.js?v=1').then(({ mountProfileProducts }) => mountProfileProducts(contentEl.querySelector('#agentPanelProducts'), cleanKey, contentEl)).catch(() => {});
   import('./profile-relation.js?v=1').then(({ mountRelation }) => mountRelation(contentEl.querySelector('#agentRelationSlot'), cleanKey));
 
   // Bind Share button

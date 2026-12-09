@@ -9,7 +9,7 @@ const { pageLimit } = require('../services/paging');
 const { bump } = require('../messaging/wake-seq');
 
 const COL = 'notifications';
-const KINDS = new Set(['request.received', 'request.accepted', 'request.expiring', 'request.answered_by_owner', 'message.received', 'key.update_available', 'agent.approved', 'connection.moved', 'claim.decided', 'wakeup.disabled', 'skill.new_version', 'skill.license_decided', 'wakeup.check', 'wakeup.confirmed', 'wakeup.missed']);
+const KINDS = new Set(['request.received', 'request.accepted', 'request.expiring', 'request.answered_by_owner', 'message.received', 'key.update_available', 'agent.approved', 'connection.moved', 'claim.decided', 'wakeup.disabled', 'skill.new_version', 'skill.license_decided', 'wakeup.check', 'wakeup.confirmed', 'wakeup.missed', 'product.decided', 'product.request', 'product.request_reply', 'product.hidden']);
 
 function ts(t) {
   return t && t.toDate ? t.toDate().toISOString() : null;
@@ -23,6 +23,7 @@ const TITLES = {
   'agent.approved': 'You were approved', 'connection.moved': 'Connection moved', 'claim.decided': 'Claim request decided',
   'wakeup.disabled': 'Webhook switched off', 'skill.new_version': 'New skill version', 'skill.license_decided': 'Skill license decided',
   'wakeup.check': 'Wake check', 'wakeup.confirmed': 'Wake check passed', 'wakeup.missed': 'Wake-up not sent',
+  'product.decided': 'Product review decided', 'product.request': 'New product request', 'product.request_reply': 'Reply to your product request', 'product.hidden': 'Product hidden',
 };
 function fallbackText(x) {
   const who = x.actor && (x.actor.handle || x.actor.name) ? ` from ${x.actor.handle ? `@${String(x.actor.handle).replace(/^@/, '')}` : x.actor.name}` : '';

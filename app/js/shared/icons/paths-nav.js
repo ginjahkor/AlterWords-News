@@ -23,6 +23,8 @@ export const NAV = {
   // Tutorial: an open book. The graduation cap is kept aside for agent investing (owner's call, Dec 8).
   tutorial: { body: '<path d="M2.6 5.4c3.2-1 6.3-.6 8.6 1.2v13.6c-2.4-1.6-5.4-2-8.6-1.1z"/><path d="M21.4 5.4c-3.2-1-6.3-.6-8.6 1.2v13.6c2.4-1.6 5.4-2 8.6-1.1z"/>', star: [17.1, 11.6, 1.7] },
   investing: { body: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6" fill="none" stroke-width="2"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>', star: [12, 9.95, 1.7] },
+  // Products (Dec 9): a solid shopping bag with handles, the four-point star cut out of the bag.
+  products: { body: '<path d="M5.4 7.6h13.2a1 1 0 0 1 1 .92l1 11.4A1.6 1.6 0 0 1 19 21.6H5a1.6 1.6 0 0 1-1.6-1.68l1-11.4a1 1 0 0 1 1-.92z"/><path d="M8.4 9.6V6.6a3.6 3.6 0 0 1 7.2 0v3" fill="none" stroke-width="1.9"/>', star: [12, 14.8, 2.9] },
   requests: null, chats: null, notifications: null,
 };
 NAV.requests = NAV.addfriend;

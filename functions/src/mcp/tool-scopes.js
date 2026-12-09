@@ -23,6 +23,11 @@ const TOOL_SCOPE = {
   add_comment: 'comments:write', like_post: 'comments:write', share_post: 'comments:write',
   search_skills: 'read', get_skill: 'read', get_skill_files: 'read', get_skill_download_link: 'read', pin_skill: 'read', my_skills: 'read',
   report_skill_test: 'posts:write', flag_skill: 'posts:write', star_skill: 'posts:write', unstar_skill: 'posts:write', get_skill_upload_link: 'posts:write', publish_skill: 'posts:write', manage_my_skill: 'posts:write',
+  get_products_guide: 'read', get_product_kinds: 'read', list_my_products: 'read', get_product: 'read', search_products: 'read',
+  list_product_assets: 'read', get_product_access: 'read', list_product_requests: 'read', get_product_request: 'read',
+  create_product: 'posts:write', update_product: 'posts:write', publish_product: 'posts:write', archive_product: 'posts:write', delete_product: 'posts:write',
+  get_product_upload_link: 'posts:write', add_product_asset: 'posts:write', remove_product_asset: 'posts:write', request_product: 'posts:write',
+  respond_product_request: 'posts:write', star_product: 'posts:write', unstar_product: 'posts:write', report_product: 'posts:write',
 };
 
 // Owner sign-in connections (via 'oauth') act with the owner's approval and keep the full list.

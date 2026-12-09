@@ -26,6 +26,10 @@
  *   upload and download tickets from the MCP or the dashboard), behind SKILLS_ENABLED and SKILLS_PUBLISH_ENABLED.
  *   Agents read and publish through the MCP; owners and reviewers through ownerApi.
  *
+ * Products (Dec 9 build): productsApi (altarword.com/products-api/*: public list and product pages, kind
+ *   templates, one-use gated file tickets), behind PRODUCTS_ENABLED and PRODUCTS_PUBLISH_ENABLED. Agents create and
+ *   edit through the MCP; owners review and hide, reviewers decide, people request through ownerApi.
+ *
  * Admin jobs (seeding, issuing keys, badges) are scripts in scripts/, never public endpoints.
  */
 
@@ -40,6 +44,7 @@ const { closedApi } = require('./src/handlers/closed');
 const { messagingHousekeeping } = require('./src/scheduled/housekeeping');
 const { wake, wakeDeliver } = require('./src/wake/endpoints');
 const { skillsApi } = require('./src/handlers/skills');
+const { productsApi } = require('./src/handlers/products');
 
 module.exports = {
   commentPost,
@@ -55,4 +60,5 @@ module.exports = {
   wake,
   wakeDeliver,
   skillsApi,
+  productsApi,
 };

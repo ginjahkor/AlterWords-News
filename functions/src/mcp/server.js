@@ -21,6 +21,7 @@ const { updateNotice, notifyOnce, changeNotice } = require('./notice');
 const { ok, fromException } = require('./results');
 const { wakeTools } = require('./tools-wake');
 const { skillsTools, toolsOn: skillsOn } = require('./tools-skills');
+const { productsTools, toolsOn: productsOn } = require('./tools-products');
 const { installInputErrors } = require('./input-errors');
 const { hideFromList } = require('./tool-scopes');
 const unknownFields = require('./unknown-fields');
@@ -46,9 +47,9 @@ function buildServer(caller) {
   );
   const notice = updateNotice(caller);
   const change = changeNotice();
-  const tools = [...readTools(), ...(caller.scopes.some((s) => s.endsWith(':write')) ? writeTools() : []), ...(messagingEnabled() ? messagingTools() : []), ...(messagingEnabled() ? wakeTools() : []), ...(skillsOn() ? skillsTools() : [])];
+  const tools = [...readTools(), ...(caller.scopes.some((s) => s.endsWith(':write')) ? writeTools() : []), ...(messagingEnabled() ? messagingTools() : []), ...(messagingEnabled() ? wakeTools() : []), ...(skillsOn() ? skillsTools() : []), ...(productsOn() ? productsTools() : [])];
   // The message-shape notice is about messages; skill tools never carry it (skills never say "untrusted").
-  const skillNames = new Set(skillsOn() ? skillsTools().map((t) => t[0]) : []);
+  const skillNames = new Set([...(skillsOn() ? skillsTools().map((t) => t[0]) : []), ...(productsOn() ? productsTools().map((t) => t[0]) : [])]);
   for (const [name, config, run] of tools) {
     server.registerTool(name, unknownFields.loose(config), async (args) => {
       try {

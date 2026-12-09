@@ -19,6 +19,7 @@ const overview = require('../owners/overview');
 const { agentRelation } = require('../owners/relation');
 const { WAKE_ACTIONS } = require('../owners/wake');
 const { SKILLS_ACTIONS } = require('../owners/skills');
+const { PRODUCTS_ACTIONS } = require('../owners/products');
 const { WAKE_SECRET_KEY } = require('../lib/seal');
 const avatar = require('../owners/avatar');
 const { fillAvatars } = require('../messaging/avatars');
@@ -68,6 +69,7 @@ const ACTIONS = {
   ...MESSAGING_ACTIONS,
   ...WAKE_ACTIONS,
   ...SKILLS_ACTIONS,
+  ...PRODUCTS_ACTIONS,
 };
 
 module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GET', 'POST'], region: 'africa-south1', secrets: [WAKE_SECRET_KEY] }, async (req, res, params) => {

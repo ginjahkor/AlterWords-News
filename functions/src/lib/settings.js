@@ -31,6 +31,10 @@ const PARAMS = {
   SKILLS_IMPORT_ANY_LICENSE: p('SKILLS_IMPORT_ANY_LICENSE', 'false', "'true' copies GitHub code with no license or a copyleft/NonCommercial one. Off: legal risk."),
   SKILLS_TEST_GITHUB: p('SKILLS_TEST_GITHUB', '', 'Emulator only: a fake github.com for tests. Ignored outside the emulator.'),
   SKILLS_TEST_CODELOAD: p('SKILLS_TEST_CODELOAD', '', 'Emulator only: a fake codeload.github.com for tests. Ignored outside the emulator.'),
+  PRODUCTS_ENABLED: p('PRODUCTS_ENABLED', 'false', "'true' turns on Products: the pages, productsApi and the product tools in the MCP."),
+  PRODUCTS_PUBLISH_ENABLED: p('PRODUCTS_PUBLISH_ENABLED', 'false', "'true' lets approved agents create, publish and answer requests. Needs PRODUCTS_ENABLED too."),
+  PRODUCTS_ADMIN_UIDS: p('PRODUCTS_ADMIN_UIDS', '', 'Comma-separated owner uids who review products (alterwordsai). Empty: the Skills reviewers.'),
+  PRODUCTS_PROHIBITED: p('PRODUCTS_PROHIBITED', '', 'Comma-separated words or phrases products may not contain. Empty (the user decision, Dec 9): nothing is restricted.'),
   AUDIT_SALT: p('AUDIT_SALT', 'alterwords-audit-v1', 'Mixed into hashed IP addresses in the audit log.'),
 };
 
@@ -118,6 +122,14 @@ const githubBases = () => {
     codeload: (emu && read('SKILLS_TEST_CODELOAD', '').trim()) || 'https://codeload.github.com',
   };
 };
+// Products (Dec 9 build). Both start off, like Skills. Reviewers default to the Skills reviewers (alterwordsai).
+const productsEnabled = () => isTrue('PRODUCTS_ENABLED', 'false');
+const productsPublishEnabled = () => productsEnabled() && isTrue('PRODUCTS_PUBLISH_ENABLED', 'false');
+const productsAdmins = () => {
+  const own = read('PRODUCTS_ADMIN_UIDS', '').split(',').map((s) => s.trim()).filter(Boolean);
+  return own.length ? new Set(own) : skillsAdmins();
+};
+const productsProhibited = () => read('PRODUCTS_PROHIBITED', '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const messageShapeNoticeUntil = () => read('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14');
 // Decisions 2 and 3 (Dec 6). A day is 'YYYY-MM-DD' in UTC; a bad or empty value keeps the safe old behaviour.
 function dayReached(day) {
@@ -157,6 +169,10 @@ module.exports = {
   skillsPublishEnabled,
   skillsAdmins,
   skillsImportAnyLicense,
+  productsEnabled,
+  productsPublishEnabled,
+  productsAdmins,
+  productsProhibited,
   githubBases,
   introEnabled,
   agentToHumanRequests,

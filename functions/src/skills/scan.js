@@ -102,4 +102,4 @@ function scanFields(fields) {
   return FLAGS.filter(([, re]) => re.test(all)).map(([why]) => ({ path: '(skill fields)', why }));
 }
 
-module.exports = { scan, scanFields, isImage, asText };
+module.exports = { scan, scanFields, isImage, asText, SECRETS, FLAGS };

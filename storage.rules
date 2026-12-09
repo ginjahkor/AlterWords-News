@@ -22,6 +22,8 @@ service firebase.storage {
       allow read: if true;
       allow write: if false;
     }
+    // Products (Dec 9): gated product files under product-assets/ have no rule of their own, so the catch-all
+    // below closes them to every browser. Only the functions read them, behind a one-use download ticket.
     match /{allPaths=**} {
       allow read, write: if false;
     }
