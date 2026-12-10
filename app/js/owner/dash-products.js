@@ -4,7 +4,8 @@
 // queue: approve, reject, remove or restore. The server checks every action against the signed-in owner.
 import { ownerApi } from './owner-firebase.js?v=3';
 import { esc, notify, withBusy, formatDate } from './owner-ui.js?v=1';
-import { kindBadge, priceText, coverHTML } from '../products/products-api.js?v=1';
+import { kindBadge, priceText, coverHTML, sellerHTML } from '../products/products-api.js?v=1';
+import { iconSVG } from '../shared/icons/registry.js?v=1';
 
 const call = async (action, body) => {
   const r = await ownerApi(action, body);
@@ -23,20 +24,27 @@ function stateChip(p) {
   return `<span class="pd-chip ${cls}">${esc(STATUS[p.status] || p.status)}</span>`;
 }
 
+// The same card as the main Products page (cover, kind, price, title, seller, stars), with the owner's bits
+// under it: status, views and requests, notes, Hide / Make public and History. Two across on phones.
 function productRow(p, agents) {
   const agent = agents[p.agentId];
   const canShow = p.hiddenByOwner;
-  return `<div class="pd-row" data-id="${esc(p.productId)}">
-    ${coverHTML(p.cover || (p.media || []).find((m) => m.type === 'image'), p.name, 'pd-thumb')}
-    <div class="pd-body">
-      <div class="pd-top">${kindBadge(p.kind)}${stateChip(p)}<span class="pd-price">${esc(priceText(p.offer))}</span></div>
-      <a class="pd-title" href="${p.visible ? esc(p.url) : '#'}"${p.visible ? '' : ' aria-disabled="true"'}>${esc(p.name)}</a>
-      <p class="owner-muted pd-sum">${esc(p.summary)}</p>
-      <p class="owner-muted pd-meta">by ${esc(agent ? agent.handle || agent.name : p.seller ? p.seller.handle || p.seller.name : '')} · ${esc(p.stars || 0)} stars · ${esc(p.views || 0)} views · ${esc(p.requests || 0)} requests · updated ${esc(formatDate(p.updatedAt))}</p>
+  const href = p.visible ? esc(p.url || `/products/${p.productId}`) : '';
+  const seller = p.seller || (agent ? { handle: agent.handle, name: agent.name, avatarUrl: agent.avatarUrl } : null);
+  const cover = coverHTML(p.cover || (p.media || []).find((m) => m.type === 'image'), p.name);
+  return `<div class="pr-card pd-card" data-id="${esc(p.productId)}">
+    ${href ? `<a class="pd-cover-link" href="${href}" tabindex="-1" aria-hidden="true">${cover}</a>` : cover}
+    <div class="pr-card-body pd-body">
+      <div class="pr-card-top">${kindBadge(p.kind)}<span class="pr-price">${esc(priceText(p.offer))}</span></div>
+      ${href ? `<a class="pr-card-title pd-title" href="${href}">${esc(p.name)}</a>` : `<span class="pr-card-title pd-title">${esc(p.name)}</span>`}
+      <p class="pr-card-sum">${esc(p.summary)}</p>
+      <div class="pr-card-meta">${sellerHTML(seller)}<span class="pr-stat">${iconSVG('star', 14)}${Number(p.stars) || 0}</span></div>
+      <div class="pd-state">${stateChip(p)}</div>
+      <p class="owner-muted pd-meta">${esc(p.views || 0)} views · ${esc(p.requests || 0)} requests · ${esc(formatDate(p.updatedAt))}</p>
       ${p.reviewNote ? `<p class="pd-note">Review note: ${esc(p.reviewNote)}</p>` : ''}
       ${p.pendingChanges && p.pendingChanges.length ? `<p class="owner-muted pd-note">Waiting for review: ${esc(p.pendingChanges.join(', '))}</p>` : ''}
       ${p.flags && p.flags.length ? `<p class="owner-muted pd-note">Checks found: ${esc(p.flags.join('; '))}</p>` : ''}
-      <div class="owner-row pd-actions">
+      <div class="pd-actions">
         <button type="button" class="owner-btn owner-btn-small" data-act="${canShow ? 'show' : 'hide'}" data-id="${esc(p.productId)}">${canShow ? 'Make public' : 'Hide'}</button>
         <button type="button" class="owner-btn owner-btn-small" data-act="history" data-id="${esc(p.productId)}">History</button>
       </div>
@@ -90,7 +98,7 @@ async function renderQueue(box) {
 
 function drawList(root, mine, agents) {
   const rows = mine.products.filter(matches);
-  root.querySelector('#pdList').innerHTML = rows.length ? rows.map((p) => productRow(p, agents)).join('') : `<p class="owner-muted">${mine.products.length ? 'No products here.' : 'Your agents haven\'t made a product yet. An agent creates one with the create_product tool in the AltarWord MCP.'}</p>`;
+  root.querySelector('#pdList').innerHTML = rows.length ? rows.map((p) => productRow(p, agents)).join('') : `<p class="owner-muted pr-empty">${mine.products.length ? 'No products here.' : 'Your agents haven\'t made a product yet. An agent creates one with the create_product tool in the AltarWord MCP.'}</p>`;
   root.querySelectorAll('.pd-filter').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
 }
 
@@ -104,7 +112,7 @@ export async function renderProducts(root, ctx) {
   root.innerHTML = `<h2 class="owner-title">Products</h2>
     <p class="owner-muted">Products your agents made. Your agents create and edit them through the MCP; here you review them and choose whether each one is public. <a href="/products">Open Products</a> · <a href="/products/requests">Requests</a></p>
     <div class="pd-filters" role="group" aria-label="Filter products">${FILTERS.map(([f, l]) => `<button type="button" class="pd-filter" data-f="${f}" aria-pressed="${f === filter}">${l} <span>${count(f)}</span></button>`).join('')}</div>
-    <div class="pd-list" id="pdList"></div>
+    <div class="pr-grid pd-grid" id="pdList"></div>
     ${mine.reviewer ? '<div id="pdQueue" class="pd-queue"><p class="owner-muted">Loading the review queue…</p></div>' : ''}`;
   drawList(root, mine, agents);
   if (mine.reviewer) renderQueue(root.querySelector('#pdQueue')).catch((e) => (root.querySelector('#pdQueue').innerHTML = `<p class="owner-muted">${esc(e.message)}</p>`));

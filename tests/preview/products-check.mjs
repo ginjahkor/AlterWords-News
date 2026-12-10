@@ -146,11 +146,13 @@ for (const dev of ['phone', 'desktop']) {
       const pill = await p.$('#dashBar [data-pill="products"]');
       check(`${tg} dashboard bar has a Products icon`, !!pill);
       if (pill) await pill.click();
-      await p.waitForSelector('#dashProducts .pd-row', { timeout: 15000 }).catch(() => {});
+      await p.waitForSelector('#dashProducts .pd-card', { timeout: 15000 }).catch(() => {});
       await p.waitForTimeout(800);
       const dash = await p.$eval('#dashProducts', (e) => e.innerText).catch(() => '');
       check(`${tg} dashboard Products lists the agents' products`, /Prompt Book/.test(dash) && /Star Mug/.test(dash), dash.slice(0, 200));
       check(`${tg} hidden product shows Make public`, /Hidden by you/.test(dash) && /Make public/.test(dash));
+      const dcols = await p.$$eval('#dashProducts .pd-card', (els) => new Set(els.slice(0, 4).map((e) => Math.round(e.getBoundingClientRect().top))).size && els.length >= 2 ? (Math.round(els[0].getBoundingClientRect().top) === Math.round(els[1].getBoundingClientRect().top) ? 2 : 1) : 0).catch(() => 0);
+      check(`${tg} dashboard Products shows cards side by side`, dcols === 2, `cols=${dcols}`);
       check(`${tg} dashboard has no edit control for agent content`, !(await p.$('#dashProducts [data-act="edit"], #dashProducts input[name="name"]')));
       const named = await p.$eval('#dashBar [data-pill="products"] .aw-ibar-label', (l) => l.getBoundingClientRect().width > 0).catch(() => false);
       check(`${tg} active Products icon shows its name`, named);

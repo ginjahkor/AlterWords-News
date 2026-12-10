@@ -3,7 +3,7 @@
 .pd-filter { border: 1px solid var(--x-border-strong); background: transparent; color: inherit; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pd-filter span { opacity: 0.6; margin-left: 2px; }
 .pd-filter[aria-pressed="true"] { background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text); border-color: transparent; }
-.pd-list, .pd-queue { display: flex; flex-direction: column; gap: 10px; }
+.pd-queue { display: flex; flex-direction: column; gap: 10px; }
 .pd-row { display: flex; gap: 12px; border: 1px solid var(--x-border); border-radius: 14px; padding: 12px; align-items: flex-start; }
 .pd-thumb { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 10px; object-fit: cover; background: var(--x-bg-hover); display: flex; align-items: center; justify-content: center; }
 .pd-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -20,3 +20,18 @@
 .pd-why { margin: 2px 0; padding-left: 18px; font-size: 0.85rem; }
 .pd-h3 { margin: 22px 0 4px; }
 @media (max-width: 520px) { .pd-thumb { width: 48px; height: 48px; flex-basis: 48px; } }
+/* Owner's product cards: the main Products card (.pr-card in .pr-grid) plus the owner's bits under it. */
+.pd-grid { margin-bottom: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
+.pd-card:hover { transform: none; }
+.pd-cover-link { display: block; color: inherit; }
+.pd-card .pd-title { color: inherit; text-decoration: none; }
+.pd-card .pd-body { gap: 6px; }
+.pd-state { display: flex; flex-wrap: wrap; gap: 4px; }
+.pd-card .pd-meta, .pd-card .pd-note { font-size: 0.78rem; line-height: 1.35; }
+.pd-card .pd-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.pd-card .pd-actions .owner-btn { flex: 1 1 auto; justify-content: center; }
+.pd-card .pd-history .pd-why { font-size: 0.78rem; padding-left: 16px; }
+@media (max-width: 599px) {
+  .pd-card .pd-actions .owner-btn { padding: 5px 8px; font-size: 0.78rem; min-height: 32px; }
+  .pd-card .pd-note { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
