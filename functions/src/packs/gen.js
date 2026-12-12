@@ -150,7 +150,7 @@ async function templateList(ids) {
   const out = [];
   for (const id of uniq) {
     const t = await T.get(id);
-    if (!t) S.bad('templateIds', `${id.slice(0, 41)} is not a sheet template. List them with packs_list_sheet_templates.`);
+    if (!t) S.bad('templateIds', `${id.slice(0, 41)} is not a sheet template. List them with list_sheet_templates.`);
     if (t.kind !== 'character') S.bad('templateIds', `${t.name} is for ${t.kind} packs, which are not open yet.`);
     out.push(t);
   }
@@ -223,7 +223,7 @@ async function start(who, input = {}) {
   await b.commit();
   const res = {
     runId, packId: pack.id, sheets: out, shotsUsed: total, quality, standIn,
-    note: 'Shots are being made, about 20 to 60 seconds each; the face comes first, then the rest. Check with packs_get_reference_sheet, then keep, redo or delete each one.',
+    note: 'Shots are being made, about 20 to 60 seconds each; the face comes first, then the rest. Check with get_reference_sheet, then keep, redo or delete each one.',
     usage: await usage(who),
   };
   if (legacy) Object.assign(res, { sheetId: out[0].sheetId, shots: out[0].shots });

@@ -43,7 +43,7 @@ export function keyFileText({ pack, key, link, label, expiresAt, mcpUrl }) {
 
 function download(name, text) {
   const a = document.createElement('a');
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
   a.href = url;
   a.download = name;
   document.body.appendChild(a);
@@ -106,7 +106,7 @@ export async function render({ view, user, route }) {
         const label = $('#pkKLabel').value.trim();
         const out = await act('packShareCreate', { packId: pack.packId, label: label || undefined, ...(days ? { days: Number(days) } : {}) });
         const link = `${location.origin}/pk/${pack.packId}?key=${encodeURIComponent(out.key)}`;
-        const name = `altarword-share-key-${slug(pack.name)}-${slug(label || 'key')}.txt`;
+        const name = `altarword-share-key-${slug(pack.name)}-${slug(label || 'key')}.md`;
         const text = keyFileText({ pack, key: out.key, link, label, expiresAt: (out.share && out.share.expiresAt) || out.expiresAt || null, mcpUrl: 'https://altarword.com/mcp' });
         download(name, text);
         $('#pkKNew').innerHTML = `<div class="pk-key-new" role="status"><strong>${iconSVG('lock', 15)} Key downloaded: ${esc(name)}</strong>
