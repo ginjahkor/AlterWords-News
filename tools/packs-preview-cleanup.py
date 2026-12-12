@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Delete ALL Packs live-preview test data from LIVE ginjah-x.
+
+Run before any Vercel deploy or GitHub push of Packs:
+  python3 tools/packs-preview-cleanup.py          # dry run: lists everything it would delete
+  python3 tools/packs-preview-cleanup.py --yes    # deletes
+
+What it removes (nothing else is touched):
+  1. Firestore: every document (and subcollection) in the Packs collections (names start with 'pack').
+     No live user had Packs before Dec 12, 2026, so all of it is test data.
+  2. Firestore: documents in OTHER collections that mention the demo uid (owner profile, audit rows,
+     usage/credit rows) and did not exist in the Dec 12 backup.
+  3. Storage: every object under pack-files/.
+  4. Auth: the demo user demo@alterwords.test.
+  5. App Check: the automation debug token registered for the preview.
+  6. Hosting: the packs-preview channel.
+  7. reCAPTCHA key: removes the preview host from the allowed domains.
+After it: empty PACKS_PREVIEW_UIDS and remove the preview origin from ALLOWED_ORIGINS_EXTRA in
+functions/.env.ginjah-x, then redeploy packsApi, packsWorker and ownerApi (see the runbook).
+"""
+import json, subprocess, sys, urllib.request, urllib.parse, os
+
+YES = '--yes' in sys.argv
+PROJECT = 'ginjah-x'
+DEMO_EMAIL = 'demo@alterwords.test'
+DEMO_UID = 'RjYBsHObapOsgOw1mOg6ghrCZDD2'
+BUCKET = 'ginjah-x.firebasestorage.app'
+CHANNEL = 'packs-preview'
+PREVIEW_HOST = 'ginjah-x--packs-preview-epy9qmnr.web.app'
+RECAPTCHA_KEY = '6Le-Fi0uAAAAAACPqJzFIhPMxrkCxqcYB9j5uAHT'
+BK = '/home/sprite/release-backup-20261212-packs-preview'
+BASE = f'https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents'
+TOK = subprocess.check_output(['bash', '/home/sprite/alterwords-dev/tools/gtoken.sh']).decode().strip()
+
+
+def call(url, data=None, method=None):
+    body = json.dumps(data).encode() if data is not None else None
+    r = urllib.request.Request(url, data=body, method=method or ('POST' if data is not None else 'GET'), headers={
+        'Authorization': 'Bearer ' + TOK, 'Content-Type': 'application/json', 'x-goog-user-project': PROJECT})
+    try:
+        raw = urllib.request.urlopen(r).read()
+        return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {'_404': True}
+        raise RuntimeError(f'{e.code} {url}: {e.read()[:300]}')
+
+
+def list_docs(parent):
+    out, tok = [], ''
+    while True:
+        j = call(parent + '?pageSize=300' + ('&pageToken=' + tok if tok else ''))
+        out += j.get('documents', [])
+        tok = j.get('nextPageToken')
+        if not tok:
+            return out
+
+
+def subcols(docname):
+    return call('https://firestore.googleapis.com/v1/' + docname + ':listCollectionIds', {'pageSize': 100}).get('collectionIds', [])
+
+
+def walk(docname, acc):
+    for sc in subcols(docname):
+        for d in list_docs('https://firestore.googleapis.com/v1/' + docname + '/' + sc):
+            walk(d['name'], acc)
+    acc.append(docname)
+
+
+plan = []
+top = call(BASE + ':listCollectionIds', {'pageSize': 300}).get('collectionIds', [])
+before = json.load(open(os.path.join(BK, 'firestore-full-before.json')))
+for c in top:
+    docs = list_docs(BASE + '/' + c)
+    if c.startswith('pack'):
+        for d in docs:
+            walk(d['name'], plan)
+    else:
+        old = {d['name'] for d in before.get(c, [])}
+        for d in docs:
+            if d['name'] not in old and (DEMO_UID in json.dumps(d) or DEMO_EMAIL in json.dumps(d)):
+                walk(d['name'], plan)
+            elif d['name'] in old and DEMO_UID in json.dumps(d):
+                print('WARNING: a document that existed before the preview mentions the demo uid; NOT deleted:', d['name'])
+
+objs, tok = [], ''
+while True:
+    j = call(f'https://storage.googleapis.com/storage/v1/b/{BUCKET}/o?prefix=pack-files/&maxResults=1000&fields=items(name),nextPageToken' + ('&pageToken=' + tok if tok else ''))
+    objs += [i['name'] for i in j.get('items', [])]
+    tok = j.get('nextPageToken')
+    if not tok:
+        break
+
+print(f'Firestore documents to delete: {len(plan)}')
+for n in plan:
+    print('  ', n.split('/documents/')[1])
+print(f'Storage objects to delete: {len(objs)}')
+for n in objs:
+    print('  ', n)
+print('Auth user:', DEMO_EMAIL, DEMO_UID)
+print('Hosting channel:', CHANNEL, '| reCAPTCHA domain:', PREVIEW_HOST, '| App Check debug token')
+if not YES:
+    print('\nDry run. Run again with --yes to delete.')
+    sys.exit(0)
+
+for n in plan:
+    call('https://firestore.googleapis.com/v1/' + n, method='DELETE')
+for n in objs:
+    call(f'https://storage.googleapis.com/storage/v1/b/{BUCKET}/o/' + urllib.parse.quote(n, safe=''), method='DELETE')
+call(f'https://identitytoolkit.googleapis.com/v1/projects/{PROJECT}/accounts:delete', {'localId': DEMO_UID})
+try:
+    name = open(os.path.join(BK, 'appcheck-debug-token-name.txt')).read().strip()
+    if name.startswith('projects/'):
+        call('https://firebaseappcheck.googleapis.com/v1/' + name, method='DELETE')
+except FileNotFoundError:
+    pass
+k = call(f'https://recaptchaenterprise.googleapis.com/v1/projects/{PROJECT}/keys/{RECAPTCHA_KEY}')
+doms = [d for d in k.get('webSettings', {}).get('allowedDomains', []) if d != PREVIEW_HOST]
+call(f'https://recaptchaenterprise.googleapis.com/v1/projects/{PROJECT}/keys/{RECAPTCHA_KEY}?updateMask=webSettings.allowedDomains',
+     {'webSettings': {'allowedDomains': doms}}, method='PATCH')
+subprocess.run(['firebase', 'hosting:channel:delete', CHANNEL, '--site', PROJECT, '--project', PROJECT, '--force'], check=False)
+print('\nDone. Now empty PACKS_PREVIEW_UIDS and ALLOWED_ORIGINS_EXTRA preview origin in functions/.env.ginjah-x and redeploy packsApi, packsWorker, ownerApi.')

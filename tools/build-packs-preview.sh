@@ -14,5 +14,7 @@ sed -i "s#const BASE = '/products-api';#const BASE = '$FN/productsApi';#" produc
 sed -i "s#const BASE = '/skills-api';#const BASE = '$FN/skillsApi';#" skills/skills-api.js
 sed -i "s#'/skills-api/status'#'$FN/skillsApi/status'#; s#\`/skills-api/agent#\`$FN/skillsApi/agent#" agents/profile-skills.js
 sed -i "s#postJson('/owner-api'#postJson('$FN/ownerApi'#; s#\`/owner-api?#\`$FN/ownerApi?#; s#\`/oauth\${path}\`#\`$FN/oauth\${path}\`#" owner/owner-firebase.js
+sed -i "s#if (host !== 'altarword.com' \&\& host !== 'altarword.com') return;#if (host !== 'altarword.com' \&\& host !== 'ginjah-x--packs-preview-epy9qmnr.web.app') return;#" shared/app-check.js
+grep -q "ginjah-x--packs-preview" shared/app-check.js
 sed -i "s#'/api/config'#'/firebase-config.json'#g" owner/owner-firebase.js firebase.js
 grep -q "$FN/packsApi" packs/packs-api.js && grep -q "$FN/ownerApi" owner/owner-firebase.js && echo "preview-dist ready"

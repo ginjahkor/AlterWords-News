@@ -124,6 +124,13 @@
         "source": "/pk/**",
         "destination": "/packs.html"
       }
+    ],
+    "redirects": [
+      {
+        "source": "/packs-api/:rest*",
+        "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/packsApi/:rest*",
+        "type": 302
+      }
     ]
   }
 }
