@@ -142,17 +142,19 @@ function draw(ctx, data) {
     items = out.items;
     Object.assign(pack, out.pack);
     drawItems();
-    drawSheets(out.sheets || []);
+    drawSheets();
   }
-  async function drawSheets(sheets) {
+  async function drawSheets() {
     let usage = null;
+    let sheets = [];
     try { usage = await act('packUsage'); } catch (_) {}
+    try { sheets = (await act('packSheets', { packId: pack.packId })).sheets || []; } catch (_) {}
     const u = usage ? `${usage.used} of ${usage.cap} free shots used today${usage.standIn ? ' · stand-in pictures until the image key is added' : ''}${usage.on === false ? ' · angle shots are switched off' : ''}` : '';
-    $('#pkSheets').innerHTML = (u ? `<li class="pk-meter">${esc(u)}</li>` : '') + sheets.map((s) => `<li class="pk-key"><span>${iconSVG('angles', 14)} Sheet ${esc(s.sheetId.slice(-6))} · ${esc(s.status)} · ${s.shots} shots · ${esc(s.quality || '')}</span><a class="pk-icon-btn" href="/packs/review/${pack.packId}/${s.sheetId}">Review</a></li>`).join('');
+    $('#pkSheets').innerHTML = (u ? `<li class="pk-meter">${esc(u)}</li>` : '') + sheets.map((s) => `<li class="pk-key"><span>${iconSVG('angles', 14)} Sheet ${esc(s.sheetId.slice(-6))} · ${esc(s.status)} · ${s.shots.length} shots · ${esc(s.quality || '')}</span><a class="pk-icon-btn" href="/packs/review/${pack.packId}/${s.sheetId}">Review</a></li>`).join('');
     if (usage && usage.on === false) $('#pkStartSheet').title = 'Angle shots are switched off on this site.';
   }
   drawItems();
-  drawSheets(data.sheets || []);
+  drawSheets();
 
   // Visibility and agents.
   view.querySelectorAll('[data-vis]').forEach((b) => b.addEventListener('click', async () => {

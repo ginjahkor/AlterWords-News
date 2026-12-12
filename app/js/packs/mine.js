@@ -25,7 +25,7 @@ export async function render({ view, user, route, status }) {
       <textarea class="pk-input pk-textarea" id="pkSum" maxlength="400" placeholder="Who or what this character is, in a sentence or two."></textarea>
       <label class="pk-label">What it is</label>
       <div class="pk-row" role="radiogroup">
-        <label class="pk-switch"><input type="radio" name="pkOrigin" value="fictional" checked /> A character (fictional, robot, mascot)</label>
+        <label class="pk-switch"><input type="radio" name="pkOrigin" value="made_up" checked /> A character (fictional, robot, mascot)</label>
         <label class="pk-switch"><input type="radio" name="pkOrigin" value="likeness" ${status.likeness ? '' : 'disabled'} /> My likeness (a real person: me)</label>
       </div>
       <p class="pk-hint">Likeness packs stay private for now.${status.likeness ? '' : ' Likeness recording opens later.'}</p>
