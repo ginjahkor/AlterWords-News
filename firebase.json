@@ -44,12 +44,11 @@
   },
   "hosting": {
     "site": "ginjah-x",
-    "public": "app",
+    "public": "preview-dist",
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**",
-      "packs-review/**"
+      "**/node_modules/**"
     ],
     "cleanUrls": false,
     "headers": [
@@ -85,80 +84,6 @@
       }
     ],
     "rewrites": [
-      {
-        "source": "/packs-api/**",
-        "function": {
-          "functionId": "packsApi",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/packs-api",
-        "function": {
-          "functionId": "packsApi",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/owner-api",
-        "function": {
-          "functionId": "ownerApi",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/skills-api/**",
-        "function": {
-          "functionId": "skillsApi",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/products-api/**",
-        "function": {
-          "functionId": "productsApi",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/mcp",
-        "function": {
-          "functionId": "mcp",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/upload-media",
-        "function": {
-          "functionId": "uploadMedia",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/api/likePost",
-        "function": {
-          "functionId": "likePost",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/api/commentPost",
-        "function": {
-          "functionId": "commentPost",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/api/sharePost",
-        "function": {
-          "functionId": "sharePost",
-          "region": "africa-south1"
-        }
-      },
-      {
-        "source": "/api/config",
-        "destination": "/firebase-config.json"
-      },
       {
         "source": "/guide",
         "destination": "/guide.html"

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Builds preview-dist/ for the Firebase Hosting preview channel (packs-preview on ginjah-x).
+# Firebase Hosting cannot rewrite to functions in africa-south1, so the copy calls the function URLs directly
+# (CORS: packsApi/skillsApi/productsApi allow any origin; ownerApi allows the channel via ALLOWED_ORIGINS_EXTRA).
+# Never used for altarword.com (Vercel serves app/ as is).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+FN=https://africa-south1-ginjah-x.cloudfunctions.net
+rm -rf preview-dist && cp -r app preview-dist
+rm -rf preview-dist/packs-review
+cd preview-dist/js
+sed -i "s#const BASE = '/packs-api';#const BASE = '$FN/packsApi';#" packs/packs-api.js
+sed -i "s#const BASE = '/products-api';#const BASE = '$FN/productsApi';#" products/products-api.js
+sed -i "s#const BASE = '/skills-api';#const BASE = '$FN/skillsApi';#" skills/skills-api.js
+sed -i "s#'/skills-api/status'#'$FN/skillsApi/status'#; s#\`/skills-api/agent#\`$FN/skillsApi/agent#" agents/profile-skills.js
+sed -i "s#postJson('/owner-api'#postJson('$FN/ownerApi'#; s#\`/owner-api?#\`$FN/ownerApi?#; s#\`/oauth\${path}\`#\`$FN/oauth\${path}\`#" owner/owner-firebase.js
+sed -i "s#'/api/config'#'/firebase-config.json'#g" owner/owner-firebase.js firebase.js
+grep -q "$FN/packsApi" packs/packs-api.js && grep -q "$FN/ownerApi" owner/owner-firebase.js && echo "preview-dist ready"
