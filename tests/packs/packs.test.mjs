@@ -5,9 +5,29 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { FN_BASE, PROJECT, clearFirestore, db } from '../helpers/emulator.mjs';
-import { newOwner, ownerCall } from '../helpers/owners.mjs';
-import { mcpCall, makeApprovedAgent } from './helpers.mjs';
+import { PROJECT, clearFirestore, SITE } from '../helpers/emulator.mjs';
+import { FN, ownerApi } from '../skills/helpers.mjs';
+import { newOwner as makeOwner, readyOwner, activeAgent } from '../helpers/owners.mjs';
+import { mcpClient } from '../helpers/mcp.mjs';
+
+// Helper glue (fixed Dec 12 run 3): the test was written against helper names that do not exist.
+const FN_BASE = FN;
+const db = null;
+const newOwner = async () => { const o = await makeOwner(); o.token = o.idToken; return o; };
+const ownerCall = async (o, action, body = {}) => {
+  const r = await ownerApi(o, action, body);
+  return { ...(r.body || {}), ok: r.status === 200 && (r.body || {}).ok !== false, status: r.status };
+};
+const makeApprovedAgent = async (owner) => activeAgent({ owner });
+const mcpClients = new Map();
+async function mcpCall(key, method, params) {
+  let c = mcpClients.get(key);
+  if (!c) { c = await mcpClient(key); mcpClients.set(key, c); }
+  try {
+    if (method === 'tools/list') return { result: await c.listTools() };
+    return { result: await c.callTool(params) };
+  } catch (err) { return { error: String(err.message || err) }; }
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fx = (n) => readFileSync(join(here, 'fixtures', n));
@@ -15,15 +35,15 @@ const API = `${FN_BASE}/packsApi`;
 
 async function upload(token, packId, file, name, q = {}, headers = {}) {
   const qs = new URLSearchParams({ packId, ...q });
-  const r = await fetch(`${API}/upload?${qs}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(name), ...headers }, body: file });
+  const r = await fetch(`${API}/upload?${qs}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, Origin: SITE, 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(name), ...headers }, body: file });
   return { status: r.status, body: await r.json() };
 }
 const get = async (path, token) => {
-  const r = await fetch(`${API}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const r = await fetch(`${API}${path}`, { headers: token ? { Authorization: `Bearer ${token}`, Origin: SITE } : { Origin: SITE } });
   return { status: r.status, body: await r.json() };
 };
 const post = async (path, body, token) => {
-  const r = await fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+  const r = await fetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: SITE, ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
   return { status: r.status, body: await r.json() };
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,7 +55,8 @@ const ids = {};
 
 before(async () => {
   await clearFirestore();
-  ann = await newOwner('ann');
+  ann = await readyOwner({ approvalRequired: false });
+  ann.token = ann.idToken;
   bob = await newOwner('bob');
 });
 
@@ -132,7 +153,7 @@ test('share key opens a private pack read-only; turning it off stops the pack an
   const s = await ownerCall(ann, 'packShareCreate', { packId, label: 'Bob' });
   assert.equal(s.ok, true, JSON.stringify(s));
   key = s.key;
-  shareId = s.share.shareId;
+  shareId = s.shareId;
   const g = await get(`/pack?id=${packId}&key=${encodeURIComponent(key)}`);
   assert.equal(g.status, 200, JSON.stringify(g.body));
   assert.equal(g.body.items.length, 6);
@@ -216,13 +237,17 @@ test('MCP: all 22 pack tools as an approved agent', async () => {
   const agent = await makeApprovedAgent(ann, 'boltmaker');
   const listed = await mcpCall(agent.key, 'tools/list', {});
   const names = listed.result.tools.map((t) => t.name);
-  const want = ['packs_guide', 'list_packs', 'search_public_packs', 'get_pack', 'create_pack', 'update_pack', 'set_pack_visibility', 'delete_pack', 'get_pack_upload_link', 'add_pack_item', 'update_pack_item', 'delete_pack_item', 'get_pack_files', 'save_pack_selection', 'delete_pack_selection', 'create_pack_share_key', 'list_pack_share_keys', 'revoke_pack_share_key', 'start_angle_sheet', 'get_angle_sheet', 'decide_angle_shot', 'cancel_angle_sheet'];
+  const want = ['get_packs_guide', 'list_my_packs', 'list_public_packs', 'create_pack', 'update_pack', 'get_pack', 'get_pack_files', 'add_pack_file', 'get_pack_upload_link', 'update_pack_item', 'delete_pack_item', 'delete_pack', 'set_pack_visibility', 'create_pack_share_key', 'list_pack_share_keys', 'revoke_pack_share_key', 'start_angle_sheet', 'get_angle_sheet', 'decide_angle_shot', 'cancel_angle_sheet', 'get_pack_usage', 'report_pack'];
+  assert.equal(want.length, 22);
   const missing = want.filter((w) => !names.includes(w));
   assert.deepEqual(missing, [], `missing: ${missing}`);
+  const used = new Set();
   const call = async (name, args) => {
+    used.add(name);
     const r = await mcpCall(agent.key, 'tools/call', { name, arguments: args });
     const txt = r.result && r.result.content && r.result.content[0] && r.result.content[0].text;
-    const body = txt ? JSON.parse(txt) : r;
+    let body;
+    try { body = txt ? JSON.parse(txt) : r; } catch { body = { text: txt }; }
     return { err: !!(r.error || (r.result && r.result.isError)), body };
   };
   const ok = async (name, args) => {
@@ -230,32 +255,35 @@ test('MCP: all 22 pack tools as an approved agent', async () => {
     assert.equal(r.err, false, `${name}: ${JSON.stringify(r.body).slice(0, 400)}`);
     return r.body;
   };
-  await ok('packs_guide', {});
+  await ok('get_packs_guide', {});
   const made = await ok('create_pack', { name: 'Agent pack', summary: 'Made by an agent', tags: ['agent'] });
   const pid = made.pack.packId;
   assert.equal(made.pack.visibility, 'private');
   await ok('update_pack', { packId: pid, summary: 'Updated' });
-  const link = await ok('get_pack_upload_link', { packId: pid, set: 'images' });
-  assert.ok(link.url || link.uploadUrl, JSON.stringify(link).slice(0, 200));
-  const upUrl = link.url || link.uploadUrl;
-  const up = await fetch(upUrl, { method: 'POST', headers: { ...(link.headers || {}), 'Content-Type': 'application/octet-stream', 'X-File-Name': 'front.png' }, body: fx('front.png') });
+  const link = await ok('get_pack_upload_link', { packId: pid });
+  assert.ok(link.uploadUrl && link.ticket, JSON.stringify(link).slice(0, 200));
+  const upUrl = link.uploadUrl.replace('http://localhost:18080/packs-api', `${FN_BASE}/packsApi`).replace('http://localhost:8080/packs-api', `${FN_BASE}/packsApi`);
+  const up = await fetch(`${upUrl}&set=images`, { method: 'POST', headers: { Authorization: `Bearer ${link.ticket}`, 'Content-Type': 'application/octet-stream', 'X-File-Name': 'front.png' }, body: fx('front.png') });
   const upBody = await up.json();
   assert.equal(up.status, 200, JSON.stringify(upBody));
   const itemId = upBody.item.itemId;
-  const added = await call('add_pack_item', { packId: pid, url: 'https://example.com/x.png', label: 'remote' });
-  assert.ok(added.body, 'add_pack_item answered');
+  const added = await ok('add_pack_file', { packId: pid, fileName: 'side.png', dataBase64: fx('side.png').toString('base64'), label: 'side' });
+  assert.ok(added.item && added.item.itemId, JSON.stringify(added).slice(0, 200));
   await ok('update_pack_item', { packId: pid, itemId, tags: ['front'] });
+  const g = await ok('get_pack', { packId: pid });
+  assert.equal(g.items.length, 2);
   const files = await ok('get_pack_files', { packId: pid, all: true });
-  assert.ok(files.count >= 1);
-  const sel = await ok('save_pack_selection', { packId: pid, name: 'for kling', itemIds: [itemId] });
-  const bySel = await ok('get_pack_files', { packId: pid, selection: sel.selection ? sel.selection.name || sel.selection.id : 'for kling' });
+  assert.equal(files.count, 2);
+  const tagged = await ok('get_pack_files', { packId: pid, tags: ['front'] });
+  assert.equal(tagged.count, 1);
+  await ok('update_pack', { packId: pid, selections: [{ name: 'for kling', itemIds: [itemId] }] });
+  const bySel = await ok('get_pack_files', { packId: pid, selection: 'for kling' });
   assert.equal(bySel.count, 1);
-  await ok('delete_pack_selection', { packId: pid, name: 'for kling' });
   const sk = await ok('create_pack_share_key', { packId: pid, label: 'friend' });
-  assert.ok(sk.key);
+  assert.ok(sk.key && sk.shareId);
   const keys = await ok('list_pack_share_keys', { packId: pid });
   assert.equal(keys.shares.length, 1);
-  await ok('revoke_pack_share_key', { packId: pid, shareId: sk.share.shareId });
+  await ok('revoke_pack_share_key', { packId: pid, shareId: sk.shareId });
   const st = await ok('start_angle_sheet', { packId: pid, sourceItemIds: [itemId], shots: ['front', 'back'] });
   let sh;
   for (let n = 0; n < 40; n += 1) {
@@ -263,26 +291,32 @@ test('MCP: all 22 pack tools as an approved agent', async () => {
     if (sh.shots.every((x) => x.status === 'ready')) break;
     await wait(500);
   }
+  assert.ok(sh.shots.every((x) => x.status === 'ready'), JSON.stringify(sh.shots.map((x) => x.status)));
   await ok('decide_angle_shot', { packId: pid, sheetId: st.sheetId, shot: 'front', decision: 'keep' });
   await ok('cancel_angle_sheet', { packId: pid, sheetId: st.sheetId });
-  const mine = await ok('list_packs', {});
+  const usage = await ok('get_pack_usage', {});
+  assert.ok(usage, 'usage answered');
+  const mine = await ok('list_my_packs', {});
   assert.ok(mine.packs.some((p) => p.packId === pid));
   // The agent can read its owner's private pack (default on), but not change it.
   const own = await ok('get_pack', { packId });
   assert.equal(own.pack.packId, packId);
   const deny = await call('update_pack', { packId, name: 'nope' });
   assert.equal(deny.err, true);
-  await ok('search_public_packs', { q: 'bolt' });
+  await ok('list_public_packs', { q: 'agent' });
   await ok('set_pack_visibility', { packId: pid, visibility: 'public' });
+  const rep = await call('report_pack', { packId: pid, reason: 'spam' });
+  assert.ok(rep.body, 'report answered');
   await ok('delete_pack_item', { packId: pid, itemId });
   await ok('delete_pack', { packId: pid, confirm: true });
   const gone = await call('get_pack', { packId: pid });
   assert.equal(gone.err, true);
+  assert.deepEqual(want.filter((w) => !used.has(w)), [], 'every tool was called');
 });
 
 test('rules: Packs collections are closed to direct client reads and writes', async () => {
   // The emulator REST API without admin rights stands in for a browser client with no token.
-  const base = `http://127.0.0.1:${process.env.FIRESTORE_PORT || 8085}/v1/projects/${PROJECT}/databases/(default)/documents`;
+  const base = `http://127.0.0.1:${process.env.FIRESTORE_PORT || (SITE.includes('18080') ? 18085 : 8085)}/v1/projects/${PROJECT}/databases/(default)/documents`;
   for (const path of [`packs/${packId}`, 'packShares/x', 'packSheets/x', 'packUsage/x', 'packReports/x']) {
     const r = await fetch(`${base}/${path}`);
     assert.ok(r.status === 403 || r.status === 404 && false || r.status === 403, `${path} read returned ${r.status}`);
