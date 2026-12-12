@@ -100,6 +100,10 @@
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/productsApi/:path*"
     },
     {
+      "source": "/packs-api/:path*",
+      "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/packsApi/:path*"
+    },
+    {
       "source": "/owner-api",
       "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/ownerApi"
     },
@@ -166,6 +170,18 @@
     {
       "source": "/products/:path*",
       "destination": "/products.html"
+    },
+    {
+      "source": "/packs",
+      "destination": "/packs.html"
+    },
+    {
+      "source": "/packs/:path*",
+      "destination": "/packs.html"
+    },
+    {
+      "source": "/pk/:path*",
+      "destination": "/packs.html"
     }
   ],
   "redirects": [
@@ -186,7 +202,7 @@
       "permanent": false
     },
     {
-      "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|products-api|upload-media|__)(?:/|$)).*)",
+      "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|products-api|packs-api|upload-media|__)(?:/|$)).*)",
       "has": [
         {
           "type": "host",
@@ -197,7 +213,7 @@
       "permanent": true
     },
     {
-      "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|products-api|upload-media|__)(?:/|$)).*)",
+      "source": "/:path((?!(?:mcp|oauth|\\.well-known|api|wake|owner-api|skills-api|products-api|packs-api|upload-media|__)(?:/|$)).*)",
       "has": [
         {
           "type": "host",

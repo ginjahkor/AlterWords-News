@@ -158,6 +158,23 @@ export function initFooterAppGridAndTheme() {
     });
   }
 
+  // Signed-in-only entries (Packs and later features) join the home grid when someone is signed in.
+  // A browser that was signed in last time shows them at once; others after the sign-in check.
+  const gridBody = appModal ? appModal.querySelector('.modal-body') : null;
+  if (gridBody) {
+    const addSignedIn = () => import('../shared/app-grid.js?v=1').then((m) => m.addSignedInToHomeGrid(gridBody)).catch(() => {});
+    import('../owner/owner-firebase.js?v=3').then(({ ownerHint, onOwnerChange }) => {
+      if (ownerHint()) addSignedIn();
+      // Wait for idle, like the Profile preload, so the home page does not load sign-in code up front.
+      const watch = () => onOwnerChange((u) => {
+        if (u) addSignedIn();
+        else gridBody.querySelectorAll('[data-feature]').forEach((n) => n.remove());
+      });
+      if ('requestIdleCallback' in window) requestIdleCallback(watch, { timeout: 4500 });
+      else setTimeout(watch, 3000);
+    }).catch(() => {});
+  }
+
   if (gridBtn) {
     gridBtn.addEventListener('click', (e) => {
       e.stopPropagation();

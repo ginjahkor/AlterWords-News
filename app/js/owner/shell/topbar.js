@@ -2,6 +2,7 @@
 // the person's own profile picture on the right. The profile button opens the dashboard's Profile section.
 import { iconSVG } from '../../shared/icons/registry.js?v=1';
 import { avatarHTML } from '../../shared/ui/avatar.js?v=1';
+import { gridButtonHTML, setGridSignedIn } from '../../shared/app-grid.js?v=1';
 
 export function topbarHTML() {
   return `<div class="owner-topbar-left">
@@ -10,12 +11,14 @@ export function topbarHTML() {
     </div>
     <nav class="owner-topbar-actions" aria-label="Main">
       <a class="owner-icon-btn" href="/" aria-label="Home" title="Home">${iconSVG('home', 18)}</a>
+      ${gridButtonHTML()}
       <a class="owner-me-btn" id="ownerMeBtn" href="/dashboard.html#profile" aria-label="Your profile" title="Your profile">${iconSVG('profile', 18)}</a>
     </nav>`;
 }
 
 // Puts the person's picture (or initials) on the profile button once the dashboard knows who they are.
 export function setMe(owner, user) {
+  setGridSignedIn(!!(owner || user));
   const b = document.getElementById('ownerMeBtn');
   if (!b) return;
   if (!owner && !user) {

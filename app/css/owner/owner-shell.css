@@ -139,3 +139,17 @@
 .owner-me-btn[aria-current="page"] { box-shadow: 0 0 0 2px var(--ed-text-primary); }
 .owner-icon-btn, .owner-subtab { -webkit-tap-highlight-color: transparent; }
 .owner-public-bio { margin: 8px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* App grid on owner pages (Dec 12, Packs build): the same pop-up as the home page's grid, from the 4-square
+   button in the top bar. Scoped to .aw-grid-modal so the home page's own rules are untouched. */
+.aw-grid-modal { position: fixed; inset: 0; z-index: 2000; background: var(--modal-backdrop-bg); backdrop-filter: blur(var(--modal-backdrop-blur)); -webkit-backdrop-filter: blur(var(--modal-backdrop-blur)); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.aw-grid-modal.active { opacity: 1; pointer-events: auto; }
+.aw-grid-modal .modal-dialog { position: relative; width: min(90vw, 440px); min-height: 280px; background-color: var(--modal-dialog-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--modal-dialog-border); border-radius: 24px; box-shadow: var(--modal-dialog-shadow); display: flex; flex-direction: column; padding: 24px; box-sizing: border-box; transform: scale(0.94) translateY(8px); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.aw-grid-modal.active .modal-dialog { transform: scale(1) translateY(0); }
+.aw-grid-modal .modal-close-btn { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--modal-close-bg); border: 1px solid var(--modal-close-border); color: var(--modal-close-color); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.aw-grid-modal .modal-body { flex: 1; width: 100%; min-height: 200px; display: flex; align-items: flex-start; justify-content: flex-start; flex-wrap: wrap; gap: 24px; padding-top: 12px; }
+.aw-grid-modal .modal-app-item { background: transparent; border: none; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 6px; color: var(--ed-text-primary); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease; user-select: none; }
+.aw-grid-modal .modal-app-item:hover { transform: translateY(-2px); opacity: 0.86; }
+.aw-grid-modal .modal-app-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ed-text-primary); }
+.aw-grid-modal .modal-app-label { font-family: "Plus Jakarta Sans", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.2px; color: var(--ed-text-primary); }
+#ownerGridBtn[hidden] { display: none; }
