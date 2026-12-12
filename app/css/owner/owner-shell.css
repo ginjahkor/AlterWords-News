@@ -157,3 +157,10 @@
    (browsers without backdrop blur showed the list through it). Same colours as the home page's grid. */
 .aw-grid-modal { background: rgba(10, 10, 12, 0.32); }
 .aw-grid-modal .modal-dialog { background: linear-gradient(var(--modal-dialog-bg), var(--modal-dialog-bg)), var(--x-bg-primary); }
+
+/* Grid pop-up (Dec 12): no ring on the pop-up itself; item rings only for keyboard use; no empty space under
+   the rows on phones (the dialog is as tall as its items). */
+.aw-grid-modal .modal-dialog { min-height: 0; }
+.aw-grid-modal .modal-dialog:focus { outline: none; }
+.aw-grid-modal .modal-app-item:focus { outline: none; }
+.aw-grid-modal .modal-app-item:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }

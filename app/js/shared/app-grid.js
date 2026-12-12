@@ -39,8 +39,10 @@ export function openAppGrid() {
   const m = ensureModal();
   m.classList.add('active');
   m.setAttribute('aria-hidden', 'false');
-  const first = m.querySelector('.modal-app-item');
-  if (first) first.focus({ preventScroll: true });
+  // Focus the pop-up itself, not the first item (Tutorial), so a phone shows no focus box. Keyboard users
+  // tab on from here; the ring shows only for keyboard use (:focus-visible).
+  const dlg = m.querySelector('.modal-dialog');
+  if (dlg) { dlg.setAttribute('tabindex', '-1'); dlg.focus({ preventScroll: true }); }
 }
 
 export function gridButtonHTML() {

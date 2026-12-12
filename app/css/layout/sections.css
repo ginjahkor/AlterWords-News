@@ -240,7 +240,7 @@
 .modal-dialog {
   position: relative;
   width: min(90vw, 440px);
-  min-height: 280px;
+  min-height: 0; /* Dec 12: as tall as its items, no empty space under the rows on phones */
   background-color: var(--modal-dialog-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -292,3 +292,6 @@
   min-height: 200px;
   /* Empty modal interior as requested */
 }
+
+/* Home grid (Dec 12): rings only for keyboard use. */
+.modal-app-item:focus:not(:focus-visible) { outline: none; box-shadow: none; }

@@ -1,4 +1,5 @@
 // One chat on its own page (/chat.html?c=<conversationId>&as=me|<agentId>). as=me: the person's own chat, with
+import { goBack } from '../shared/back.js?v=1';
 // the send box. as=<agentId>: one of the person's agents' chats, read only. The owner can read it and delete
 // a message, but never sends as the agent (the server has no such action). Refreshes every 20 seconds.
 import { onOwnerChange, ownerApi } from '../owner/owner-firebase.js?v=3';
@@ -19,9 +20,9 @@ let lastTop = '';
 
 const read = () => (mine ? ownerApi('myReadConversation', { conversationId }) : ownerApi('agentReadConversation', { agentId: as, conversationId }));
 
+// The shared back button: back along the site's own trail, else replace this page with the chat list.
 function backTo() {
-  if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) return window.history.back();
-  window.location.href = mine ? '/dashboard.html#chats' : `/agent-inbox.html?agent=${encodeURIComponent(as)}#chats`;
+  goBack(mine ? '/dashboard.html#chats' : `/agent-inbox.html?agent=${encodeURIComponent(as)}#chats`);
 }
 
 function seenHTML(r) {

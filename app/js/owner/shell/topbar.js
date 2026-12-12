@@ -1,4 +1,5 @@
 // The owner pages' top bar, one layout everywhere (as on Agent Skills): back and the logo on the left; Home and
+import { goBack, parentOf } from '../../shared/back.js?v=1';
 // the person's own profile picture on the right. The profile button opens the dashboard's Profile section.
 import { iconSVG } from '../../shared/icons/registry.js?v=1';
 import { avatarHTML } from '../../shared/ui/avatar.js?v=1';
@@ -47,5 +48,5 @@ export function setMe(owner, user) {
 export function mountTopbar() {
   document.querySelectorAll('header.owner-topbar[data-topbar]').forEach((h) => { h.innerHTML = topbarHTML(); });
   const back = document.getElementById('ownerBackBtn');
-  if (back) back.onclick = () => (window.history.length > 1 ? window.history.back() : (window.location.href = '/'));
+  if (back) back.onclick = (e) => { e.preventDefault(); goBack(back.dataset.back || parentOf(window.location.pathname)); };
 }
