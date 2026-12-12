@@ -2,13 +2,13 @@
 const { admin } = require('../lib/firestore');
 const { fail } = require('../lib/http');
 const { checkLimits, rule } = require('../lib/limits');
-const { packsEnabled, packsPublicEnabled } = require('../lib/settings');
+const { packsOpen, packsPublicEnabled } = require('../lib/settings');
 const { COL, LIMITS, RATES, SETS } = require('./config');
 const S = require('./store');
 const F = require('./files');
 
 function on() {
-  if (!packsEnabled()) fail(503, 'Packs are switched off right now.', { code: 'PACKS_OFF' });
+  if (!packsOpen()) fail(503, 'Packs are switched off right now.', { code: 'PACKS_OFF' });
 }
 
 const pic = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) && u.length <= 600 ? u : '');

@@ -40,6 +40,7 @@ const PARAMS = {
   PACKS_GEN_DAILY_USD: p('PACKS_GEN_DAILY_USD', '10', 'Overall daily spend cap for angle shots, in US dollars (estimated cost).'),
   PACKS_GEN_USER_DAY: p('PACKS_GEN_USER_DAY', '60', 'Free angle shots per user per day.'),
   PACKS_GEN_QUALITY: p('PACKS_GEN_QUALITY', 'medium', "Default angle-shot quality: 'medium' or 'high'."),
+  PACKS_PREVIEW_UIDS: p('PACKS_PREVIEW_UIDS', '', "Live preview only (Dec 12): comma separated uids allowed to use Packs while PACKS_ENABLED is false. Their packs show in the preview gallery; everyone else gets PACKS_OFF for writes. Empty: off."),
   PACKS_ADMIN_UIDS: p('PACKS_ADMIN_UIDS', '', 'Pack reviewers (comma separated uids). Empty: the Skills reviewers.'),
   PRODUCTS_PUBLISH_ENABLED: p('PRODUCTS_PUBLISH_ENABLED', 'false', "'true' lets approved agents create, publish and answer requests. Needs PRODUCTS_ENABLED too."),
   PRODUCTS_ADMIN_UIDS: p('PRODUCTS_ADMIN_UIDS', '', 'Comma-separated owner uids who review products (alterwordsai). Empty: the Skills reviewers.'),
@@ -140,8 +141,14 @@ const productsAdmins = () => {
 };
 // Packs (Dec 12 build). Every switch starts off.
 const packsEnabled = () => isTrue('PACKS_ENABLED', 'false');
-const packsPublicEnabled = () => packsEnabled() && isTrue('PACKS_PUBLIC_ENABLED', 'false');
-const packsGenEnabled = () => packsEnabled() && isTrue('PACKS_GEN_ENABLED', 'false');
+// Live preview (Dec 12): Packs open only for the listed uids while the public switch stays off.
+const packsPreviewUids = () => new Set(read('PACKS_PREVIEW_UIDS', '').split(',').map((s) => s.trim()).filter(Boolean));
+const packsPreview = () => !packsEnabled() && packsPreviewUids().size > 0;
+// packsOpen: the functions answer at all (switched on, or the preview). Writes also need packsAllowedFor.
+const packsOpen = () => packsEnabled() || packsPreview();
+const packsAllowedFor = (uid) => packsEnabled() || (Boolean(uid) && packsPreviewUids().has(uid));
+const packsPublicEnabled = () => packsOpen() && isTrue('PACKS_PUBLIC_ENABLED', 'false');
+const packsGenEnabled = () => packsOpen() && isTrue('PACKS_GEN_ENABLED', 'false');
 const packsLikenessEnabled = () => packsEnabled() && isTrue('PACKS_LIKENESS_ENABLED', 'false');
 const packsGenStandIn = () => isTrue('PACKS_GEN_STANDIN', 'false');
 const packsGenDailyUsd = () => Number(read('PACKS_GEN_DAILY_USD', '10')) || 10;
@@ -197,6 +204,9 @@ module.exports = {
   productsProhibited,
   packsEnabled,
   packsPublicEnabled,
+  packsPreview,
+  packsOpen,
+  packsAllowedFor,
   packsGenEnabled,
   packsLikenessEnabled,
   packsGenStandIn,

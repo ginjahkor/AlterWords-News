@@ -41,10 +41,12 @@ async function uploader(req, packId) {
     const t = await T.use(token);
     if (t.packId !== packId) fail(403, 'This upload ticket is for a different pack.', { code: 'WRONG_PACK' });
     const ownerUid = await S.agentOwnerUid(t.agentId);
+    if (!settings.packsAllowedFor(ownerUid)) fail(503, 'Packs are switched off right now.', { code: 'PACKS_OFF' });
     return { type: 'agent', agentId: t.agentId, ownerUid };
   }
   await verifyAppCheck(req);
   const o = await requireOwner(req);
+  if (!settings.packsAllowedFor(o.uid)) fail(503, 'Packs are switched off right now.', { code: 'PACKS_OFF' });
   return { type: 'person', uid: o.uid };
 }
 
@@ -61,8 +63,8 @@ function header(req, name, max = 400) {
 const packsApi = endpoint('packsApi', { corsMode: 'any', methods: ['GET', 'POST'], region: 'africa-south1', raw: true, memory: '1GiB', timeoutSeconds: 180, maxInstances: 5, secrets: [WAKE_SECRET_KEY] }, async (req, res) => {
   const path = String(req.path || '').replace(/\/+$/, '').replace(/^\/packs-api/, '');
   const q = req.query || {};
-  if (path === '/status') return res.status(200).json({ ok: true, enabled: settings.packsEnabled(), public: settings.packsPublicEnabled(), generation: settings.packsGenEnabled(), likeness: settings.packsLikenessEnabled(), kinds: KINDS, sets: SETS });
-  if (!settings.packsEnabled()) fail(404, 'Packs are not open yet.', { code: 'PACKS_OFF' });
+  if (path === '/status') return res.status(200).json({ ok: true, enabled: settings.packsOpen(), preview: settings.packsPreview(), public: settings.packsPublicEnabled(), generation: settings.packsGenEnabled(), likeness: settings.packsLikenessEnabled(), kinds: KINDS, sets: SETS });
+  if (!settings.packsOpen()) fail(404, 'Packs are not open yet.', { code: 'PACKS_OFF' });
 
   if (path === '/file') {
     await checkLimits([rule('packs_file_ip', clientIp(req), RATES.fileIpMinute)]);

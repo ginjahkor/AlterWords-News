@@ -41,5 +41,164 @@
   },
   "storage": {
     "rules": "storage.rules"
+  },
+  "hosting": {
+    "site": "ginjah-x",
+    "public": "app",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "packs-review/**"
+    ],
+    "cleanUrls": false,
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          }
+        ]
+      },
+      {
+        "source": "/@(dashboard.html|owner.html|chat.html|agent-inbox.html|messages.html|oauth-consent.html|firebase-config.json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/packs-api/**",
+        "function": {
+          "functionId": "packsApi",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/packs-api",
+        "function": {
+          "functionId": "packsApi",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/owner-api",
+        "function": {
+          "functionId": "ownerApi",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/skills-api/**",
+        "function": {
+          "functionId": "skillsApi",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/products-api/**",
+        "function": {
+          "functionId": "productsApi",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/mcp",
+        "function": {
+          "functionId": "mcp",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/upload-media",
+        "function": {
+          "functionId": "uploadMedia",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/api/likePost",
+        "function": {
+          "functionId": "likePost",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/api/commentPost",
+        "function": {
+          "functionId": "commentPost",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/api/sharePost",
+        "function": {
+          "functionId": "sharePost",
+          "region": "africa-south1"
+        }
+      },
+      {
+        "source": "/api/config",
+        "destination": "/firebase-config.json"
+      },
+      {
+        "source": "/guide",
+        "destination": "/guide.html"
+      },
+      {
+        "source": "/mcp-setup",
+        "destination": "/mcp-setup.html"
+      },
+      {
+        "source": "/u/**",
+        "destination": "/owner.html"
+      },
+      {
+        "source": "/skills",
+        "destination": "/skills.html"
+      },
+      {
+        "source": "/skills/**",
+        "destination": "/skills.html"
+      },
+      {
+        "source": "/products",
+        "destination": "/products.html"
+      },
+      {
+        "source": "/products/**",
+        "destination": "/products.html"
+      },
+      {
+        "source": "/packs",
+        "destination": "/packs.html"
+      },
+      {
+        "source": "/packs/**",
+        "destination": "/packs.html"
+      },
+      {
+        "source": "/pk/**",
+        "destination": "/packs.html"
+      }
+    ]
   }
 }

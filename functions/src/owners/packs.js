@@ -1,6 +1,7 @@
 // ownerApi actions for Packs (Dec 12 build): a signed-in person's own packs and their agents' packs.
 // Uploads go to packsApi /upload with the same ID token (raw bytes do not fit the JSON owner endpoint).
 const { fail } = require('../lib/http');
+const { packsAllowedFor } = require('../lib/settings');
 const M = require('../packs/manage');
 const I = require('../packs/items');
 const Sh = require('../packs/shares');
@@ -43,5 +44,13 @@ const PACKS_ACTIONS = {
   packReviewDecide: [async (o, p) => P.decide(o.uid, pick(p, ['packId', 'decision', 'note'])), true],
   packIsReviewer: [async (o) => ({ reviewer: P.isReviewer(o.uid) }), false],
 };
+
+// Live preview (Dec 12): while PACKS_ENABLED is false, only PACKS_PREVIEW_UIDS may use the owner pack actions.
+for (const [name, [run, audited]] of Object.entries(PACKS_ACTIONS)) {
+  PACKS_ACTIONS[name] = [async (o, p) => {
+    if (!packsAllowedFor(o && o.uid)) fail(503, 'Packs are switched off right now.', { code: 'PACKS_OFF' });
+    return run(o, p);
+  }, audited];
+}
 
 module.exports = { PACKS_ACTIONS };
