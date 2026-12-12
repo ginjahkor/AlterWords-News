@@ -1,14 +1,15 @@
 // /packs/edit/<id>: the pack editor. Details and identity, public or private, uploads for every set (with labels
-// and tags), the file list (label, tags, cover, delete), 3D tools (browser-made angle shots and turntable) and
-// angle sheets made from your pictures (reviewed on /packs/review/<id>/<sheet>).
+// and tags), the file list (label, tags, cover, delete), 3D tools (browser-made reference shots and turntable)
+// and reference shots from sheet templates (reviewed on /packs/review/<id>/<sheet>). Dec 12: one section at a
+// time under the dashboard-style icon bar; Share keys is its own page with the same bar.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList } from './packs-api.js?v=1';
-import { itemTile, setTabs, previewItem, openDialog, closeDialog, model3dText } from './items-ui.js?v=1';
-import { signInFirst } from './mine.js?v=1';
+import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList, avatarHTML, AI_NOTE, packBarHTML, PACK_SECTIONS } from './packs-api.js?v=2';
+import { wireIconBar, setActive } from '../shared/ui/icon-bar.js?v=1';
+import { itemTile, setTabs, previewItem, openDialog, closeDialog, model3dText } from './items-ui.js?v=2';
+import { signInFirst } from './mine.js?v=2';
 
 const UPLOAD_SETS = ['images', 'video', 'voice', 'audio', '3d'];
-const SHOT_NAMES = { front: 'Front', three_quarter_left: '3/4 left', side_left: 'Side left', back: 'Back', three_quarter_right: '3/4 right', headshot: 'Headshot', full_body: 'Full body' };
 
 export async function render(ctx) {
   const { view, user, route } = ctx;
@@ -37,20 +38,25 @@ function draw(ctx, data) {
   let items = data.items;
   let set = '';
   const id = pack.identity || {};
+  const active = PACK_SECTIONS.some((x) => x.id === location.hash.slice(1) && x.id !== 'keys') ? location.hash.slice(1) : 'details';
   const canPublic = pack.origin !== 'likeness' && status.public !== false;
   document.title = `Edit ${pack.name} · Packs · AltarWord`;
   view.innerHTML = `
-    <a class="pk-back" href="/packs/mine">${iconSVG('back', 16)} Your packs</a>
-    <section class="pk-hero" style="padding-top:4px">
-      <p class="pk-eyebrow">Edit pack</p>
-      <h1 class="pk-title" id="pkTitle">${esc(pack.name)}</h1>
-      <div class="pk-row">
-        <a class="owner-btn" href="/pk/${pack.packId}">${iconSVG('eye', 16)} View page</a>
-        <a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>
-        <span class="pk-meter">${pack.itemCount} ${pack.itemCount === 1 ? "file" : "files"} · ${bytesText(pack.bytes)}</span>
+    <a class="pk-back" href="/packs/mine" data-back="/packs/mine">${iconSVG('back', 16)} Back</a>
+    <section class="pk-hero pk-hero-row" style="padding-top:4px">
+      ${avatarHTML(pack, 'lg')}
+      <div style="min-width:0">
+        <p class="pk-eyebrow">Your pack · ${pack.visibility === 'public' ? 'Public' : 'Private'}</p>
+        <h1 class="pk-title" id="pkTitle">${esc(pack.name)}</h1>
+        <div class="pk-row">
+          <a class="owner-btn" href="/pk/${pack.packId}">${iconSVG('eye', 16)} View page</a>
+          <span class="pk-meter">${pack.itemCount} ${pack.itemCount === 1 ? 'file' : 'files'} · ${bytesText(pack.bytes)}</span>
+        </div>
       </div>
     </section>
+    <div class="aw-ibar-dock pk-bar-dock">${packBarHTML(active)}</div>
 
+    <div class="pk-sec" data-sec="access" hidden>
     <section class="pk-panel">
       <h2>${iconSVG('lock', 18)} Who can see it</h2>
       <div class="pk-row" role="group" aria-label="Visibility">
@@ -61,6 +67,8 @@ function draw(ctx, data) {
       <label class="pk-switch" style="margin-top:10px"><input type="checkbox" id="pkAgentsRead" ${pack.agentsCanRead !== false ? 'checked' : ''} ${level(pack) ? '' : 'disabled'} /> My own agents can read this pack</label>
     </section>
 
+    </div>
+    <div class="pk-sec" data-sec="details" hidden>
     <form class="pk-panel" id="pkDetails">
       <h2>${iconSVG('packs', 18)} Details and identity</h2>
       <div class="pk-two">
@@ -82,7 +90,8 @@ function draw(ctx, data) {
       <div class="pk-row" style="margin-top:10px"><button type="button" class="pk-icon-btn" id="pkAddTrait">${iconSVG('plus', 14)} Add trait</button></div>
       <div class="pk-row" style="margin-top:14px"><button type="submit" class="owner-btn owner-btn-primary" id="pkSave">Save details</button></div>
     </form>
-
+    </div>
+    <div class="pk-sec" data-sec="add" hidden>
     <section class="pk-panel">
       <h2>${iconSVG('upload', 18)} Add files</h2>
       <p class="pk-hint">Pictures, video, voice, audio and 3D (GLB, glTF, OBJ, FBX, STL, USDZ). Up to 80 photos per pack. The type is checked from the file itself.</p>
@@ -95,18 +104,31 @@ function draw(ctx, data) {
       <ul class="pk-uploads" id="pkUploads"></ul>
     </section>
 
+    </div>
+    <div class="pk-sec" data-sec="shots" hidden>
     <section class="pk-panel" id="pkGenPanel">
-      <h2>${iconSVG('angles', 18)} Angle shots</h2>
-      <p class="pk-hint" id="pkGenHint">Pick one to four pictures below as sources, then make an angle sheet. You keep, redo or throw away each shot.</p>
-      <div class="pk-row" style="margin-top:8px">
-        <select class="pk-input pk-select" id="pkQuality" aria-label="Quality"><option value="medium">Medium quality</option><option value="high">High quality</option></select>
-        <button type="button" class="owner-btn owner-btn-primary" id="pkStartSheet" disabled>Make angle sheet</button>
+      <h2>${iconSVG('refshots', 18)} Reference shots</h2>
+      <p class="pk-hint">Pick one or more sheet templates. The pictures are made from this pack's own pictures and its description and traits, so there is nothing else to fill in. The face is made first and every other shot copies it. You keep, redo or delete each shot.</p>
+      <p class="pk-ai-note">${iconSVG('sparkle', 14)} ${AI_NOTE}</p>
+      <div class="pk-tpls" id="pkTpls" role="group" aria-label="Sheet templates"><div class="pk-line" style="width:60%"></div><div class="pk-line" style="width:80%"></div></div>
+      <details class="pk-more" style="margin-top:10px"><summary>More options</summary>
+        <div class="pk-two">
+          <div><label class="pk-label" for="pkNote">One line for the model (optional)</label><input class="pk-input" id="pkNote" maxlength="300" placeholder="Holding a red delivery bag" /></div>
+          <div><label class="pk-label" for="pkQuality">Quality</label><select class="pk-input pk-select" id="pkQuality"><option value="medium">Medium</option><option value="high">High</option></select></div>
+        </div>
+        <div id="pkOrderWrap" hidden><label class="pk-label" for="pkOrder">Panel order</label><select class="pk-input pk-select" id="pkOrder"></select></div>
+        <p class="pk-hint" id="pkGenHint">Source pictures: the cover and up to two more of your pictures. To choose others, tick up to four in Files.</p>
+      </details>
+      <div class="pk-row" style="margin-top:12px">
+        <button type="button" class="owner-btn owner-btn-primary" id="pkStartSheet">Make reference shots</button>
+        <span class="pk-meter" id="pkShotCount"></span>
       </div>
-      <div class="pk-row" id="pkShotPick" style="margin-top:10px">${Object.entries(SHOT_NAMES).map(([k, l]) => `<label class="pk-switch"><input type="checkbox" value="${k}" checked /> ${l}</label>`).join('')}</div>
+      <h3 class="pk-h3">Sheets</h3>
       <ul class="pk-keys" id="pkSheets"></ul>
     </section>
-
-    <h2 class="pk-h2">${iconSVG('packs', 18)} Files</h2>
+    </div>
+    <div class="pk-sec" data-sec="files" hidden>
+    <h2 class="pk-h2">${iconSVG('folder', 18)} Files</h2>
     <div class="pk-tabs" id="pkSets"></div>
     <div class="pk-items" id="pkItems"></div>
 
@@ -114,9 +136,24 @@ function draw(ctx, data) {
       <h2 class="pk-danger">${iconSVG('trash', 18)} Delete pack</h2>
       <p class="pk-hint">Deletes the pack, every file in it and every share key. This can't be undone.</p>
       <div class="pk-row" style="margin-top:10px"><button type="button" class="owner-btn owner-btn-danger" id="pkDelete" ${pack.yourAccess === 'manage' ? '' : 'disabled'}>Delete this pack</button></div>
-    </section>`;
+    </section>
+    </div>`;
+  wireSections();
 
   const $ = (s) => view.querySelector(s);
+  function wireSections() {
+    const show = (sec) => {
+      view.querySelectorAll('.pk-sec').forEach((x) => { x.hidden = x.dataset.sec !== sec; });
+      setActive(view.querySelector('.pk-bar-dock .aw-ibar'), sec, 'sec');
+      if (location.hash.slice(1) !== sec) history.replaceState(history.state, '', `#${sec}`);
+    };
+    wireIconBar(view.querySelector('.pk-bar-dock .aw-ibar'), (sec) => {
+      if (sec === 'keys') { location.href = `/packs/keys/${pack.packId}`; return; }
+      show(sec);
+      window.scrollTo({ top: 0 });
+    }, 'sec');
+    show(active);
+  }
   const sources = new Set();
   let upSet = 'images';
 
@@ -134,8 +171,8 @@ function draw(ctx, data) {
         <button type="button" class="pk-icon-btn pk-danger" data-del="${it.itemId}" aria-label="Delete">${iconSVG('trash', 14)}</button>
       </div>`,
     })).join('') || '<p class="owner-muted pk-empty">No files yet. Add some above.</p>';
-    $('#pkStartSheet').disabled = !sources.size;
-    $('#pkGenHint').textContent = sources.size ? `${sources.size} source picture${sources.size > 1 ? 's' : ''} picked (up to 4).` : 'Pick one to four pictures below as sources (tick them), then make an angle sheet. You keep, redo or throw away each shot.';
+    const hint = $('#pkGenHint');
+    if (hint) hint.textContent = sources.size ? `Source pictures: the ${sources.size} you ticked in Files (up to 4).` : 'Source pictures: the cover and up to two more of your pictures. To choose others, tick up to four in Files.';
   }
   async function reload() {
     const out = await act('packGet', { packId: pack.packId });
@@ -144,17 +181,46 @@ function draw(ctx, data) {
     drawItems();
     drawSheets();
   }
+  let tpls = [];
+  const picked = new Set();
+  async function drawTemplates() {
+    try { const out = await act('packTemplates'); tpls = out.templates || []; if (!picked.size) picked.add(out.defaultTemplateId); } catch (e) { $('#pkTpls').innerHTML = `<p class="pk-hint pk-danger">${esc(e.message)}</p>`; return; }
+    $('#pkTpls').innerHTML = tpls.map((t) => `<label class="pk-tpl${picked.has(t.id) ? ' on' : ''}">
+      <input type="checkbox" value="${esc(t.id)}" ${picked.has(t.id) ? 'checked' : ''} />
+      <span class="pk-tpl-strip" aria-hidden="true">${t.panels.slice(0, 8).map((q) => `<i class="pk-tpl-p pk-f-${q.framing}${q.crop ? ' pk-f-headless' : ''}"></i>`).join('')}</span>
+      <span class="pk-tpl-body"><b>${esc(t.name)}${t.isDefault ? ' <em class="pk-tag">Default</em>' : ''}</b><span>${esc(t.summary)}</span>
+      <span class="pk-tpl-meta">${t.shots} ${t.shots === 1 ? 'shot' : 'shots'} · suits ${t.suits.map((m) => esc(m[0].toUpperCase() + m.slice(1))).join(', ')}</span></span></label>`).join('');
+    countShots();
+  }
+  function countShots() {
+    const n = tpls.filter((t) => picked.has(t.id)).reduce((a, t) => a + t.shots, 0);
+    $('#pkShotCount').textContent = n ? `Uses ${n} of your free shots` : 'Pick a template';
+    $('#pkStartSheet').disabled = !n;
+    const one = picked.size === 1 ? tpls.find((t) => picked.has(t.id)) : null;
+    const opts = one ? one.orderOptions : [];
+    $('#pkOrderWrap').hidden = !opts.length;
+    $('#pkOrder').innerHTML = `<option value="">As the template sets it</option>${opts.map((o) => `<option value="${esc(o)}">${esc(o.replace(/_/g, ' '))}</option>`).join('')}`;
+  }
+  $('#pkTpls').addEventListener('change', (e) => {
+    const c = e.target.closest('input[type=checkbox]');
+    if (!c) return;
+    if (c.checked) { if (picked.size >= 6) { c.checked = false; return toast('Pick up to six templates in one run.', true); } picked.add(c.value); } else picked.delete(c.value);
+    c.closest('.pk-tpl').classList.toggle('on', c.checked);
+    countShots();
+  });
   async function drawSheets() {
     let usage = null;
     let sheets = [];
     try { usage = await act('packUsage'); } catch (_) {}
     try { sheets = (await act('packSheets', { packId: pack.packId })).sheets || []; } catch (_) {}
-    const u = usage ? `${usage.used} of ${usage.cap} free shots used today${usage.standIn ? ' · stand-in pictures until the image key is added' : ''}${usage.on === false ? ' · angle shots are switched off' : ''}` : '';
-    $('#pkSheets').innerHTML = (u ? `<li class="pk-meter">${esc(u)}</li>` : '') + sheets.map((s) => `<li class="pk-key"><span>${iconSVG('angles', 14)} Sheet ${esc(s.sheetId.slice(-6))} · ${esc(s.status)} · ${s.shots.length} shots · ${esc(s.quality || '')}</span><a class="pk-icon-btn" href="/packs/review/${pack.packId}/${s.sheetId}">Review</a></li>`).join('');
-    if (usage && usage.on === false) $('#pkStartSheet').title = 'Angle shots are switched off on this site.';
+    const u = usage ? `${usage.used} of ${usage.cap} free shots used today${usage.standIn ? ' · stand-in pictures until the image model has credit' : ''}${usage.on === false ? ' · reference shots are switched off' : ''}` : '';
+    const st = { running: 'Making', done: 'Done', cancelled: 'Cancelled' };
+    $('#pkSheets').innerHTML = (u ? `<li class="pk-meter">${esc(u)}</li>` : '') + (sheets.map((s) => `<li class="pk-key"><span>${iconSVG('refshots', 14)} ${esc(s.templateName || 'Sheet')} · ${esc(st[s.status] || s.status)} · ${s.shots.length} ${s.shots.length === 1 ? 'shot' : 'shots'}${s.shots.some((x) => x.flagged) ? ' · check flagged one' : ''}</span><a class="pk-icon-btn" href="/packs/review/${pack.packId}/${s.sheetId}">Review</a></li>`).join('') || '<li class="pk-hint">No sheets yet.</li>');
+    if (usage && usage.on === false) $('#pkStartSheet').title = 'Reference shots are switched off on this site.';
   }
   drawItems();
   drawSheets();
+  drawTemplates();
 
   // Visibility and agents.
   view.querySelectorAll('[data-vis]').forEach((b) => b.addEventListener('click', async () => {
@@ -297,13 +363,13 @@ function draw(ctx, data) {
     });
   }
 
-  // 3D: view, then make angle shots (saved to Angles) and a turntable video (saved to Video) in the browser.
+  // 3D: view, then make reference shots (saved to Reference shots) and a turntable video (saved to Video) in the browser.
   async function threeTools(it) {
     const box = openDialog(`<h3 style="margin:0 0 8px">${iconSVG('cube', 18)} ${esc(it.label || '3D model')}</h3>
       <div class="pk-viewer" id="pk3v"></div>
       <p class="pk-hint" id="pk3s"></p>
       <div class="pk-row" style="margin-top:10px">
-        <button type="button" class="owner-btn owner-btn-primary" id="pk3a" disabled>${iconSVG('angles', 16)} Make 8 angle shots</button>
+        <button type="button" class="owner-btn owner-btn-primary" id="pk3a" disabled>${iconSVG('refshots', 16)} Make 8 reference shots</button>
         <button type="button" class="owner-btn" id="pk3t" disabled>${iconSVG('video', 16)} Make turntable video</button>
       </div>
       <p class="pk-meter" id="pk3p"></p>
@@ -330,9 +396,9 @@ function draw(ctx, data) {
       for (const s of shots) {
         prog.textContent = `Saving ${++n} of ${shots.length}`;
         const file = new File([s.blob], `${s.shot}.jpg`, { type: 'image/jpeg' });
-        await uploadFile(pack.packId, file, { set: 'angles', label: `${it.label || '3D'} · ${s.shot.replace(/_/g, ' ')}`, tags: ['render', s.shot], source: 'rendered', shot: s.shot, fromItemId: it.itemId });
+        await uploadFile(pack.packId, file, { set: 'angles', label: `${it.label || '3D'} · ${s.shot.replace(/_/g, ' ')}`, tags: ['render', 'reference-shot', '3d-render', s.shot.replace(/_/g, '-')], source: 'rendered', shot: s.shot, fromItemId: it.itemId });
       }
-      prog.textContent = `Saved ${shots.length} angle shots to Angles.`;
+      prog.textContent = `Saved ${shots.length} shots to Reference shots.`;
       await reload();
     });
     box.querySelector('#pk3t').onclick = (ev) => withBusy(ev.currentTarget, async () => {
@@ -348,16 +414,19 @@ function draw(ctx, data) {
     });
   }
 
-  // Angle sheet from source pictures.
+  // Reference shots from the picked templates.
   $('#pkStartSheet').onclick = (ev) => withBusy(ev.currentTarget, async () => {
-    const shots = [...view.querySelectorAll('#pkShotPick input:checked')].map((x) => x.value);
-    if (!shots.length) return toast('Pick at least one shot.', true);
+    const templateIds = [...picked];
+    if (!templateIds.length) return toast('Pick at least one template.', true);
+    const body = { packId: pack.packId, templateIds, quality: $('#pkQuality').value };
+    if (sources.size) body.sourceItemIds = [...sources];
+    if ($('#pkNote').value.trim()) body.note = $('#pkNote').value.trim();
+    if (templateIds.length === 1 && $('#pkOrder').value) body.order = $('#pkOrder').value;
     try {
-      const out = await act('packSheetStart', { packId: pack.packId, sourceItemIds: [...sources], shots, quality: $('#pkQuality').value });
-      location.href = `/packs/review/${pack.packId}/${out.sheetId}`;
+      const out = await act('packSheetStart', body);
+      location.href = `/packs/review/${pack.packId}/${out.sheets[0].sheetId}${out.sheets.length > 1 ? `?run=${out.runId}` : ''}`;
     } catch (err) { toast(err.message, true); }
   });
-
   $('#pkDelete').onclick = async () => {
     const typed = prompt(`Type the pack name to delete it: ${pack.name}`);
     if (typed === null) return;

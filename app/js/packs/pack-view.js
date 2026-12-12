@@ -3,8 +3,8 @@
 // whole set, files by tag, or everything, and get signed links that last 60 minutes.
 import { esc, copyText } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { packsGet, packsPost, act, coverHTML, ownerLine, toast } from './packs-api.js?v=1';
-import { itemTile, setTabs, previewItem } from './items-ui.js?v=1';
+import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=2';
+import { itemTile, setTabs, previewItem } from './items-ui.js?v=2';
 
 export async function render({ view, user, route }) {
   const key = new URLSearchParams(location.search).get('key') || '';
@@ -48,11 +48,11 @@ export async function render({ view, user, route }) {
   let set = '';
   const picked = new Set();
   view.innerHTML = `
-    <a class="pk-back" href="${canEdit ? '/packs/mine' : '/packs'}">${iconSVG('back', 16)} ${canEdit ? 'Your packs' : 'Packs'}</a>
+    <a class="pk-back" href="${canEdit ? '/packs/mine' : '/packs'}" data-back="${canEdit ? '/packs/mine' : '/packs'}">${iconSVG('back', 16)} Back</a>
     <section class="pk-head">
-      ${coverHTML(pack)}
+      ${avatarHTML(pack, 'lg')}
       <div>
-        <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
+        <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey && !canEdit ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
         <h1 class="pk-title">${esc(pack.name)}</h1>
         <p class="pk-lead">${esc(pack.summary)}</p>
         <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "file" : "files"}</span></div>
@@ -65,6 +65,7 @@ export async function render({ view, user, route }) {
       </div>
     </section>
     ${rows.length ? `<h2 class="pk-h2">Identity</h2><dl class="pk-identity">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${worksWithHTML()}
     <h2 class="pk-h2">${iconSVG('packs', 18)} References</h2>
     <div class="pk-tabs" id="pkSets"></div>
     <div class="pk-items" id="pkItems"></div>

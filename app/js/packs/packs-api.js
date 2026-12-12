@@ -76,8 +76,8 @@ export async function uploadThumb(packId, itemId, blob) {
   return b;
 }
 
-export const SET_ICON = { images: 'image', angles: 'angles', video: 'video', voice: 'voice', audio: 'audio', '3d': 'cube' };
-export const SET_LABEL = { images: 'Images', angles: 'Angles', video: 'Video', voice: 'Voice', audio: 'Audio', '3d': '3D' };
+export const SET_ICON = { images: 'image', angles: 'refshots', video: 'video', voice: 'voice', audio: 'audio', '3d': 'cube' };
+export const SET_LABEL = { images: 'Images', angles: 'Reference shots', video: 'Video', voice: 'Voice', audio: 'Audio', '3d': '3D' };
 export const SET_ACCEPT = {
   images: 'image/jpeg,image/png,image/webp',
   video: 'video/mp4,video/webm,video/quicktime',
@@ -96,9 +96,22 @@ export function bytesText(n) {
 
 export const packPath = (p) => `/pk/${p.packId || p}`;
 
-export function coverHTML(p, cls = 'pk-cover') {
+// Every pack shows as a profile: a circle avatar (Dec 12). size: 'sm' | 'md' | 'lg'.
+export function avatarHTML(p, size = 'md') {
+  const cls = `pk-avatar pk-avatar-${size}`;
   if (p.coverUrl) return `<img class="${cls}" src="${esc(p.coverUrl)}" alt="" loading="lazy" />`;
-  return `<div class="${cls} pk-cover-blank" aria-hidden="true">${iconSVG('packs', 36)}</div>`;
+  return `<span class="${cls} pk-avatar-blank" aria-hidden="true">${iconSVG(p.has3d || (p.counts && p.counts['3d']) ? 'cube' : 'packs', size === 'lg' ? 40 : 26)}</span>`;
+}
+export const coverHTML = (p) => avatarHTML(p, 'md');
+
+// The quiet line about AI pictures (Dec 12).
+export const AI_NOTE = 'Reference shots are made by AI. They can get details wrong and get better over time. Check each one before you keep it.';
+
+// "Works with": plain-text names only. No logos and no partner claims until each brand's rules allow it.
+export const WORKS_WITH = ['Seedance', 'Kling', 'Veo', 'Runway', 'Higgsfield', 'HeyGen'];
+export function worksWithHTML() {
+  const names = WORKS_WITH.map((n) => `<span>${n}</span>`).join('');
+  return `<div class="pk-works" aria-label="Packs work with video models such as ${WORKS_WITH.join(', ')}"><span class="pk-works-k">Works with</span><div class="pk-works-track"><div class="pk-works-run">${names}${names}</div></div></div>`;
 }
 
 export function ownerLine(o) {
@@ -113,7 +126,7 @@ export function cardHTML(p, { href } = {}) {
   const vis = p.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '';
   const like = p.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : '';
   return `<a class="pk-card" href="${esc(href || packPath(p))}" data-id="${esc(p.packId)}">
-    ${coverHTML(p)}
+    <div class="pk-card-av">${avatarHTML(p, 'md')}</div>
     <div class="pk-card-body">
       <div class="pk-card-top"><span class="pk-kind">Character</span>${vis}${like}</div>
       <h3 class="pk-card-title">${esc(p.name)}</h3>
@@ -123,7 +136,7 @@ export function cardHTML(p, { href } = {}) {
   </a>`;
 }
 
-export const skeletonCards = (n = 6) => Array.from({ length: n }, () => '<div class="pk-card pk-skel" aria-hidden="true"><div class="pk-cover"></div><div class="pk-card-body"><div class="pk-line"></div><div class="pk-line pk-line-short"></div></div></div>').join('');
+export const skeletonCards = (n = 6) => Array.from({ length: n }, () => '<div class="pk-card pk-skel" aria-hidden="true"><div class="pk-card-av"><span class="pk-avatar pk-avatar-md"></span></div><div class="pk-card-body"><div class="pk-line"></div><div class="pk-line pk-line-short"></div></div></div>').join('');
 
 export function toast(msg, bad = false) {
   let t = document.getElementById('pkToast');
@@ -142,3 +155,17 @@ export function toast(msg, bad = false) {
 }
 
 export const tagList = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+
+// The owner page's icon bar (Dec 12), the same bar as the dashboard: icons only, the active one named.
+export const PACK_SECTIONS = [
+  { id: 'details', icon: 'edit', label: 'Details' },
+  { id: 'access', icon: 'lock', label: 'Who can see it' },
+  { id: 'add', icon: 'upload', label: 'Add files' },
+  { id: 'shots', icon: 'refshots', label: 'Reference shots' },
+  { id: 'files', icon: 'folder', label: 'Files' },
+  { id: 'keys', icon: 'key', label: 'Share keys' },
+];
+export function packBarHTML(active) {
+  const btns = PACK_SECTIONS.map((it) => `<button type="button" class="aw-ibar-item" role="tab" data-sec="${it.id}" aria-selected="${it.id === active}" aria-label="${it.label}" title="${it.label}"><span class="aw-ibar-ico">${iconSVG(it.icon, 20)}</span><span class="aw-ibar-label">${it.label}</span></button>`).join('');
+  return `<nav class="aw-ibar aw-ibar-sticky" role="tablist" aria-label="Pack sections">${btns}</nav>`;
+}

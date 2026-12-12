@@ -3,7 +3,8 @@ import { applyStoredTheme } from '../owner/owner-ui.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=3';
 import { mountTopbar, setMe } from '../owner/shell/topbar.js?v=1';
 import { onOwnerChange } from '../owner/owner-firebase.js?v=3';
-import { packsStatus } from './packs-api.js?v=1';
+import { packsStatus, skeletonCards } from './packs-api.js?v=2';
+import { wireBack } from '../shared/back.js?v=1';
 import { openSignIn } from '../owner/sign-in-modal.js?v=2';
 
 document.addEventListener('click', (e) => { if (e.target.closest('[data-signin]')) openSignIn({ message: 'Sign in to make and manage packs.' }); });
@@ -29,32 +30,44 @@ let user = null;
 let started = false;
 const view = document.getElementById('pkView');
 
+// A skeleton shaped like the screen, drawn at once (Dec 12), so nothing is blank while sign-in and the Packs
+// status load. Both load at the same time.
+function skeleton(page) {
+  const line = (w) => `<div class="pk-line" style="width:${w}"></div>`;
+  const head = `<section class="pk-hero pk-skel" aria-hidden="true"><div class="pk-avatar pk-avatar-lg"></div>${line('40%')}${line('70%')}</section>`;
+  if (page === 'gallery' || page === 'mine') return `${head}<div class="pk-grid">${skeletonCards(6)}</div>`;
+  const bar = `<div class="aw-ibar pk-skel" aria-hidden="true">${'<span class="aw-ibar-item"><span class="aw-ibar-ico pk-line" style="width:20px;height:20px"></span></span>'.repeat(5)}</div>`;
+  const tiles = `<div class="pk-items pk-skel" aria-hidden="true">${'<div class="pk-item"><div class="pk-thumb"></div></div>'.repeat(6)}</div>`;
+  return `${head}${page === 'review' ? '' : bar}${tiles}`;
+}
+
+const r = route();
+view.innerHTML = `<div class="pk-loading" aria-busy="true" aria-label="Loading">${skeleton(r.page)}</div>`;
+const statusP = packsStatus();
+const userP = new Promise((res) => onOwnerChange((u) => { user = u; setMe(null, u); res(u); }));
+
 async function start() {
-  const status = await packsStatus();
+  const [status] = await Promise.all([statusP, userP]);
   if (!status.enabled) {
+    view.innerHTML = '';
     document.getElementById('pkOff').hidden = false;
     return;
   }
-  const r = route();
   const ctx = { view, user, status, route: r };
   const mods = {
-    gallery: () => import('./gallery.js?v=1'),
-    mine: () => import('./mine.js?v=1'),
-    pack: () => import('./pack-view.js?v=1'),
-    edit: () => import('./editor.js?v=1'),
-    review: () => import('./review.js?v=1'),
-    keys: () => import('./share-keys.js?v=1'),
+    gallery: () => import('./gallery.js?v=2'),
+    mine: () => import('./mine.js?v=2'),
+    pack: () => import('./pack-view.js?v=2'),
+    edit: () => import('./editor.js?v=2'),
+    review: () => import('./review.js?v=2'),
+    keys: () => import('./share-keys.js?v=2'),
   };
   const mod = await mods[r.page]();
   await mod.render(ctx);
+  wireBack(view);
 }
 
-// Signed-in screens wait for the sign-in state once; public screens render right away and do not re-render.
-onOwnerChange((u) => {
-  user = u;
-  setMe(null, u);
-  if (!started) {
-    started = true;
-    start().catch((e) => { view.innerHTML = `<p class="owner-muted pk-empty">${String(e.message || e).replace(/</g, '&lt;')}</p>`; });
-  }
-});
+if (!started) {
+  started = true;
+  start().catch((e) => { view.innerHTML = `<p class="owner-muted pk-empty">${String(e.message || e).replace(/</g, '&lt;')}</p>`; });
+}

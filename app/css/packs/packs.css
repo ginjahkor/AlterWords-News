@@ -125,3 +125,68 @@
 .pk-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .pk-toast-bad { background: var(--x-danger, #b3261e); color: #fff; }
 .pk-viewer a, .pk-modal a, #pkView a.pk-link { color: var(--x-text-primary); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Dec 12 fixes ---------- */
+/* Circle avatars: every place a pack shows. */
+.pk-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; object-fit: cover; background: var(--x-bg-hover); color: var(--x-text-secondary); border: 1px solid var(--x-border); overflow: hidden; }
+.pk-avatar-sm { width: 36px; height: 36px; }
+.pk-avatar-md { width: 88px; height: 88px; }
+.pk-avatar-lg { width: 112px; height: 112px; }
+@media (max-width: 430px) { .pk-avatar-md { width: 72px; height: 72px; } .pk-avatar-lg { width: 88px; height: 88px; } }
+.pk-skel .pk-avatar, .pk-skel .pk-thumb { background: var(--x-bg-hover); animation: pkPulse 1.2s ease-in-out infinite; border-color: transparent; }
+.pk-card-av { display: flex; justify-content: center; padding: 18px 12px 4px; }
+.pk-card .pk-card-body { align-items: center; text-align: center; }
+.pk-card .pk-card-top, .pk-card .pk-card-meta { justify-content: center; }
+.pk-head > .pk-avatar-lg { justify-self: start; }
+@media (min-width: 760px) { .pk-head { grid-template-columns: 128px minmax(0, 1fr); } }
+.pk-hero-row { display: flex; gap: 16px; align-items: center; }
+.pk-hero-row .pk-title { margin: 2px 0 6px; overflow-wrap: anywhere; }
+.pk-loading .pk-hero.pk-skel { display: flex; flex-direction: column; gap: 6px; }
+
+/* Owner page: one section at a time under the icon bar. */
+.pk-bar-dock { margin: 0 -12px 8px; }
+.pk-sec[hidden] { display: none; }
+.pk-sec > .pk-panel:first-child, .pk-sec > form:first-child { margin-top: 12px; }
+
+/* AI note and "Works with" (plain text names, no logos, no partner claim). */
+.pk-ai-note { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--x-text-secondary); }
+.pk-ai-note svg { flex: none; margin-top: 2px; color: var(--ed-accent); }
+.pk-works { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; font-size: 0.84rem; color: var(--x-text-secondary); min-width: 0; }
+.pk-works-k { flex: none; font-weight: 600; color: var(--x-text-primary, inherit); }
+.pk-works-track { overflow: hidden; flex: 1; min-width: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.pk-works-run { display: inline-flex; gap: 26px; white-space: nowrap; animation: pkDrift 28s linear infinite; }
+.pk-works-run span { letter-spacing: 0.02em; }
+@keyframes pkDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .pk-works-run { animation: none; } }
+
+/* Template picker. */
+.pk-tpls { display: grid; gap: 8px; margin-top: 10px; }
+@media (min-width: 760px) { .pk-tpls { grid-template-columns: 1fr 1fr; } }
+.pk-tpl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: start; padding: 12px; border: 1px solid var(--x-border); border-radius: 14px; cursor: pointer; background: var(--x-bg-card); }
+.pk-tpl.on { border-color: var(--ed-accent); box-shadow: 0 0 0 1px var(--ed-accent) inset; }
+.pk-tpl input { position: absolute; opacity: 0; pointer-events: none; }
+.pk-tpl:focus-within { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.pk-tpl-strip { display: flex; gap: 2px; align-items: flex-end; padding: 6px; border-radius: 8px; background: #8a8a8a; min-width: 56px; height: 44px; }
+.pk-tpl-p { display: block; width: 8px; height: 30px; border-radius: 2px; background: rgba(255,255,255,0.85); }
+.pk-tpl-p.pk-f-closeup, .pk-tpl-p.pk-f-headshot { height: 12px; width: 10px; border-radius: 50%; align-self: center; }
+.pk-tpl-p.pk-f-detail { height: 12px; }
+.pk-tpl-p.pk-f-headless { height: 24px; }
+.pk-tpl-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 0.84rem; line-height: 1.4; }
+.pk-tpl-body b { font-size: 0.92rem; }
+.pk-tpl-body em.pk-tag { font-style: normal; font-weight: 500; margin-left: 4px; }
+.pk-tpl-meta { color: var(--x-text-secondary); font-size: 0.78rem; }
+.pk-h3 { margin: 18px 0 6px; font-size: 0.95rem; }
+
+/* Review. */
+.pk-run-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
+.pk-run-tab { border: 1px solid var(--x-border); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.84rem; cursor: pointer; }
+.pk-run-tab[aria-pressed="true"] { background: var(--ed-btn-primary-bg); color: var(--ed-btn-primary-text, #fff); border-color: transparent; }
+.pk-shot-check { font-size: 0.78rem; color: var(--x-text-secondary); }
+.pk-shot-check.pk-flag { color: var(--x-danger, #c0392b); }
+.pk-shot.flagged { border-color: var(--x-danger, #c0392b); }
+.pk-shot-name em.pk-tag { font-style: normal; margin-left: 4px; }
+
+/* Share keys: confidential file. */
+.pk-conf { border-style: dashed; }
+.pk-key-new { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--x-bg-hover); }
+.pk-key-new strong { display: flex; gap: 6px; align-items: center; overflow-wrap: anywhere; }

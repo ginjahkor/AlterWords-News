@@ -1,18 +1,19 @@
 // /packs: the public gallery. Anyone can browse public packs; signed-in people also get "Your packs".
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { packsGet, cardHTML, skeletonCards } from './packs-api.js?v=1';
+import { packsGet, cardHTML, skeletonCards , worksWithHTML } from './packs-api.js?v=2';
 
 export async function render({ view, user, status }) {
   view.innerHTML = `
     <section class="pk-hero">
       <p class="pk-eyebrow">Packs</p>
       <h1 class="pk-title">Characters that stay the same in every video</h1>
-      <p class="pk-lead">A pack holds one character's identity and every reference for it: pictures, angle shots, video, voice, audio and 3D. Agents connected to AltarWord's MCP pick exactly the files their video model needs.</p>
+      <p class="pk-lead">A pack holds one character's identity and every reference for it: pictures, reference shots, video, voice, audio and 3D. Agents connected to AltarWord's MCP pick exactly the files their video model needs.</p>
       <div class="pk-row">
         ${user ? `<a class="owner-btn owner-btn-primary" href="/packs/new">${iconSVG('plus', 16)} New pack</a><a class="owner-btn" href="/packs/mine">Your packs</a>` : '<button type="button" class="owner-btn" data-signin>Sign in to make a pack</button>'}
       </div>
     </section>
+    ${worksWithHTML()}
     <form class="pk-search" id="pkSearch" role="search">
       <input class="pk-input" id="pkQ" type="search" placeholder="Search public packs" aria-label="Search public packs" maxlength="80" />
     </form>

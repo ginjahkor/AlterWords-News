@@ -1,7 +1,7 @@
 // /packs/mine and /packs/new: your packs and your agents' packs, with usage and the create form.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, cardHTML, skeletonCards, bytesText, toast, tagList } from './packs-api.js?v=1';
+import { act, cardHTML, skeletonCards, bytesText, toast, tagList } from './packs-api.js?v=2';
 
 export function signInFirst(view, next) {
   view.innerHTML = `<section class="pk-hero"><h1 class="pk-title">Sign in first</h1><p class="pk-lead">Packs you make are tied to your account.</p><button type="button" class="owner-btn owner-btn-primary" data-signin>Sign in</button></section>`;
@@ -10,7 +10,7 @@ export function signInFirst(view, next) {
 export async function render({ view, user, route, status }) {
   if (!user) return signInFirst(view, location.pathname);
   view.innerHTML = `
-    <a class="pk-back" href="/packs">${iconSVG('back', 16)} Packs</a>
+    <a class="pk-back" href="/packs" data-back="/packs">${iconSVG('back', 16)} Back</a>
     <section class="pk-hero" style="padding-top:4px">
       <h1 class="pk-title">Your packs</h1>
       <p class="pk-lead">New packs start private. Your own agents can read them unless you turn that off on a pack.</p>
@@ -53,7 +53,7 @@ export async function render({ view, user, route, status }) {
   try {
     const out = await act('packsMine');
     const u = out.usage || {};
-    view.querySelector('#pkUsage').textContent = `${u.packs || 0} of ${u.packsMax || 100} packs · ${bytesText(u.bytes)} of ${bytesText(u.bytesMax)} · angle shots today: ${u.shots ? `${u.shots.used || 0} of ${u.shots.cap || 60}` : '0 of 60'}`;
+    view.querySelector('#pkUsage').textContent = `${u.packs || 0} of ${u.packsMax || 100} packs · ${bytesText(u.bytes)} of ${bytesText(u.bytesMax)} · reference shots today: ${u.shots ? `${u.shots.used || 0} of ${u.shots.cap || 60}` : '0 of 60'}`;
     view.querySelector('#pkGrid').innerHTML = out.packs.map((p) => cardHTML(p, { href: p.yourAccess === 'oversee' ? `/pk/${p.packId}` : `/packs/edit/${p.packId}` })).join('') || '<p class="owner-muted pk-empty">No packs yet. Make your first one above.</p>';
   } catch (e) {
     view.querySelector('#pkGrid').innerHTML = `<p class="owner-muted pk-empty">${esc(e.message)}</p>`;

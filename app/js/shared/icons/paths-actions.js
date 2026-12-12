@@ -30,4 +30,8 @@ export const ACTIONS = {
   trash: { body: '<path d="M4 6.4h16M9.4 6.4V4.2h5.2v2.2" fill="none" stroke-width="2"/><path d="M5.8 8.2h12.4l-1 12a1.6 1.6 0 0 1-1.6 1.4H8.4a1.6 1.6 0 0 1-1.6-1.4z"/>', star: [12, 14.6, 2.2] },
   copy: { body: '<rect x="8.4" y="8.4" width="12.8" height="12.8" rx="2.4"/><path d="M15.4 5.4V4.6a1.8 1.8 0 0 0-1.8-1.8H4.6a1.8 1.8 0 0 0-1.8 1.8v9a1.8 1.8 0 0 0 1.8 1.8h.8" fill="none" stroke-width="1.9"/>', star: [14.8, 14.8, 2.2] },
   external: { body: '<path d="M13.5 3.5h7v7M20.5 3.5l-9 9M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5h5" fill="none" stroke-width="2.2"/>', star: [0, 0, 0] },
+  // Dec 12: Files (a folder), the AI note (a spark) and Reference shots (a 3-panel sheet: face, body, back).
+  folder: { body: '<path d="M2.8 6.2A1.8 1.8 0 0 1 4.6 4.4h4.6l2 2.2h8.2a1.8 1.8 0 0 1 1.8 1.8v10a1.8 1.8 0 0 1-1.8 1.8H4.6a1.8 1.8 0 0 1-1.8-1.8z"/>', star: [12, 13.4, 2.4] },
+  sparkle: { body: `<path d="${starPath(10, 13, 8)}"/><path d="${starPath(18.6, 5.6, 3.6)}"/>`, star: [0, 0, 0] },
+  refshots: { body: '<rect x="2.2" y="5" width="5.6" height="5.6" rx="2.8"/><rect x="9.2" y="3" width="5.6" height="18" rx="1.6"/><rect x="16.2" y="3" width="5.6" height="18" rx="1.6"/><rect x="2.2" y="12.4" width="5.6" height="8.6" rx="1.6"/>', star: [12, 7.4, 1.6] },
 };
