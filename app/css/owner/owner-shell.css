@@ -153,3 +153,7 @@
 .aw-grid-modal .modal-app-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ed-text-primary); }
 .aw-grid-modal .modal-app-label { font-family: "Plus Jakarta Sans", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.2px; color: var(--ed-text-primary); }
 #ownerGridBtn[hidden] { display: none; }
+/* Owner pages sit on busy lists, so the grid pop-up gets a solid card and a slightly darker backdrop
+   (browsers without backdrop blur showed the list through it). Same colours as the home page's grid. */
+.aw-grid-modal { background: rgba(10, 10, 12, 0.32); }
+.aw-grid-modal .modal-dialog { background: linear-gradient(var(--modal-dialog-bg), var(--modal-dialog-bg)), var(--x-bg-primary); }

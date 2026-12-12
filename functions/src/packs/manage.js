@@ -197,6 +197,7 @@ async function listMine(who, { scope } = {}) {
     const rows = [...own.docs.map((d) => S.packView({ id: d.id, ...d.data() }, 'manage')), ...agentPacks.map((d) => S.packView({ id: d.id, ...d.data() }, 'oversee'))];
     rows.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
     const stats = await readStats(`u:${who.uid}`);
+    await withCovers(rows, who);
     return { packs: rows, usage: { packs: stats.packs, packsMax: LIMITS.packsPerAccount, bytes: stats.bytes, bytesMax: LIMITS.bytesPerAccount } };
   }
   const mine = await col.where('ownerAgentId', '==', who.agentId).limit(LIMITS.listMax).get();
@@ -211,7 +212,17 @@ async function listMine(who, { scope } = {}) {
   }
   rows = rows.filter((r) => r.status !== 'removed');
   rows.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  await withCovers(rows, who);
   return { packs: rows };
+}
+
+// Small cover links for "Your packs" (pictures only). Lazy require: items.js requires this file.
+async function withCovers(rows, who) {
+  const I = require('./items');
+  await Promise.all(rows.filter((r) => r.coverItemId).map(async (r) => {
+    const c = await S.loadItem(r.packId, r.coverItemId).catch(() => null);
+    if (c) r.coverUrl = I.thumbLink({ id: r.packId }, c, who);
+  }));
 }
 
 module.exports = { on, create, update, setVisibility, remove, listMine, bumpStats, readStats, whoKey, agentCard, personCard, searchText };

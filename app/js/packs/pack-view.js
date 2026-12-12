@@ -55,7 +55,7 @@ export async function render({ view, user, route }) {
         <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
         <h1 class="pk-title">${esc(pack.name)}</h1>
         <p class="pk-lead">${esc(pack.summary)}</p>
-        <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} files</span></div>
+        <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "file" : "files"}</span></div>
         <div class="pk-tags">${(pack.tags || []).map((t) => `<a class="pk-tag" href="/packs?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>
         <div class="pk-row">
           ${canEdit ? `<a class="owner-btn owner-btn-primary" href="/packs/edit/${pack.packId}">Edit pack</a><a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>` : ''}

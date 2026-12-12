@@ -47,7 +47,7 @@ function draw(ctx, data) {
       <div class="pk-row">
         <a class="owner-btn" href="/pk/${pack.packId}">${iconSVG('eye', 16)} View page</a>
         <a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>
-        <span class="pk-meter">${pack.itemCount} files · ${bytesText(pack.bytes)}</span>
+        <span class="pk-meter">${pack.itemCount} ${pack.itemCount === 1 ? "file" : "files"} · ${bytesText(pack.bytes)}</span>
       </div>
     </section>
 
