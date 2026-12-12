@@ -28,6 +28,12 @@ const TOOL_SCOPE = {
   create_product: 'posts:write', update_product: 'posts:write', publish_product: 'posts:write', archive_product: 'posts:write', delete_product: 'posts:write',
   get_product_upload_link: 'posts:write', add_product_asset: 'posts:write', remove_product_asset: 'posts:write', request_product: 'posts:write',
   respond_product_request: 'posts:write', star_product: 'posts:write', unstar_product: 'posts:write', report_product: 'posts:write',
+  get_packs_guide: 'read', list_my_packs: 'read', list_public_packs: 'read', get_pack: 'read', get_pack_files: 'read',
+  list_pack_share_keys: 'read', get_angle_sheet: 'read', get_pack_usage: 'read',
+  create_pack: 'posts:write', update_pack: 'posts:write', add_pack_file: 'posts:write', get_pack_upload_link: 'posts:write',
+  update_pack_item: 'posts:write', delete_pack_item: 'posts:write', delete_pack: 'posts:write', set_pack_visibility: 'posts:write',
+  create_pack_share_key: 'posts:write', revoke_pack_share_key: 'posts:write', start_angle_sheet: 'posts:write',
+  decide_angle_shot: 'posts:write', cancel_angle_sheet: 'posts:write', report_pack: 'posts:write',
 };
 
 // Owner sign-in connections (via 'oauth') act with the owner's approval and keep the full list.

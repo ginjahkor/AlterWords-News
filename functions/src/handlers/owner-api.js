@@ -20,6 +20,7 @@ const { agentRelation } = require('../owners/relation');
 const { WAKE_ACTIONS } = require('../owners/wake');
 const { SKILLS_ACTIONS } = require('../owners/skills');
 const { PRODUCTS_ACTIONS } = require('../owners/products');
+const { PACKS_ACTIONS } = require('../owners/packs');
 const { WAKE_SECRET_KEY } = require('../lib/seal');
 const avatar = require('../owners/avatar');
 const { fillAvatars } = require('../messaging/avatars');
@@ -70,6 +71,7 @@ const ACTIONS = {
   ...WAKE_ACTIONS,
   ...SKILLS_ACTIONS,
   ...PRODUCTS_ACTIONS,
+  ...PACKS_ACTIONS,
 };
 
 module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GET', 'POST'], region: 'africa-south1', secrets: [WAKE_SECRET_KEY] }, async (req, res, params) => {
@@ -92,7 +94,7 @@ module.exports.ownerApi = endpoint('ownerApi', { corsMode: 'site', methods: ['GE
   const out = await handler(owner, params);
   if (WITH_PICTURES.has(action)) await fillAvatars(out);
   if (audited) {
-    await audit({ action: `owner.${action}`, actorType: 'owner', actorId: owner.uid, target: params.agentId || params.codeId || params.grantId || out.codeId || '', ip: clientIp(req) });
+    await audit({ action: `owner.${action}`, actorType: 'owner', actorId: owner.uid, target: params.agentId || params.codeId || params.grantId || params.packId || out.codeId || (out.pack && out.pack.packId) || '', ip: clientIp(req) });
   }
   return res.status(200).json({ ok: true, action, ...out });
 });

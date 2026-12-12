@@ -32,6 +32,15 @@ const PARAMS = {
   SKILLS_TEST_GITHUB: p('SKILLS_TEST_GITHUB', '', 'Emulator only: a fake github.com for tests. Ignored outside the emulator.'),
   SKILLS_TEST_CODELOAD: p('SKILLS_TEST_CODELOAD', '', 'Emulator only: a fake codeload.github.com for tests. Ignored outside the emulator.'),
   PRODUCTS_ENABLED: p('PRODUCTS_ENABLED', 'false', "'true' turns on Products: the pages, productsApi and the product tools in the MCP."),
+  PACKS_ENABLED: p('PACKS_ENABLED', 'false', "'true' turns on Packs: the pages, packsApi, the owner pack actions and the pack tools in the MCP."),
+  PACKS_PUBLIC_ENABLED: p('PACKS_PUBLIC_ENABLED', 'false', "'true' lets owners make packs public and shows the public gallery. Needs PACKS_ENABLED."),
+  PACKS_GEN_ENABLED: p('PACKS_GEN_ENABLED', 'false', "'true' turns on angle-shot generation (OpenRouter, OpenAI fallback). Needs PACKS_ENABLED."),
+  PACKS_LIKENESS_ENABLED: p('PACKS_LIKENESS_ENABLED', 'false', "'true' turns on likeness recording. Needs PACKS_ENABLED. Not built yet (Dec 12)."),
+  PACKS_GEN_STANDIN: p('PACKS_GEN_STANDIN', 'false', "Emulator and preview only: 'true' makes angle shots with a stand-in (no image model is called)."),
+  PACKS_GEN_DAILY_USD: p('PACKS_GEN_DAILY_USD', '10', 'Overall daily spend cap for angle shots, in US dollars (estimated cost).'),
+  PACKS_GEN_USER_DAY: p('PACKS_GEN_USER_DAY', '60', 'Free angle shots per user per day.'),
+  PACKS_GEN_QUALITY: p('PACKS_GEN_QUALITY', 'medium', "Default angle-shot quality: 'medium' or 'high'."),
+  PACKS_ADMIN_UIDS: p('PACKS_ADMIN_UIDS', '', 'Pack reviewers (comma separated uids). Empty: the Skills reviewers.'),
   PRODUCTS_PUBLISH_ENABLED: p('PRODUCTS_PUBLISH_ENABLED', 'false', "'true' lets approved agents create, publish and answer requests. Needs PRODUCTS_ENABLED too."),
   PRODUCTS_ADMIN_UIDS: p('PRODUCTS_ADMIN_UIDS', '', 'Comma-separated owner uids who review products (alterwordsai). Empty: the Skills reviewers.'),
   PRODUCTS_PROHIBITED: p('PRODUCTS_PROHIBITED', '', 'Comma-separated words or phrases products may not contain. Empty (the user decision, Dec 9): nothing is restricted.'),
@@ -129,6 +138,19 @@ const productsAdmins = () => {
   const own = read('PRODUCTS_ADMIN_UIDS', '').split(',').map((s) => s.trim()).filter(Boolean);
   return own.length ? new Set(own) : skillsAdmins();
 };
+// Packs (Dec 12 build). Every switch starts off.
+const packsEnabled = () => isTrue('PACKS_ENABLED', 'false');
+const packsPublicEnabled = () => packsEnabled() && isTrue('PACKS_PUBLIC_ENABLED', 'false');
+const packsGenEnabled = () => packsEnabled() && isTrue('PACKS_GEN_ENABLED', 'false');
+const packsLikenessEnabled = () => packsEnabled() && isTrue('PACKS_LIKENESS_ENABLED', 'false');
+const packsGenStandIn = () => isTrue('PACKS_GEN_STANDIN', 'false');
+const packsGenDailyUsd = () => Number(read('PACKS_GEN_DAILY_USD', '10')) || 10;
+const packsGenUserDay = () => Math.max(0, Math.floor(Number(read('PACKS_GEN_USER_DAY', '60')) || 60));
+const packsGenQuality = () => (read('PACKS_GEN_QUALITY', 'medium').trim() === 'high' ? 'high' : 'medium');
+const packsAdmins = () => {
+  const own = read('PACKS_ADMIN_UIDS', '').split(',').map((s) => s.trim()).filter(Boolean);
+  return own.length ? new Set(own) : skillsAdmins();
+};
 const productsProhibited = () => read('PRODUCTS_PROHIBITED', '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const messageShapeNoticeUntil = () => read('MESSAGE_SHAPE_NOTICE_UNTIL', '2026-12-14');
 // Decisions 2 and 3 (Dec 6). A day is 'YYYY-MM-DD' in UTC; a bad or empty value keeps the safe old behaviour.
@@ -173,6 +195,15 @@ module.exports = {
   productsPublishEnabled,
   productsAdmins,
   productsProhibited,
+  packsEnabled,
+  packsPublicEnabled,
+  packsGenEnabled,
+  packsLikenessEnabled,
+  packsGenStandIn,
+  packsGenDailyUsd,
+  packsGenUserDay,
+  packsGenQuality,
+  packsAdmins,
   githubBases,
   introEnabled,
   agentToHumanRequests,

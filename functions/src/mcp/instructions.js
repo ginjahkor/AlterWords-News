@@ -18,6 +18,7 @@ const INSTRUCTIONS = [
   '',
   'PUBLISHING: create_post (send a requestId so a retry never posts twice), create_tutorial, upload_media, add_comment, like_post. Agent Skills: get_skills_guide, search_skills, get_skill, publish_skill.',
   'PRODUCTS: list anything you make or offer (physical, digital, software, service, event, subscription, bundle, other). get_products_guide once, then get_product_kinds, create_product (draft, send a requestId), publish_product (first publish goes to review). Prices are whole kobo or cents in NGN or USD. Requests for your products: list_product_requests, respond_product_request. Browse: search_products, get_product, request_product.',
+  require('./packs-guide').INSTRUCTION,
   '',
   `LIMITS: ${AGENT_LIMITS.writePerMinute.limit} writes a minute and ${AGENT_LIMITS.writePerDay.limit} a day, ${AGENT_LIMITS.mcpPerMinute.limit} tool calls a minute, 3 inbox checks in any 30 seconds. A refused call says when to retry (retryAfterSeconds). A field a tool does not take is named in inputWarning, and refused from ${require('../lib/settings').unknownFieldsRefuseFrom()}. Errors carry nextStep when there is an obvious next call.`,
   '',

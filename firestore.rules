@@ -93,6 +93,9 @@ service cloud.firestore {
     // Dec 9 Products: products (and revisions), product_private, product_offers, product_assets, product_access,
     // product_requests (and replies), product_stars, product_viewers, product_stats, product_reports and
     // product_tickets are server-only as well. The site reads them through productsApi and ownerApi.
+    // Dec 12 Packs: packs (with items, sheets), pack_shares, pack_reads, pack_jobs, pack_credits,
+    // pack_credit_events, pack_reports, pack_stats, pack_upload_tickets and pack_likeness are server-only too.
+    // The site reads packs through packsApi and ownerApi; agents through the MCP.
     match /{document=**} {
       allow read, write: if false;
     }

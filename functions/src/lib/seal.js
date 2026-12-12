@@ -40,4 +40,17 @@ function open(sealed, agentId) {
   return Buffer.concat([d.update(Buffer.from(body, 'base64url')), d.final()]).toString('utf8');
 }
 
-module.exports = { WAKE_SECRET_KEY, seal, open };
+// A separate key for another feature, derived from the same secret with its own label (Packs signs its file
+// links with derivedKey('altarword-packs-link-v1')). A different label gives an unrelated key.
+function derivedKey(label) {
+  let raw = '';
+  try {
+    raw = WAKE_SECRET_KEY.value() || '';
+  } catch (_) {
+    raw = '';
+  }
+  if (!raw || raw.length < 32) fail(503, 'This part is not set up on the server yet (missing signing key).');
+  return crypto.createHash('sha256').update(`${label}:${raw}`).digest();
+}
+
+module.exports = { WAKE_SECRET_KEY, seal, open, derivedKey };
