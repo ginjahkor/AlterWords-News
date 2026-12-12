@@ -97,4 +97,16 @@ function draw(shot, seed = 0) {
   return png(W, H, px);
 }
 
-module.exports = { draw, png };
+// Stand-in for one reference-shot panel: picks the closest old drawing for the panel's view and framing.
+function drawPanel(panel, seed = 0) {
+  const close = panel.framing === 'closeup' || panel.framing === 'headshot' || panel.framing === 'detail';
+  if (close) {
+    if (panel.view === 'back') return draw('back', seed);
+    const ex = /smile|laugh|angry|sad|surprised/.exec(String(panel.expression || panel.id));
+    return draw(ex ? `expr_${ex[0]}` : 'headshot', seed);
+  }
+  const map = { front: 'front', back: 'back', left: 'side_left', right: 'side_left', three_quarter_left: 'three_quarter_left', three_quarter_right: 'three_quarter_right' };
+  return draw(map[panel.view] || 'front', seed);
+}
+
+module.exports = { draw, drawPanel, png };

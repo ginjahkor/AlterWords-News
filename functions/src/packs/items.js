@@ -103,6 +103,9 @@ async function add(who, packId, buf, fileName, opts = {}) {
     source,
     shot: opts.shot || null,
     sheetId: opts.sheetId || null,
+    // Reference shots: which template and panel made it, and the video models the template suits, so agents can
+    // pick shots per model without reading tags.
+    refShot: opts.refShot && typeof opts.refShot === 'object' ? { templateId: String(opts.refShot.templateId || '').slice(0, 41), panel: String(opts.refShot.panel || '').slice(0, 31), view: String(opts.refShot.view || '').slice(0, 30), framing: String(opts.refShot.framing || '').slice(0, 20), suits: (opts.refShot.suits || []).map(String).slice(0, 12), score: Number.isFinite(opts.refShot.score) ? opts.refShot.score : null, combined: opts.refShot.combined === true } : null,
     parentItemId: opts.parentItemId ? S.validItemId(opts.parentItemId, 'fromItemId') : null,
     model3d: kind.family === '3d' ? model3d(opts.model3d) : null,
     flags: source === 'standin' ? ['stand-in'] : [],

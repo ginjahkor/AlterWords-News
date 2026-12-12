@@ -196,6 +196,7 @@ function itemView(it) {
     source: it.source || 'upload',
     shot: it.shot || null,
     sheetId: it.sheetId || null,
+    refShot: it.refShot || null,
     fromItemId: it.parentItemId || null,
     model3d: it.model3d || null,
     hasThumb: !!it.thumbPath,

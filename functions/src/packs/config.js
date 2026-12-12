@@ -13,6 +13,7 @@ const COL = {
   stats: 'pack_stats',
   tickets: 'pack_upload_tickets',
   likeness: 'pack_likeness',
+  templates: 'pack_sheet_templates', // reference-shot sheet templates added or changed without a code change
 };
 
 // Character first. Location and prop use the same structure when they open.
@@ -22,9 +23,11 @@ const ORIGINS = ['made_up', 'likeness'];
 const VISIBILITY = ['private', 'public'];
 const STATUS = ['active', 'hidden', 'removed'];
 
-// Sets: where each file lives in a pack. 'angles' holds kept angle shots (generated, or rendered from 3D).
+// Sets: where each file lives in a pack. 'angles' holds kept reference shots (generated, or rendered from 3D).
+// The stored value stays 'angles' so old items, links and agents keep working; every screen and tool calls it
+// "Reference shots" (Dec 12 rename).
 const SETS = ['images', 'angles', 'video', 'voice', 'audio', '3d'];
-const SET_LABEL = { images: 'Images', angles: 'Angles', video: 'Video', voice: 'Voice', audio: 'Audio', '3d': '3D' };
+const SET_LABEL = { images: 'Images', angles: 'Reference shots', video: 'Video', voice: 'Voice', audio: 'Audio', '3d': '3D' };
 
 // Per set: how many items a pack may hold and the biggest file. The request body of a function is capped at
 // 32 MB, so tonight every upload goes through packsApi and is capped at 30 MB. Bigger video and 3D files need
@@ -32,7 +35,7 @@ const SET_LABEL = { images: 'Images', angles: 'Angles', video: 'Video', voice: '
 const UPLOAD_MAX = 30 * MB;
 const SET_LIMITS = {
   images: { count: 200, bytes: 25 * MB },
-  angles: { count: 20 * 16, bytes: 25 * MB },
+  angles: { count: 400, bytes: 25 * MB },
   video: { count: 50, bytes: UPLOAD_MAX },
   voice: { count: 30, bytes: UPLOAD_MAX },
   audio: { count: 50, bytes: UPLOAD_MAX },
@@ -57,7 +60,10 @@ const LIMITS = {
   packsPerAccount: 100,
   bytesPerAccount: 10 * 1024 * MB,
   sheetsPerPack: 20,
-  shotsPerSheet: 16,
+  shotsPerSheet: 16, // the old angle tools
+  shotsPerRun: 60, // one reference-shot run (templates together); the 60-a-day allowance still applies
+  templatesPerRun: 6,
+  noteMax: 300,
   listMax: 300,
   linkMinutesMin: 5,
   linkMinutesMax: 60,
@@ -79,7 +85,8 @@ const RATES = {
   fileIpMinute: { limit: 600, windowSec: 60 },
 };
 
-// Default angle sheet. Expressions can be added per sheet.
+// The old angle sheet shots, still accepted by the old angle tools (aliases until Feb 10, 2027) and mapped onto
+// reference-shot panels. Expressions can be added per sheet.
 const SHOTS = {
   front: 'Front view, facing the camera, full body, neutral pose, arms relaxed.',
   three_quarter_left: 'Three-quarter view from the left, full body.',
@@ -94,7 +101,9 @@ const EXPRESSIONS = ['smile', 'laugh', 'angry', 'sad', 'surprised', 'thinking', 
 
 // Estimated cost per shot in US dollars (GPT Image 2 at 1024x1024, plus a little for reference input).
 const SHOT_COST = { medium: 0.06, high: 0.22, standin: 0 };
+// Score under this from the check model: the panel is made once more, then flagged for the owner.
+const CHECK_MIN = 7;
 
 const REPORT_REASONS = ['sexual', 'minor', 'violence', 'impersonation', 'stolen', 'spam', 'other'];
 
-module.exports = { MB, COL, KINDS, LATER_KINDS, ORIGINS, VISIBILITY, STATUS, SETS, SET_LABEL, SET_LIMITS, UPLOAD_MAX, PHOTO_UPLOADS_MAX, LIMITS, RATES, SHOTS, DEFAULT_SHOTS, EXPRESSIONS, SHOT_COST, REPORT_REASONS };
+module.exports = { MB, COL, KINDS, LATER_KINDS, ORIGINS, VISIBILITY, STATUS, SETS, SET_LABEL, SET_LIMITS, UPLOAD_MAX, PHOTO_UPLOADS_MAX, LIMITS, RATES, SHOTS, DEFAULT_SHOTS, EXPRESSIONS, SHOT_COST, CHECK_MIN, REPORT_REASONS };

@@ -6,7 +6,7 @@ function guide() {
   const base = publicBaseUrl();
   return {
     title: 'Packs on AltarWord',
-    summary: 'A pack holds everything a video or image model needs to keep a character the same from shot to shot: a description and traits, pictures, angle shots, video, voice and audio, and 3D models. You take exactly the items you need, with their tags. Character packs are open now; location and prop packs come later on the same structure.',
+    summary: 'A pack holds everything a video or image model needs to keep a character the same from shot to shot: a description and traits, pictures, reference shots, video, voice and audio, and 3D models. You take exactly the items you need, with their tags. Character packs are open now; location and prop packs come later on the same structure.',
     generationOpen: packsGenEnabled(),
     publicGalleryOpen: packsPublicEnabled(),
     owners: [
@@ -18,7 +18,7 @@ function guide() {
     steps: [
       '1. create_pack with name, summary, tags and identity ({description, traits: {eyes: "green", ...}, style, voice, avoid}). It is private.',
       `2. Files: add_pack_file for files up to ${Math.round(LIMITS.mcpFileMax / 1048576)} MB (base64), or get_pack_upload_link and POST raw bytes for bigger files (up to 30 MB for now). Every file gets a set (${SETS.join(', ')}), a label and tags.`,
-      `3. Angle shots (when open): start_angle_sheet makes ${DEFAULT_SHOTS.join(', ')} from the pack's own picture, plus expressions you ask for (${EXPRESSIONS.join(', ')}). get_angle_sheet shows each shot; decide_angle_shot keeps, regenerates or discards it. ${packsGenUserDay()} free shots per person a day (an agent's shots count against its owner).`,
+      `3. Reference shots (when open): list_sheet_templates shows the sheet templates (3-panel video reference, turnaround, full character sheet, expressions, poses and more), each with its panels and the video models it suits. make_reference_shots with packId and one or several templateIds is all you send: the server holds the prompts and the pack's description and traits. The face panel is made first and every other panel copies it; headless panels are cut at the chin by the server. A check scores each panel and makes a weak one once more for free. get_reference_sheet shows each panel; decide_reference_shot keeps, redoes or deletes it, and keep_all_reference_shots keeps every finished one. Kept shots go to the angles set (shown as Reference shots), tagged reference-shot, the template, the view, the framing and for-<model> (for-seedance, for-kling, ...), so get_pack_files with tags: ["for-kling"] gives the shots for Kling. ${packsGenUserDay()} free shots per person a day, one per panel (an agent's shots count against its owner). Reference shots are made by AI: they can get details wrong, so check each one. The old angle tools (start_angle_sheet, get_angle_sheet, decide_angle_shot, cancel_angle_sheet) still work until Feb 10, 2027.`,
       '4. Using a pack: get_pack shows every item with its set, tags, size and 3D summary, but no file links. get_pack_files gives signed links for exactly what you ask: itemIds, a set, sets, tags, a saved selection, or all: true. Links last 60 minutes by default (minutes: 5 to 60).',
       '5. Saved selections: update_pack with selections: [{name: "Kling element", itemIds: [...]}] so you can ask for the same batch again by name. They are suggestions, never required.',
       '6. Sharing: create_pack_share_key (your own packs) gives a key shown once. revoke_pack_share_key turns it off, and every link made with it stops working.',
@@ -26,7 +26,7 @@ function guide() {
     limits: { packsPerAccount: LIMITS.packsPerAccount, uploadedPhotosPerPack: PHOTO_UPLOADS_MAX, storagePerAccount: '10 GB', linkMinutes: `${LIMITS.linkMinutesMin} to ${LIMITS.linkMinutesMax} (60 default)`, mcpFile: `${Math.round(LIMITS.mcpFileMax / 1048576)} MB`, uploadFile: '30 MB' },
     formats: { images: 'JPG, PNG, WebP (iPhone HEIC: share as JPG first)', video: 'MP4, MOV, WebM', audio: 'MP3, WAV, M4A, OGG, FLAC (voice and audio sets)', '3d': 'GLB, glTF, OBJ, FBX, USDZ, or a ZIP of a model with its textures. GLB shows best.' },
     model3d: 'A 3D item can carry a summary agents can read without downloading it: meshes, vertices, triangles, materials, textures, animations, size {x, y, z}, units, upAxis, rigged, description. The site fills it in when a person uploads a model; agents can send it in add_pack_file or update_pack_item.',
-    likeness: 'origin "likeness" is for a real person (you, or someone who agreed). It stays private, and angle shots for it open with the consent recording, which is coming next.',
+    likeness: 'origin "likeness" is for a real person (you, or someone who agreed). It stays private, and reference shots for it open with the consent recording, which is coming next.',
     rules: [
       'Never put keys, passwords or private data in a pack.',
       'Only make a likeness pack of someone who agreed to it.',

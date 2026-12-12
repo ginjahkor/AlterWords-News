@@ -153,6 +153,10 @@ const packsLikenessEnabled = () => packsEnabled() && isTrue('PACKS_LIKENESS_ENAB
 const packsGenStandIn = () => isTrue('PACKS_GEN_STANDIN', 'false');
 const packsGenDailyUsd = () => Number(read('PACKS_GEN_DAILY_USD', '10')) || 10;
 const packsGenUserDay = () => Math.max(0, Math.floor(Number(read('PACKS_GEN_USER_DAY', '60')) || 60));
+const packsGenModel = () => read('PACKS_GEN_MODEL', 'google/gemini-3.1-flash-image').trim() || 'google/gemini-3.1-flash-image';
+const packsGenFallbackModel = () => read('PACKS_GEN_FALLBACK_MODEL', 'openai/gpt-5.4-image-2').trim();
+const packsCheckModel = () => read('PACKS_CHECK_MODEL', 'google/gemini-3.1-flash-lite').trim();
+const packsCheckEnabled = () => isTrue('PACKS_CHECK_ENABLED', 'true');
 const packsGenQuality = () => (read('PACKS_GEN_QUALITY', 'medium').trim() === 'high' ? 'high' : 'medium');
 const packsAdmins = () => {
   const own = read('PACKS_ADMIN_UIDS', '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -213,6 +217,10 @@ module.exports = {
   packsGenDailyUsd,
   packsGenUserDay,
   packsGenQuality,
+  packsGenModel,
+  packsGenFallbackModel,
+  packsCheckModel,
+  packsCheckEnabled,
   packsAdmins,
   githubBases,
   introEnabled,
