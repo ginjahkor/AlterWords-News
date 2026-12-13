@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 FN=https://africa-south1-ginjah-x.cloudfunctions.net
 rm -rf preview-dist && cp -r app preview-dist
 rm -rf preview-dist/packs-review
+[ -d /home/sprite/packs-review-dec13/site ] && cp -r /home/sprite/packs-review-dec13/site preview-dist/packs-review-dec13
 cd preview-dist/js
 sed -i "s#const BASE = '/packs-api';#const BASE = '$FN/packsApi';#" packs/packs-api.js
 sed -i "s#const BASE = '/products-api';#const BASE = '$FN/productsApi';#" products/products-api.js

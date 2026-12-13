@@ -79,6 +79,8 @@ for (const dev of ['phone', 'desktop']) {
     const m = dev === 'phone';
     const opts = m ? { ...pw.devices['iPhone 13'] } : { viewport: { width: 1366, height: 900 } };
     const ctx = await (m ? browsers.webkit : browsers.chromium).newContext({ ...opts, colorScheme: scheme });
+    // Live preview: headless browsers fail reCAPTCHA, so use the preview's App Check debug token (deleted at cleanup).
+    if (!/localhost/.test(SITE)) await ctx.addInitScript((t) => { self.FIREBASE_APPCHECK_DEBUG_TOKEN = t; }, fs.readFileSync('/home/sprite/release-backup-20261212-packs-preview/appcheck-debug-token.secret', 'utf8').trim());
     await ctx.addInitScript((s) => { try { localStorage.setItem('alterwords-theme', s); } catch (_) {} }, scheme);
     const p = await ctx.newPage();
     const errs = [];
