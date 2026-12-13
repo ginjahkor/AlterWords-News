@@ -44,7 +44,7 @@ function genOn() {
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
 const payer = (who) => (who.type === 'person' ? `u:${who.uid}` : who.ownerUid ? `u:${who.ownerUid}` : `a:${who.agentId}`);
-const haveKey = () => !!(process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY);
+const haveKey = () => !!(process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY);
 const useStandIn = () => settings.packsGenStandIn() || (!!process.env.FUNCTIONS_EMULATOR && !haveKey());
 const shotCost = (model, quality) => (useStandIn() ? SHOT_COST.standin : MODELS.costOf(model || settings.packsGenModel(), quality));
 
@@ -93,7 +93,7 @@ async function usage(who) {
   const s = await admin().db.collection(COL.credits).doc(`${payer(who)}_${today()}`).get();
   const used = s.exists ? Math.max(0, s.get('shots') || 0) : 0;
   const cap = settings.packsGenUserDay();
-  return { day: today(), used, cap, left: Math.max(0, cap - used), on: settings.packsGenEnabled(), standIn: useStandIn(), quality: settings.packsGenQuality(), model: useStandIn() ? 'stand-in' : settings.packsGenModel() };
+  return { day: today(), used, cap, left: Math.max(0, cap - used), on: settings.packsGenEnabled(), standIn: useStandIn(), quality: settings.packsGenQuality(), model: useStandIn() ? 'stand-in' : settings.packsGenModel(), provider: settings.packsGenProvider(), providers: MODELS.PROVIDERS };
 }
 
 // ---------- old angle sheets (aliases) ----------
@@ -182,6 +182,7 @@ async function start(who, input = {}) {
   const key = payer(who);
   const standIn = useStandIn();
   const baseModel = settings.packsGenModel();
+  const provider = input.provider === undefined || input.provider === null || input.provider === '' ? settings.packsGenProvider() : MODELS.PROVIDERS.includes(input.provider) ? input.provider : S.bad('provider', "must be 'gemini' or 'openrouter'.");
 
   let plans;
   if (legacy) {
@@ -211,7 +212,7 @@ async function start(who, input = {}) {
     const sheetId = plans.length === 1 && plan.legacy ? runId : S.newSheetId();
     const doc = {
       status: 'running', quality, sources: sources.map((s) => s.id), shots: plan.shots, payer: key, day, standIn, runId,
-      model: standIn ? 'stand-in' : plan.model, note: note || '', createdBy: M.whoKey(who), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      model: standIn ? 'stand-in' : plan.model, provider, note: note || '', createdBy: M.whoKey(who), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
     };
     if (!plan.legacy) Object.assign(doc, { templateId: plan.t.id, templateVersion: plan.t.version, templateName: plan.t.name, template: plan.t, order: input.order || null, anchor: plan.anchor, panelOrder: plan.panels.map((q) => q.id) });
     b.set(S.sheetRef(pack.id, sheetId), doc);
@@ -222,7 +223,7 @@ async function start(who, input = {}) {
   }
   await b.commit();
   const res = {
-    runId, packId: pack.id, sheets: out, shotsUsed: total, quality, standIn,
+    runId, packId: pack.id, sheets: out, shotsUsed: total, quality, standIn, provider,
     note: 'Shots are being made, about 20 to 60 seconds each; the face comes first, then the rest. Check with get_reference_sheet, then keep, redo or delete each one.',
     usage: await usage(who),
   };
@@ -256,7 +257,7 @@ function sheetView(pack, id, d, who) {
   }
   shots.forEach((x) => delete x.n);
   return {
-    sheetId: id, packId: pack.id, runId: d.runId || id, status: d.status, quality: d.quality, standIn: d.standIn === true, sources: d.sources || [],
+    sheetId: id, packId: pack.id, runId: d.runId || id, status: d.status, quality: d.quality, provider: d.provider || 'openrouter', standIn: d.standIn === true, sources: d.sources || [],
     templateId: d.templateId || null, templateName: d.templateName || (d.templateId ? d.templateId : 'Angle sheet (old)'), order: d.order || null,
     suits: t ? t.suits : [], background: t ? t.layout.background : null, sheetItemId: d.sheetItemId || null, note: d.note || '', shots,
   };
@@ -464,11 +465,11 @@ async function makePanel(pack, d, shot, refs, hasAnchor, attempt) {
     return { buf, provider: 'stand-in', score: null, problem: '', flagged: false, retried: false };
   }
   if (!panel) {
-    const out = await MODELS.makeImage(promptFor(pack, shot), refs, { model: OPENROUTER_MODEL, fallback: settings.packsGenFallbackModel(), quality: d.quality, aspect: '1:1' });
+    const out = await MODELS.makeImage(promptFor(pack, shot), refs, { model: OPENROUTER_MODEL, fallback: settings.packsGenFallbackModel(), quality: d.quality, aspect: '1:1', provider: d.provider || 'openrouter' });
     return { buf: await toPng(out.buf), provider: out.provider, score: null, problem: '', flagged: false, retried: false };
   }
   const prompt = P.panelPrompt(pack, t, panel, { refCount: refs.length, hasAnchor, note: d.note });
-  const opts = { model: d.model, fallback: settings.packsGenFallbackModel(), quality: d.quality, aspect: t.layout.panelAspect };
+  const opts = { model: d.model, fallback: settings.packsGenFallbackModel(), quality: d.quality, aspect: t.layout.panelAspect, provider: d.provider || 'openrouter' };
   const checkOn = settings.packsCheckEnabled();
   let best = null;
   for (let round = 0; round < 2; round++) {
@@ -480,7 +481,7 @@ async function makePanel(pack, d, shot, refs, hasAnchor, attempt) {
     const buf = await toPng(out.buf);
     let verdict = null;
     if (checkOn) {
-      verdict = await MODELS.check(settings.packsCheckModel(), P.checkPrompt(panel, panel.crop === 'no_head'), refs.slice(0, 3), buf);
+      verdict = await MODELS.check(settings.packsCheckModel(), P.checkPrompt(panel, panel.crop === 'no_head'), refs.slice(0, 3), buf, { provider: d.provider || 'openrouter', geminiModel: settings.packsCheckGeminiModel() });
       await siteSpend(MODELS.CHECK_COST, d.runId, 'check');
     }
     const score = P.scoreOf(verdict);

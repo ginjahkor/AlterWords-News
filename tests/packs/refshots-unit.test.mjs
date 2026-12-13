@@ -120,6 +120,52 @@ test('models: tries the main model, then the fallback, then OpenAI; stops on 402
   }
 });
 
+test('models: Gemini direct is the default, sends the key in x-goog-api-key, falls back to OpenRouter on a quota answer', async () => {
+  const saved = { fetch: globalThis.fetch, g: process.env.GEMINI_API_KEY, or: process.env.OPENROUTER_API_KEY, oa: process.env.OPENAI_API_KEY };
+  const gkey = 'AQ.test-SECRET-gemini';
+  process.env.GEMINI_API_KEY = gkey;
+  process.env.OPENROUTER_API_KEY = 'sk-or-test';
+  delete process.env.OPENAI_API_KEY;
+  const png = await grey(8, 8);
+  const calls = [];
+  try {
+    globalThis.fetch = async (url, init) => {
+      calls.push(String(url));
+      if (String(url).includes('generativelanguage')) {
+        assert.equal(init.headers['x-goog-api-key'], gkey, 'key goes in the documented header');
+        assert.ok(!String(url).includes(gkey), 'key is not in the URL');
+        const body = JSON.parse(init.body);
+        assert.deepEqual(body.generationConfig.responseModalities, ['IMAGE']);
+        assert.equal(body.generationConfig.imageConfig.aspectRatio, '2:3');
+        assert.equal(body.contents[0].parts[1].inlineData.mimeType, 'image/png', 'the source picture is sent');
+        return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: png.toString('base64') } }] } }] }), { status: 200 });
+      }
+      return new Response('{}', { status: 500 });
+    };
+    const out = await MODELS.makeImage('p', [{ buf: png, mime: 'image/png' }], { model: 'google/gemini-3.1-flash-image', fallback: 'openai/gpt-5.4-image-2', aspect: '2:3' });
+    assert.equal(out.provider, 'Gemini gemini-3.1-flash-image');
+    assert.match(calls[0], /models\/gemini-3\.1-flash-image:generateContent$/);
+    calls.length = 0;
+    globalThis.fetch = async (url) => {
+      calls.push(String(url).includes('generativelanguage') ? 'gemini' : 'openrouter');
+      if (String(url).includes('generativelanguage')) return new Response(JSON.stringify({ error: { message: 'You exceeded your current quota, please check your plan and billing details.' } }), { status: 429 });
+      return new Response(JSON.stringify({ choices: [{ message: { images: [{ image_url: { url: `data:image/png;base64,${png.toString('base64')}` } }] } }] }), { status: 200 });
+    };
+    const out2 = await MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image', fallback: 'openai/gpt-5.4-image-2', aspect: '1:1' });
+    assert.deepEqual(calls, ['gemini', 'openrouter'], 'no Gemini credit: straight on to OpenRouter');
+    assert.equal(out2.provider, 'google/gemini-3.1-flash-image');
+    calls.length = 0;
+    await MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image', provider: 'openrouter', aspect: '1:1' });
+    assert.deepEqual(calls, ['openrouter'], 'provider openrouter goes to OpenRouter first');
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'quota billing' } }), { status: 429 });
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image' }), (e) => { assert.ok(!e.message.includes(gkey)); return true; });
+    assert.equal(MODELS.costOf('gemini-3.1-flash-image'), MODELS.costOf('google/gemini-3.1-flash-image'), 'same price either way');
+  } finally {
+    globalThis.fetch = saved.fetch;
+    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['OPENROUTER_API_KEY', saved.or], ['OPENAI_API_KEY', saved.oa]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
+
 // ---------- the shared back button ----------
 function fakeBrowser(start) {
   const store = new Map();

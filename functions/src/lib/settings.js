@@ -156,6 +156,8 @@ const packsGenUserDay = () => Math.max(0, Math.floor(Number(read('PACKS_GEN_USER
 const packsGenModel = () => read('PACKS_GEN_MODEL', 'google/gemini-3.1-flash-image').trim() || 'google/gemini-3.1-flash-image';
 const packsGenFallbackModel = () => read('PACKS_GEN_FALLBACK_MODEL', 'openai/gpt-5.4-image-2').trim();
 const packsCheckModel = () => read('PACKS_CHECK_MODEL', 'google/gemini-3.1-flash-lite').trim();
+const packsGenProvider = () => (read('PACKS_GEN_PROVIDER', 'gemini').trim() === 'openrouter' ? 'openrouter' : 'gemini');
+const packsCheckGeminiModel = () => read('PACKS_CHECK_GEMINI_MODEL', 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
 const packsCheckEnabled = () => isTrue('PACKS_CHECK_ENABLED', 'true');
 const packsGenQuality = () => (read('PACKS_GEN_QUALITY', 'medium').trim() === 'high' ? 'high' : 'medium');
 const packsAdmins = () => {
@@ -221,6 +223,8 @@ module.exports = {
   packsGenFallbackModel,
   packsCheckModel,
   packsCheckEnabled,
+  packsGenProvider,
+  packsCheckGeminiModel,
   packsAdmins,
   githubBases,
   introEnabled,

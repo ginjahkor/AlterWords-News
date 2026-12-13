@@ -31,7 +31,7 @@
  *   edit through the MCP; owners review and hide, reviewers decide, people request through ownerApi.
  *
  * Packs (Dec 12 build): packsApi (altarword.com/packs-api/*: public gallery, pack pages, signed file links,
- *   uploads) and packsWorker (makes angle shots from pack_jobs; holds OPENROUTER_API_KEY and OPENAI_API_KEY),
+ *   uploads) and packsWorker (makes angle shots from pack_jobs; holds GEMINI_API_KEY, OPENROUTER_API_KEY and OPENAI_API_KEY),
  *   behind PACKS_ENABLED, PACKS_PUBLIC_ENABLED and PACKS_GEN_ENABLED. Agents use the MCP; owners use ownerApi.
  *
  * Admin jobs (seeding, issuing keys, badges) are scripts in scripts/, never public endpoints.

@@ -7,10 +7,11 @@ const { logger } = require('firebase-functions');
 const { WAKE_SECRET_KEY } = require('../lib/seal');
 
 const OPENROUTER_API_KEY = defineSecret('OPENROUTER_API_KEY');
+const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 const OPENAI_API_KEY = defineSecret('OPENAI_API_KEY');
 
 function loadKeys() {
-  for (const [name, s] of [['OPENROUTER_API_KEY', OPENROUTER_API_KEY], ['OPENAI_API_KEY', OPENAI_API_KEY]]) {
+  for (const [name, s] of [['GEMINI_API_KEY', GEMINI_API_KEY], ['OPENROUTER_API_KEY', OPENROUTER_API_KEY], ['OPENAI_API_KEY', OPENAI_API_KEY]]) {
     if (process.env[name]) continue;
     try {
       const v = s.value();
@@ -22,7 +23,7 @@ function loadKeys() {
 }
 
 const packsWorker = onDocumentCreated(
-  { document: 'pack_jobs/{jobId}', region: 'africa-south1', memory: '1GiB', timeoutSeconds: 300, maxInstances: 5, retry: false, secrets: [OPENROUTER_API_KEY, OPENAI_API_KEY, WAKE_SECRET_KEY] },
+  { document: 'pack_jobs/{jobId}', region: 'africa-south1', memory: '1GiB', timeoutSeconds: 300, maxInstances: 5, retry: false, secrets: [GEMINI_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, WAKE_SECRET_KEY] },
   async (event) => {
     loadKeys();
     const { runJob } = require('../packs/gen');
@@ -31,4 +32,4 @@ const packsWorker = onDocumentCreated(
   }
 );
 
-module.exports = { packsWorker, OPENROUTER_API_KEY, OPENAI_API_KEY };
+module.exports = { packsWorker, GEMINI_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY };

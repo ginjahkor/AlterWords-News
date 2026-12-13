@@ -11,8 +11,11 @@ const MODEL_COST = {
   'openai/gpt-5.4-image-2': { medium: 0.06, high: 0.22 },
 };
 const CHECK_COST = 0.002;
+// Gemini direct uses the same models without the "google/" prefix, at Google's own price.
+const gname = (m) => String(m || '').replace(/^google\//, '');
 function costOf(model, quality = 'medium') {
-  const c = MODEL_COST[model];
+  const c = MODEL_COST[model] !== undefined ? MODEL_COST[model] : MODEL_COST[`google/${gname(model)}`];
+  if (typeof c === 'number' && quality === 'high' && String(model).includes('gemini')) return c * 1.5; // 2K output
   if (c === undefined) return 0.1;
   return typeof c === 'number' ? c : c[quality] || c.medium;
 }
@@ -53,6 +56,36 @@ async function imageOpenRouter(model, prompt, refs, { quality = 'medium', aspect
   return { buf: Buffer.from(m[1], 'base64'), usd: Number(j.usage && j.usage.cost) || null };
 }
 
+// Gemini API (Google AI Studio). Works with both key types: the new "AQ." auth keys and restricted "AIza" standard
+// keys. Google documents the key in the x-goog-api-key header (a ?key= query also works; a Bearer header does not,
+// that is for OAuth tokens). Native endpoint only: the OpenAI-compatible route is not used.
+const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+async function gemini(model, body, timeoutMs = 150000) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw Object.assign(new Error('no Gemini key set'), { skip: true });
+  const res = await fetch(`${GEMINI_BASE}/${encodeURIComponent(gname(model))}:generateContent`, {
+    method: 'POST',
+    headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = String((j.error && j.error.message) || '').split('\n')[0].slice(0, 200);
+    throw Object.assign(new Error(`Gemini ${res.status}: ${msg}`), { status: res.status, noCredit: res.status === 429 && /quota|billing/i.test(msg) });
+  }
+  return j;
+}
+const GEMINI_SIZE = { medium: '1K', high: '2K' };
+async function imageGemini(model, prompt, refs, { quality = 'medium', aspect = '2:3' } = {}) {
+  const parts = [{ text: prompt }, ...refs.map((r) => ({ inlineData: { mimeType: r.mime, data: r.buf.toString('base64') } }))];
+  const j = await gemini(model, { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspect || '1:1', imageSize: GEMINI_SIZE[quality] || '1K' } } });
+  const cand = j.candidates && j.candidates[0];
+  const img = cand && cand.content && (cand.content.parts || []).find((p) => p.inlineData && p.inlineData.data);
+  if (!img) throw new Error(`Gemini (${gname(model)}) returned no image${cand && cand.finishReason ? ` (${cand.finishReason})` : ''}`);
+  return { buf: Buffer.from(img.inlineData.data, 'base64'), usd: null };
+}
+
 async function imageOpenAI(prompt, refs, { quality = 'medium', aspect = '2:3' } = {}) {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw Object.assign(new Error('no OpenAI key set'), { skip: true });
@@ -71,25 +104,42 @@ async function imageOpenAI(prompt, refs, { quality = 'medium', aspect = '2:3' } 
   return { buf: Buffer.from(b64, 'base64'), usd: null };
 }
 
-// Tries the template's model (or the main model), then the fallback model, then OpenAI directly.
-async function makeImage(prompt, refs, { model, fallback, quality, aspect }) {
+const PROVIDERS = ['gemini', 'openrouter'];
+// provider 'gemini' (default): Gemini direct, then OpenRouter, then OpenAI direct.
+// provider 'openrouter': OpenRouter (model, then fallback), then Gemini direct, then OpenAI direct.
+// A provider that says "no credit" (402, or a 429 quota/billing answer) is skipped as a whole, not retried.
+async function makeImage(prompt, refs, { model, fallback, quality, aspect, provider = 'gemini' }) {
   const errors = [];
-  const tries = [...new Set([model, fallback].filter(Boolean))].map((m) => [m, () => imageOpenRouter(m, prompt, refs, { quality, aspect })]);
-  tries.push(['OpenAI direct', () => imageOpenAI(prompt, refs, { quality, aspect })]);
-  for (const [name, fn] of tries) {
+  const gm = String(model || '').includes('gemini') ? model : 'gemini-3.1-flash-image';
+  const viaGemini = [[`Gemini ${gname(gm)}`, () => imageGemini(gm, prompt, refs, { quality, aspect }), 'gemini']];
+  const viaOR = [...new Set([model, fallback].filter(Boolean))].map((m) => [m, () => imageOpenRouter(m.includes('/') ? m : `google/${m}`, prompt, refs, { quality, aspect }), 'openrouter']);
+  const tries = provider === 'openrouter' ? [...viaOR, ...viaGemini] : [...viaGemini, ...viaOR];
+  tries.push(['OpenAI direct', () => imageOpenAI(prompt, refs, { quality, aspect }), 'openai']);
+  const dead = new Set();
+  for (const [name, fn, group] of tries) {
+    if (dead.has(group)) continue;
     try {
       const out = await fn();
       return { ...out, provider: name };
     } catch (e) {
       errors.push(e.skip ? `${name}: no key set` : e.message);
-      if (e.status === 402) break; // no credit: the other OpenRouter model would fail the same way
+      if (e.skip || e.status === 402 || e.noCredit) dead.add(group);
     }
   }
   throw new Error(errors.join(' | '));
 }
 
 // Asks the check model about one finished panel. Returns the parsed JSON, or null when it could not answer.
-async function check(model, prompt, refs, panelBuf) {
+async function check(model, prompt, refs, panelBuf, { provider = 'openrouter', geminiModel = 'gemini-3.5-flash-lite' } = {}) {
+  if (provider === 'gemini' && process.env.GEMINI_API_KEY) {
+    try {
+      const parts = [{ text: prompt }, ...refs.map((r) => ({ inlineData: { mimeType: r.mime, data: r.buf.toString('base64') } })), { inlineData: { mimeType: 'image/png', data: panelBuf.toString('base64') } }];
+      const j = await gemini(geminiModel, { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 300 } }, 60000);
+      const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('');
+      const m = /\{[\s\S]*\}/.exec(text);
+      if (m) return JSON.parse(m[0]);
+    } catch (e) { /* fall through to OpenRouter */ }
+  }
   const content = [{ type: 'text', text: prompt }, ...refs.map((r) => ({ type: 'image_url', image_url: { url: dataUrl(r) } })), { type: 'image_url', image_url: { url: dataUrl({ buf: panelBuf, mime: 'image/png' }) } }];
   try {
     const j = await openRouter({ model, messages: [{ role: 'user', content }], response_format: { type: 'json_object' }, max_tokens: 200, temperature: 0 }, 60000);
@@ -101,4 +151,4 @@ async function check(model, prompt, refs, panelBuf) {
   }
 }
 
-module.exports = { makeImage, check, costOf, CHECK_COST, OPENAI_MODEL, SIZE_FOR };
+module.exports = { makeImage, check, costOf, PROVIDERS, gname, CHECK_COST, OPENAI_MODEL, SIZE_FOR };
