@@ -62,10 +62,15 @@ export function summarize(object, animations = []) {
   return { meshes, vertices, triangles: Math.round(triangles), materials: [...mats.values()].slice(0, 40), textures: tex.size, animations: animations.map((a) => String(a.name || 'clip').slice(0, 60)).slice(0, 40), size: { x: r(size.x), y: r(size.y), z: r(size.z) }, upAxis: 'y', rigged };
 }
 
+// A solid card colour from the theme. --x-bg-hover is see-through (rgba), and three.js drops the alpha, so in dark
+// mode it came out white; --x-bg-card is solid in both themes (Dec 13 fix).
 function cssColor(name, fallback) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  try { return new THREE.Color(v || fallback); } catch (_) { return new THREE.Color(fallback); }
+  if (!v || /^rgba|transparent/i.test(v)) return new THREE.Color(fallback);
+  try { return new THREE.Color(v); } catch (_) { return new THREE.Color(fallback); }
 }
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const sceneBg = () => cssColor('--x-bg-card', isDark() ? '#16181c' : '#efeae0');
 
 // Mounts a viewer into el. src is a URL or an ArrayBuffer. Returns controls for the editor.
 export async function mountViewer(el, src, format, { autoRotate = true } = {}) {
@@ -74,7 +79,10 @@ export async function mountViewer(el, src, format, { autoRotate = true } = {}) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = cssColor('--x-bg-hover', '#e9e4da');
+  scene.background = sceneBg();
+  // Follow a theme switch while the viewer is open.
+  const themeWatch = new MutationObserver(() => { scene.background = sceneBg(); });
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.6));
   const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(3, 5, 4);
@@ -206,6 +214,7 @@ export async function mountViewer(el, src, format, { autoRotate = true } = {}) {
       live = false;
       renderer.setAnimationLoop(null);
       ro.disconnect();
+      themeWatch.disconnect();
       controls.dispose();
       renderer.dispose();
       scene.traverse((n) => { if (n.geometry) n.geometry.dispose(); });

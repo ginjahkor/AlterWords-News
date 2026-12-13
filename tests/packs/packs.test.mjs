@@ -394,6 +394,22 @@ test('MCP: the reference-shot tools (new names) as an approved agent', async () 
   await call('delete_pack', { packId: pid, confirm: true });
 });
 
+test('a pack with only a 3D model gets its cover from the browser-made preview', async () => {
+  const p = await ownerCall(ann, 'packCreate', { name: '3D only', kind: 'character', origin: 'made_up' });
+  const pid = p.pack.packId;
+  const glb = await upload(ann.token, pid, fx('bolt-robot.glb'), 'bolt-robot.glb', { label: 'Bolt 3D' });
+  assert.equal(glb.status, 200, JSON.stringify(glb.body));
+  const before = await ownerCall(ann, 'packGet', { packId: pid });
+  assert.ok(!before.pack.coverUrl, 'no cover yet');
+  const r = await fetch(`${API}/thumb?packId=${pid}&itemId=${glb.body.item.itemId}`, { method: 'POST', headers: { Authorization: `Bearer ${ann.token}`, Origin: SITE, 'Content-Type': 'application/octet-stream' }, body: fx('front.png') });
+  const b = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(b));
+  assert.equal(b.cover, true);
+  const after = await ownerCall(ann, 'packGet', { packId: pid });
+  assert.ok(after.pack.coverUrl, 'cover link from the 3D preview');
+  await ownerCall(ann, 'packDelete', { packId: pid, confirm: true });
+});
+
 test('rules: Packs collections are closed to direct client reads and writes', async () => {
   // The emulator REST API without admin rights stands in for a browser client with no token.
   const base = `http://127.0.0.1:${process.env.FIRESTORE_PORT || (SITE.includes('18080') ? 18085 : 8085)}/v1/projects/${PROJECT}/databases/(default)/documents`;

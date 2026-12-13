@@ -130,7 +130,10 @@ async function thumb(who, packId, itemId, buf) {
   const p = F.filePath(pack.id, it.id, `thumb.${k.ext}`);
   await F.saveFile(p, buf, k.mime);
   await S.itemRef(pack.id, it.id).update({ thumbPath: p });
-  return { itemId: it.id, hasThumb: true };
+  // A pack with only a 3D model (or a video) had no cover (Dec 13 fix): its first preview becomes the cover.
+  const cover = !pack.coverItemId;
+  if (cover) await S.packRef(pack.id).update({ coverItemId: it.id, updatedAt: new Date() });
+  return { itemId: it.id, hasThumb: true, cover };
 }
 
 module.exports = { packsApi };
