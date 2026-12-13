@@ -349,7 +349,7 @@ test('reference shots (stand-in): template list, default face-first sheet, headl
   const h = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_headless'] });
   assert.equal(h.ok, true, JSON.stringify(h));
   // Several templates in one run, and an order option on more than one template is refused.
-  const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround'], order: 'face_first' });
+  const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround_7'], order: 'face_first' });
   assert.equal(bad.ok, false);
   const unknown = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['no_such_template'] });
   assert.equal(unknown.ok, false);
