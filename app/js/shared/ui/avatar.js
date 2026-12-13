@@ -26,6 +26,13 @@ export function avatarHTML(m, size = 40, extra = '') {
   const bg = OK_BG.test(x.avatarBg || x.bg || '') ? x.avatarBg || x.bg : colourFor(name);
   const text = esc(String(x.avatarInitials || x.initials || initialsOf(name)).slice(0, 3).toUpperCase());
   const style = `width:${size}px;height:${size}px;font-size:${Math.max(10, Math.round(size * 0.38))}px;background:${bg};`;
-  const inner = OK_URL.test(url) ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : '';
+  const inner = OK_URL.test(url) ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-aw-av />` : '';
   return `<span class="aw-avatar ${esc(extra)}" style="${style}" aria-hidden="true"><span class="aw-avatar-txt">${text}</span>${inner}</span>`;
+}
+
+// A picture that fails to load is removed so the initials show. One listener for the page instead of an inline
+// onerror attribute, which the site's content security policy refuses (Dec 13).
+if (typeof document !== 'undefined' && !window.__awAvatarErr) {
+  window.__awAvatarErr = true;
+  document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && t.hasAttribute('data-aw-av')) t.remove(); }, true);
 }

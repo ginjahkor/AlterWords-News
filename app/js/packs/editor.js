@@ -286,7 +286,7 @@ function draw(ctx, data) {
         if (upSet === '3d' && ['glb', 'gltf', 'obj', 'stl', 'fbx'].includes(fmt)) {
           // Read the model in the browser first, so agents get a summary and the pack gets a preview picture.
           state.textContent = 'Reading model';
-          const v3 = await import('./viewer3d.js?v=1');
+          const v3 = await import('./viewer3d.js?v=2');
           const host = document.createElement('div');
           host.className = 'pk-viewer';
           host.style.cssText = 'position:fixed;left:-9999px;top:0;width:480px;height:360px';
@@ -376,7 +376,7 @@ function draw(ctx, data) {
       <div class="pk-renders" id="pk3r"></div>`);
     let v;
     try {
-      const { mountViewer } = await import('./viewer3d.js?v=1');
+      const { mountViewer } = await import('./viewer3d.js?v=2');
       v = await mountViewer(box.querySelector('#pk3v'), await linkFor(it.itemId), it.format);
     } catch (err) {
       box.querySelector('#pk3s').textContent = err.message;

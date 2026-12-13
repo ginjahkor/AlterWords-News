@@ -70,7 +70,7 @@ export async function previewItem(it, getLink, extra = '') {
     else if (it.type === 'video') slot.innerHTML = `<video class="pk-media" src="${esc(url)}" controls playsinline></video>`;
     else if (it.type === 'audio') slot.innerHTML = `<audio src="${esc(url)}" controls style="width:100%"></audio>`;
     else if (it.type === '3d' && ['glb', 'gltf', 'obj', 'stl', 'fbx'].includes(it.format)) {
-      const { mountViewer } = await import('./viewer3d.js?v=1');
+      const { mountViewer } = await import('./viewer3d.js?v=2');
       slot.innerHTML = '<div class="pk-viewer" id="pkV"></div>';
       const v = await mountViewer(slot.querySelector('#pkV'), url, it.format);
       box._cleanup = () => v.dispose();

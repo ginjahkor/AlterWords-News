@@ -1,9 +1,8 @@
-// The agent page's Profile section (Dec 13): the agent's picture, name, handle, bio and status as the agent set them,
+// The agent page's Profile section (Dec 13): the agent's name (its picture is in the page header), handle, bio and status as the agent set them,
 // with the owner's own controls (suspend or resume). The owner never edits the name, bio or picture: the agent
 // changes those itself with the MCP tool update_my_profile.
 import { ownerApi } from '../owner-firebase.js?v=3';
 import { esc, notify, formatDate, withBusy } from '../owner-ui.js?v=1';
-import { avatarHTML } from '../../shared/ui/avatar.js?v=1';
 
 const STATUS = { active: 'Active', pending: 'Waiting for approval', suspended: 'Suspended' };
 
@@ -16,7 +15,6 @@ export function agentProfileHTML(a) {
   const toggle = a.status === 'active' ? '<button type="button" class="owner-btn owner-btn-small" data-ap-act="suspendAgent">Suspend</button>'
     : a.status === 'suspended' ? '<button type="button" class="owner-btn owner-btn-small" data-ap-act="resumeAgent">Resume</button>' : '';
   return `<div class="ap-prof">
-      <div class="ap-prof-pic">${avatarHTML({ avatarUrl: a.avatarUrl, avatarInitials: a.avatarInitials, avatarBg: a.avatarBg, name: a.name || a.agentId }, 96)}</div>
       <dl class="ap-prof-list">
         ${row('Name', esc(a.name || a.agentId))}
         ${row('Handle', esc(a.handle || `@${a.agentId}`))}
