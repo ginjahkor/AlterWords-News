@@ -58,7 +58,7 @@ async function start() {
     gallery: () => import('./gallery.js?v=2'),
     mine: () => import('./mine.js?v=2'),
     pack: () => import('./pack-view.js?v=2'),
-    edit: () => import('./editor.js?v=2'),
+    edit: () => import('./editor.js?v=3'),
     review: () => import('./review.js?v=2'),
     keys: () => import('./share-keys.js?v=2'),
   };

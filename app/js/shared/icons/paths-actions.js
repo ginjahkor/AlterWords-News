@@ -33,5 +33,6 @@ export const ACTIONS = {
   // Dec 12: Files (a folder), the AI note (a spark) and Reference shots (a 3-panel sheet: face, body, back).
   folder: { body: '<path d="M2.8 6.2A1.8 1.8 0 0 1 4.6 4.4h4.6l2 2.2h8.2a1.8 1.8 0 0 1 1.8 1.8v10a1.8 1.8 0 0 1-1.8 1.8H4.6a1.8 1.8 0 0 1-1.8-1.8z"/>', star: [12, 13.4, 2.4] },
   sparkle: { body: `<path d="${starPath(10, 13, 8)}"/><path d="${starPath(18.6, 5.6, 3.6)}"/>`, star: [0, 0, 0] },
-  refshots: { body: '<rect x="2.2" y="5" width="5.6" height="5.6" rx="2.8"/><rect x="9.2" y="3" width="5.6" height="18" rx="1.6"/><rect x="16.2" y="3" width="5.6" height="18" rx="1.6"/><rect x="2.2" y="12.4" width="5.6" height="8.6" rx="1.6"/>', star: [12, 7.4, 1.6] },
+  // Reference shots (Dec 13): a camera framing a character, read as "make shots of a character from a picture".
+  refshots: { body: '<path d="M3.2 7.6h3.4l1.7-2.6h7.4l1.7 2.6h3.4v11.8H3.2z"/>', cut: '<circle cx="12" cy="11.4" r="2.5" fill="#000"/><path d="M7.4 18.2c.5-2.5 2.4-3.9 4.6-3.9s4.1 1.4 4.6 3.9z" fill="#000"/>', star: [18.3, 10.2, 1.25] },
 };

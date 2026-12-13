@@ -33,6 +33,8 @@ const CHECK = !flag('no-check');
 const GEN_MODEL = process.env.PACKS_GEN_MODEL || 'google/gemini-3.1-flash-image';
 const FALLBACK = process.env.PACKS_GEN_FALLBACK_MODEL || 'openai/gpt-5.4-image-2';
 const CHECK_MODEL = process.env.PACKS_CHECK_MODEL || 'google/gemini-3.1-flash-lite';
+// --provider=openrouter to try OpenRouter first; Gemini direct (GEMINI_API_KEY) is the default.
+const PROVIDER = (process.argv.find((a) => a.startsWith('--provider=')) || '--provider=gemini').split('=')[1];
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const OUT = opt('out', `/home/sprite/packs-real-test/${DRY ? 'dry-' : ''}${stamp}`);
 
@@ -45,13 +47,17 @@ const PACK = {
   },
 };
 
-function loadKey() {
-  if (process.env.OPENROUTER_API_KEY) return;
+function secret(name) {
+  if (process.env[name]) return;
   try {
-    const v = execFileSync('firebase', ['functions:secrets:access', 'OPENROUTER_API_KEY', '--project', 'ginjah-x'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    if (v) process.env.OPENROUTER_API_KEY = v;
+    const v = execFileSync('firebase', ['functions:secrets:access', name, '--project', 'ginjah-x'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (v) process.env[name] = v;
   } catch (_) { /* reported below without the value */ }
-  if (!process.env.OPENROUTER_API_KEY) throw new Error('No OpenRouter key: set OPENROUTER_API_KEY or sign in to the Firebase CLI for ginjah-x.');
+}
+function loadKey() {
+  secret('GEMINI_API_KEY');
+  secret('OPENROUTER_API_KEY');
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) throw new Error('No Gemini or OpenRouter key: set one or sign in to the Firebase CLI for ginjah-x.');
 }
 
 async function credit() {
@@ -86,9 +92,9 @@ async function main() {
   const worst = shots * per * 2 + shots * 2 * (CHECK ? MODELS.CHECK_COST : 0); // every shot redone once
   console.log(`Templates: ${templates.map((t) => `${t.id} (${t.panels.length})`).join(', ')}`);
   console.log(`Shots: ${shots}. Model ${GEN_MODEL}, fallback ${FALLBACK}, ${QUALITY}. About $${(shots * per).toFixed(2)}, at most $${worst.toFixed(2)} if every shot is redone. Cap $${MAX_USD.toFixed(2)}.`);
-  if (DRY) { mockFetch(); process.env.OPENROUTER_API_KEY = 'dry-run'; } else {
+  if (DRY) { mockFetch(); process.env.OPENROUTER_API_KEY = 'dry-run'; delete process.env.GEMINI_API_KEY; } else {
     loadKey();
-    const c = await credit();
+    const c = PROVIDER === 'openrouter' && process.env.OPENROUTER_API_KEY ? await credit() : { ok: false, status: 'skipped, Gemini first' };
     if (c.ok) {
       console.log(`OpenRouter credit left: $${c.left.toFixed(2)}`);
       if (c.left < shots * per) throw new Error(`Not enough OpenRouter credit ($${c.left.toFixed(2)}) for ${shots} shots (about $${(shots * per).toFixed(2)}). Add credit, then run again.`);
@@ -112,11 +118,11 @@ async function main() {
       for (let round = 0; round < 2; round += 1) {
         if (spent + per > MAX_USD) { console.log(`Stopped: the next shot would pass the $${MAX_USD.toFixed(2)} cap.`); break; }
         const t0 = Date.now();
-        const out = await MODELS.makeImage(prompt, refs, { model: GEN_MODEL, fallback: FALLBACK, quality: QUALITY, aspect: t.layout.panelAspect });
+        const out = await MODELS.makeImage(prompt, refs, { model: GEN_MODEL, fallback: FALLBACK, quality: QUALITY, aspect: t.layout.panelAspect, provider: PROVIDER });
         spend(MODELS.costOf(out.provider === 'OpenAI direct' ? FALLBACK : out.provider, QUALITY));
         const buf = await sharp(out.buf).png().toBuffer();
         let verdict = null;
-        if (CHECK) { verdict = await MODELS.check(CHECK_MODEL, P.checkPrompt(panel, panel.crop === 'no_head'), refs.slice(0, 3), buf); spend(MODELS.CHECK_COST); }
+        if (CHECK) { verdict = await MODELS.check(CHECK_MODEL, P.checkPrompt(panel, panel.crop === 'no_head'), refs.slice(0, 3), buf, { provider: PROVIDER }); spend(MODELS.CHECK_COST); }
         const score = P.scoreOf(verdict);
         const cand = { buf, provider: out.provider, score, chinY: verdict ? Number(verdict.chin_y) : NaN, problem: (verdict && verdict.problem) || '', retried: round === 1, secs: Math.round((Date.now() - t0) / 1000) };
         if (!best || (score !== null && (best.score === null || score > best.score))) best = cand;
@@ -145,9 +151,8 @@ async function main() {
 }
 
 main().catch((e) => {
-  const key = process.env.OPENROUTER_API_KEY;
   let msg = String((e && e.message) || e);
-  if (key && key.length > 8) msg = msg.split(key).join('[key]');
+  for (const key of [process.env.OPENROUTER_API_KEY, process.env.GEMINI_API_KEY]) if (key && key.length > 8) msg = msg.split(key).join('[key]');
   console.error(`Real test stopped: ${msg}`);
   process.exit(1);
 });
