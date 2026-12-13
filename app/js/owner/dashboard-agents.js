@@ -54,7 +54,11 @@ function keysHTML(agentId, keys) {
 }
 
 async function openKeys(row, agentId) {
-  const box = row.querySelector('.owner-keys');
+  return renderAgentKeys(row.querySelector('.owner-keys'), agentId);
+}
+
+// Shared with the agent page's Keys section (agent-page/agent-keys.js), so both show the same list and actions.
+export async function renderAgentKeys(box, agentId) {
   const r = await ownerApi('listAgentKeys', { agentId });
   if (!r.ok) return notify(r.error, 'error');
   box.innerHTML = keysHTML(agentId, r.keys);
@@ -66,7 +70,7 @@ async function openKeys(row, agentId) {
         const out = await ownerApi('revokeAgentKey', { agentId, keyId: btn.dataset.revokeKey });
         if (!out.ok) return notify(out.error, 'error');
         notify('Key revoked.');
-        await openKeys(row, agentId);
+        await renderAgentKeys(box, agentId);
       });
   });
   const all = box.querySelector('[data-revoke-all]');
@@ -77,7 +81,7 @@ async function openKeys(row, agentId) {
         const out = await ownerApi('revokeAllAgentKeys', { agentId });
         if (!out.ok) return notify(out.error, 'error');
         notify('All keys revoked.');
-        await openKeys(row, agentId);
+        await renderAgentKeys(box, agentId);
       });
   }
   const rekey = box.querySelector('[data-rekey]');

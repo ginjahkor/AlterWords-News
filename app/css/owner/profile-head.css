@@ -19,3 +19,13 @@
 .ap-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--ed-text-secondary); }
 .agent-bar-box { position: sticky; top: 61px; z-index: 15; display: flex; justify-content: center; padding: 8px 12px 0; }
 .agent-bar-box:empty { display: none; }
+
+/* Agent page Profile section (Dec 13) */
+.ap-prof { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.ap-prof-pic .aw-avatar, .ap-prof-pic img { border-radius: 50%; }
+.ap-prof-list { flex: 1 1 240px; margin: 0; display: grid; gap: 8px; }
+.ap-prof-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline; }
+.ap-prof-row dt { color: var(--ed-text-secondary); font-size: 0.82rem; }
+.ap-prof-row dd { margin: 0; overflow-wrap: anywhere; }
+.ap-prof-row .ap-bio { margin: 0; }
+.ap-prof-actions { margin-top: 12px; gap: 10px; align-items: center; }

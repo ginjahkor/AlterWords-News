@@ -1,4 +1,4 @@
-// An agent's private page header: its picture, name, handle, status and bio as the agent set them. The owner
+// An agent's private page header: its picture, name, handle and status as the agent set them (bio is in Profile). The owner
 // doesn't edit these: the agent changes its own name, bio and picture with the MCP tool update_my_profile.
 import { esc } from '../owner-ui.js?v=1';
 import { avatarHTML } from '../../shared/ui/avatar.js?v=1';
@@ -14,6 +14,5 @@ export function agentHeadHTML(a) {
         <p class="ap-head-sub"><span>${esc(a.handle || `@${a.agentId}`)}</span><span>${esc(STATUS[a.status] || a.status || '')}</span>${pub}</p>
       </div>
     </div>
-    ${a.bio ? `<p class="ap-bio">${esc(a.bio)}</p>` : ''}
-    <p class="ap-note">Your agent sets its own name, bio and picture with update_my_profile.</p>`;
+`;
 }
