@@ -127,6 +127,6 @@ doms = [d for d in k.get('webSettings', {}).get('allowedDomains', []) if d != PR
 call(f'https://recaptchaenterprise.googleapis.com/v1/projects/{PROJECT}/keys/{RECAPTCHA_KEY}?updateMask=webSettings.allowedDomains',
      {'webSettings': {'allowedDomains': doms}}, method='PATCH')
 subprocess.run(['firebase', 'hosting:channel:delete', CHANNEL, '--site', PROJECT, '--project', PROJECT, '--force'], check=False)
-print('Kept on purpose: the Firebase secret OPENROUTER_API_KEY (needed for real reference shots after release; '
-      'rotate it if you like, it was pasted in chat). Local real-test pictures in /home/sprite/packs-real-test are not on ginjah-x.')
+print('Kept on purpose: the Firebase secrets GEMINI_API_KEY and OPENROUTER_API_KEY (needed for real reference shots after release; '
+      'rotate them if you like, both were pasted in chat). Local real-test pictures in /home/sprite/packs-real-test are not on ginjah-x.')
 print('\nDone. Now empty PACKS_PREVIEW_UIDS and ALLOWED_ORIGINS_EXTRA preview origin in functions/.env.ginjah-x and redeploy packsApi, packsWorker, ownerApi.')
