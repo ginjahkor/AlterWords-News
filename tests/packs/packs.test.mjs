@@ -314,6 +314,86 @@ test('MCP: all 22 pack tools as an approved agent', async () => {
   assert.deepEqual(want.filter((w) => !used.has(w)), [], 'every tool was called');
 });
 
+test('reference shots (stand-in): template list, default face-first sheet, headless crop, keep all joins one sheet picture', async () => {
+  const tl = await ownerCall(ann, 'packTemplates');
+  assert.equal(tl.defaultTemplateId, 'video_ref_3_face_first');
+  assert.ok(tl.templates.length >= 11, `templates: ${tl.templates.length}`);
+  assert.equal(new Set(tl.templates.map((t) => t.id)).size, tl.templates.length, 'no duplicate templates');
+  const p3 = await ownerCall(ann, 'packCreate', { name: 'Ref shot test', kind: 'character', origin: 'made_up', identity: { description: 'a courier in a yellow jacket' } });
+  const img = await upload(ann.token, p3.pack.packId, fx('front.png'), 'front.png');
+  const before = await ownerCall(ann, 'packUsage');
+  const s = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], note: 'holding a parcel' });
+  assert.equal(s.ok, true, JSON.stringify(s));
+  assert.equal(s.sheets.length, 1);
+  assert.equal(s.sheets[0].templateId, 'video_ref_3_face_first');
+  assert.equal(s.sheets[0].shots[0], s.sheets[0].anchor, 'face first');
+  const sid = s.sheets[0].sheetId;
+  let sh;
+  for (let n = 0; n < 60; n += 1) {
+    sh = await ownerCall(ann, 'packSheetGet', { packId: p3.pack.packId, sheetId: sid });
+    if (sh.shots.every((x) => !['waiting', 'queued', 'running'].includes(x.status))) break;
+    await wait(500);
+  }
+  assert.ok(sh.shots.every((x) => x.status === 'ready'), JSON.stringify(sh.shots.map((x) => `${x.shot}:${x.status}:${x.error}`)));
+  assert.equal(sh.templateId, 'video_ref_3_face_first');
+  assert.ok(sh.shots.every((x) => x.previewUrl), 'every ready shot has a preview link');
+  const ka = await ownerCall(ann, 'packSheetKeepAll', { packId: p3.pack.packId, sheetId: sid });
+  assert.equal(ka.kept, sh.shots.length, JSON.stringify(ka));
+  const g = await ownerCall(ann, 'packGet', { packId: p3.pack.packId });
+  const refs = g.items.filter((i) => i.set === 'angles');
+  assert.equal(refs.length, sh.shots.length + 1, `kept shots plus one joined sheet picture (${refs.length})`);
+  assert.ok(refs.some((i) => (i.tags || []).includes('for-kling') || (i.tags || []).some((t) => t.startsWith('for-'))), 'per-model tags');
+  const used = await ownerCall(ann, 'packUsage');
+  assert.equal(used.used - before.used, 3, 'three panels, three shots');
+  // Headless template: the body panel is chin-cropped by the server.
+  const h = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_headless'] });
+  assert.equal(h.ok, true, JSON.stringify(h));
+  // Several templates in one run, and an order option on more than one template is refused.
+  const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround'], order: 'face_first' });
+  assert.equal(bad.ok, false);
+  const unknown = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['no_such_template'] });
+  assert.equal(unknown.ok, false);
+  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: h.sheets[0].sheetId });
+});
+
+test('MCP: the reference-shot tools (new names) as an approved agent', async () => {
+  const agent = await makeApprovedAgent(ann, 'refshotter');
+  const listed = await mcpCall(agent.key, 'tools/list', {});
+  const names = listed.result.tools.map((t) => t.name);
+  const want = ['list_sheet_templates', 'make_reference_shots', 'list_reference_sheets', 'get_reference_sheet', 'decide_reference_shot', 'keep_all_reference_shots', 'cancel_reference_sheet'];
+  assert.deepEqual(want.filter((w) => !names.includes(w)), [], 'all new tools listed');
+  assert.equal(names.length, new Set(names).size, 'no duplicate tool names');
+  const call = async (name, args) => {
+    const r = await mcpCall(agent.key, 'tools/call', { name, arguments: args });
+    const txt = r.result && r.result.content && r.result.content[0] && r.result.content[0].text;
+    let body; try { body = txt ? JSON.parse(txt) : r; } catch { body = { text: txt }; }
+    assert.ok(!(r.error || (r.result && r.result.isError)), `${name}: ${JSON.stringify(body).slice(0, 400)}`);
+    return body;
+  };
+  const tl = await call('list_sheet_templates', {});
+  assert.ok(tl.templates.length >= 11);
+  const made = await call('create_pack', { name: 'Agent ref pack', summary: 'refs' });
+  const pid = made.pack.packId;
+  const added = await call('add_pack_file', { packId: pid, fileName: 'front.png', dataBase64: fx('front.png').toString('base64') });
+  const st = await call('make_reference_shots', { packId: pid, sourceItemIds: [added.item.itemId], templateIds: ['video_ref_3_face_first'] });
+  const sid = st.sheets[0].sheetId;
+  let sh;
+  for (let n = 0; n < 60; n += 1) {
+    sh = await call('get_reference_sheet', { packId: pid, sheetId: sid });
+    if (sh.shots.every((x) => !['waiting', 'queued', 'running'].includes(x.status))) break;
+    await wait(500);
+  }
+  assert.ok(sh.shots.every((x) => x.status === 'ready'), JSON.stringify(sh.shots.map((x) => x.status)));
+  const ls = await call('list_reference_sheets', { packId: pid });
+  assert.ok(ls.sheets.some((x) => x.sheetId === sid));
+  await call('decide_reference_shot', { packId: pid, sheetId: sid, shot: sh.shots[0].shot, decision: 'keep' });
+  await call('decide_reference_shot', { packId: pid, sheetId: sid, shot: sh.shots[1].shot, decision: 'delete' });
+  const ka = await call('keep_all_reference_shots', { packId: pid, sheetId: sid });
+  assert.equal(ka.kept, 1);
+  await call('cancel_reference_sheet', { packId: pid, sheetId: sid });
+  await call('delete_pack', { packId: pid, confirm: true });
+});
+
 test('rules: Packs collections are closed to direct client reads and writes', async () => {
   // The emulator REST API without admin rights stands in for a browser client with no token.
   const base = `http://127.0.0.1:${process.env.FIRESTORE_PORT || (SITE.includes('18080') ? 18085 : 8085)}/v1/projects/${PROJECT}/databases/(default)/documents`;

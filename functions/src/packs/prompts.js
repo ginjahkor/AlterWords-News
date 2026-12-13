@@ -113,8 +113,9 @@ function checkPrompt(panel, hasCrop) {
 
 // Overall score: the lowest of the four, because one bad axis ruins a reference.
 function scoreOf(r) {
+  if (!r || typeof r !== 'object') return null;
   const keys = ['same_identity', 'same_outfit', 'framing', 'clean_background'];
-  const v = keys.map((k) => Number(r && r[k])).filter((n) => Number.isFinite(n));
+  const v = keys.map((k) => (r[k] === null || r[k] === undefined || r[k] === '' ? NaN : Number(r[k]))).filter((n) => Number.isFinite(n));
   return v.length === keys.length ? Math.max(0, Math.min(10, Math.min(...v))) : null;
 }
 

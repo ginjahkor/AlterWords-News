@@ -22,7 +22,7 @@ async function size(buf) {
   return { width: m.width, height: m.height };
 }
 
-// Rows of panel ids from the template's grid: '1x3' (cols x rows), '4+3' (row lengths), 'sections' (one row
+// Rows of panel ids from the template's grid: '3x1' (cols x rows), '4+3' (row lengths), 'sections' (one row
 // per section, wrapped at 8).
 function rowsFor(grid, ids, sectionOf) {
   const g = String(grid || '');
