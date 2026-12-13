@@ -348,6 +348,13 @@ test('reference shots (stand-in): template list, default face-first sheet, headl
   // Headless template: the body panel is chin-cropped by the server.
   const h = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_headless'] });
   assert.equal(h.ok, true, JSON.stringify(h));
+  assert.equal(h.provider, 'gemini', 'Gemini is the default image service');
+  const viaOR = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_face_first'], provider: 'openrouter' });
+  assert.equal(viaOR.ok, true, JSON.stringify(viaOR));
+  assert.equal(viaOR.provider, 'openrouter');
+  const badProv = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first'], provider: 'dalle' });
+  assert.equal(badProv.ok, false);
+  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: viaOR.sheets[0].sheetId });
   // Several templates in one run, and an order option on more than one template is refused.
   const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround_7'], order: 'face_first' });
   assert.equal(bad.ok, false);
@@ -375,7 +382,8 @@ test('MCP: the reference-shot tools (new names) as an approved agent', async () 
   const made = await call('create_pack', { name: 'Agent ref pack', summary: 'refs' });
   const pid = made.pack.packId;
   const added = await call('add_pack_file', { packId: pid, fileName: 'front.png', dataBase64: fx('front.png').toString('base64') });
-  const st = await call('make_reference_shots', { packId: pid, sourceItemIds: [added.item.itemId], templateIds: ['video_ref_3_face_first'] });
+  const st = await call('make_reference_shots', { packId: pid, sourceItemIds: [added.item.itemId], templateIds: ['video_ref_3_face_first'], provider: 'gemini' });
+  assert.equal(st.provider, 'gemini');
   const sid = st.sheets[0].sheetId;
   let sh;
   for (let n = 0; n < 60; n += 1) {
