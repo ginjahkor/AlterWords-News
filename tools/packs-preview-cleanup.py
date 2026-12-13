@@ -7,7 +7,10 @@ Run before any Vercel deploy or GitHub push of Packs:
 
 What it removes (nothing else is touched):
   1. Firestore: every document (and subcollection) in the Packs collections (names start with 'pack').
-     No live user had Packs before Dec 12, 2026, so all of it is test data.
+     No live user had Packs before Dec 12, 2026, so all of it is test data. Since Dec 13 this also covers
+     reference-shot data: sheets and runs under each pack, the site spend rows (pack_credits all_<day>) and their
+     history, and pack_sheet_templates if any template was saved there for the test (the 11 built-in templates
+     live in code, functions/src/packs/templates.js, and are never stored, so nothing real is lost).
   2. Firestore: documents in OTHER collections that mention the demo uid (owner profile, audit rows,
      usage/credit rows) and did not exist in the Dec 12 backup.
   3. Storage: every object under pack-files/.
@@ -92,6 +95,11 @@ while True:
         break
 
 print(f'Firestore documents to delete: {len(plan)}')
+by = {}
+for n in plan:
+    c = n.split('/documents/')[1].split('/')[0]
+    by[c] = by.get(c, 0) + 1
+print('  by collection:', ', '.join(f'{c} {k}' for c, k in sorted(by.items())) or 'none')
 for n in plan:
     print('  ', n.split('/documents/')[1])
 print(f'Storage objects to delete: {len(objs)}')
@@ -119,4 +127,6 @@ doms = [d for d in k.get('webSettings', {}).get('allowedDomains', []) if d != PR
 call(f'https://recaptchaenterprise.googleapis.com/v1/projects/{PROJECT}/keys/{RECAPTCHA_KEY}?updateMask=webSettings.allowedDomains',
      {'webSettings': {'allowedDomains': doms}}, method='PATCH')
 subprocess.run(['firebase', 'hosting:channel:delete', CHANNEL, '--site', PROJECT, '--project', PROJECT, '--force'], check=False)
+print('Kept on purpose: the Firebase secret OPENROUTER_API_KEY (needed for real reference shots after release; '
+      'rotate it if you like, it was pasted in chat). Local real-test pictures in /home/sprite/packs-real-test are not on ginjah-x.')
 print('\nDone. Now empty PACKS_PREVIEW_UIDS and ALLOWED_ORIGINS_EXTRA preview origin in functions/.env.ginjah-x and redeploy packsApi, packsWorker, ownerApi.')
