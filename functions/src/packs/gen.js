@@ -247,7 +247,7 @@ function sheetView(pack, id, d, who) {
     const q = meta(shot);
     return {
       shot, label: q ? q.label : shot.replace(/^expr_/, '').replace(/_/g, ' '), view: q ? q.view : null, framing: q ? q.framing : null, crop: q && q.crop ? q.crop : undefined,
-      anchor: d.anchor === shot || undefined, status: st.status, attempt: st.attempt, error: st.error || '', provider: st.provider || null,
+      anchor: d.anchor === shot || undefined, status: st.status, attempt: st.attempt, error: st.error || '', errorCode: st.errorCode || null, provider: st.provider || null,
       score: Number.isFinite(st.score) ? st.score : null, problem: st.problem || '', flagged: st.flagged === true, retried: st.retried === true,
       itemId: st.itemId || null, previewUrl: st.status === 'ready' ? candLink(pack, id, shot, st, who) : null, n: st.n,
     };

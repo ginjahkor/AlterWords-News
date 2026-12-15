@@ -14,6 +14,7 @@ export const ACTIONS = {
   menu: { body: '<circle cx="5.5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="18.5" cy="12" r="2.1"/>', star: [0, 0, 0] },
   send: { body: '<path d="M3 11.2 20.6 3.6a.6.6 0 0 1 .8.8L13.8 22a.6.6 0 0 1-1.1-.1l-2.1-7.4-7.4-2.1a.6.6 0 0 1-.2-1.2z"/>', star: [13.6, 10.4, 1.7] },
   close: { body: '<path d="M6 6l12 12M18 6 6 18" fill="none" stroke-width="2.3"/>', star: [0, 0, 0] },
+  alert: { body: '<circle cx="12" cy="12" r="9.5" fill="none" stroke-width="2.2"/><path d="M12 7v6" fill="none" stroke-width="2.4"/><circle cx="12" cy="16.6" r="1.4"/>', star: [0, 0, 0] },
   // Packs (Dec 12): set and file markers.
   plus: { body: '<path d="M12 4.6v14.8M4.6 12h14.8" fill="none" stroke-width="2.4"/>', star: [0, 0, 0] },
   refresh: { body: '<path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.2" fill="none" stroke-width="2.2"/><path d="M20.6 3.4v5.8h-5.8z"/>', star: [0, 0, 0] },

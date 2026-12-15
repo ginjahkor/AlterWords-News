@@ -25,7 +25,8 @@ export async function render({ view, user, route }) {
       <h1 class="pk-title">Review the shots</h1>
       <p class="pk-lead">Keep the ones that look like your character. Redo uses one free shot; deleting costs nothing more.</p>
       <p class="pk-ai-note">${iconSVG('sparkle', 14)} ${AI_NOTE}</p>
-      <p class="pk-note" id="pkStand" hidden>These are stand-in pictures in AltarWord's colours, because the image model has no credit yet. Real reference shots start as soon as it has.</p>
+      <p class="pk-note" id="pkStand" hidden>Test pictures from the automated tests. Not made by an image model.</p>
+      <p class="pk-gen-err" id="pkGenErr" role="alert" hidden></p>
       <nav class="pk-run-tabs" id="pkRunTabs" hidden aria-label="Sheets in this run"></nav>
       <div class="pk-row"><span class="pk-meter" id="pkSheetState"><span class="pk-line" style="width:140px;display:inline-block"></span></span><button type="button" class="owner-btn" id="pkKeepAll" disabled>${iconSVG('check', 15)} Keep all ready</button><button type="button" class="owner-btn owner-btn-danger" id="pkCancel" disabled>Cancel sheet</button></div>
     </section>
@@ -53,6 +54,12 @@ export async function render({ view, user, route }) {
     }
     $('#pkTplName').textContent = `Reference shots · ${sheet.templateName}`;
     $('#pkStand').hidden = !sheet.standIn;
+    const failed = sheet.shots.filter((s) => s.status === 'failed' && s.error);
+    const errBox = $('#pkGenErr');
+    if (errBox) {
+      errBox.hidden = !failed.length;
+      errBox.innerHTML = failed.length ? `${iconSVG('alert', 16)} <span><b>${failed.length === sheet.shots.length ? "No shots were made." : `${failed.length} of ${sheet.shots.length} shots failed.`}</b> ${esc(failed[0].error)}${failed[0].errorCode ? ` <code>${esc(failed[0].errorCode)}</code>` : ''}</span>` : '';
+    }
     const ready = sheet.shots.filter((s) => s.status === 'ready').length;
     const busy = sheet.shots.some(open);
     const flagged = sheet.shots.filter((s) => s.flagged && s.status === 'ready').length;
@@ -66,7 +73,7 @@ export async function render({ view, user, route }) {
         : s.status === 'failed' || s.status === 'discarded' ? `<button type="button" class="pk-icon-btn" data-d="redo" data-s="${s.shot}">${iconSVG('refresh', 14)} Try again</button>` : '';
       const badge = s.anchor ? '<em class="pk-tag">Face first</em>' : s.crop === 'no_head' ? '<em class="pk-tag">Headless</em>' : '';
       const check = s.status === 'ready' && s.score !== null ? `<span class="pk-shot-check${s.flagged ? ' pk-flag' : ''}">${s.flagged ? `Check: ${s.score}/10, ${esc(s.problem || 'may not match')}` : `Check: ${s.score}/10`}${s.retried ? ' · made twice' : ''}</span>` : '';
-      return `<div class="pk-shot${s.flagged ? ' flagged' : ''}">${img}<div class="pk-shot-body"><span class="pk-shot-name">${esc(nameOf(s))} ${badge}</span><span class="pk-shot-state">${esc(STATE[s.status] || s.status)}${s.attempt > 1 ? ` · try ${s.attempt}` : ''}${s.error ? ` · ${esc(s.error)}` : ''}</span>${check}<div class="pk-shot-acts">${acts}</div></div></div>`;
+      return `<div class="pk-shot${s.flagged ? ' flagged' : ''}">${img}<div class="pk-shot-body"><span class="pk-shot-name">${esc(nameOf(s))} ${badge}</span><span class="pk-shot-state">${esc(STATE[s.status] || s.status)}${s.attempt > 1 ? ` · try ${s.attempt}` : ''}</span>${check}<div class="pk-shot-acts">${acts}</div></div></div>`;
     }).join('');
     $('#pkCombined').innerHTML = sheet.sheetItemId ? `<p class="pk-hint" style="margin-top:14px">${iconSVG('refshots', 14)} The whole sheet was also saved as one picture in Reference shots.</p>` : '';
     clearTimeout(timer);

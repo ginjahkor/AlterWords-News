@@ -7,7 +7,7 @@ export const MODEL_NAME = {
   hailuo: 'Hailuo', wan: 'Wan', sora: 'Sora', any: 'any image-to-video model',
 };
 
-// One panel: a grey card with a figure drawn for its framing and view. 20 x 30 units.
+// One panel: a card with a figure drawn for its framing and view. 20 x 30 units.
 function figure(q) {
   const back = q.view === 'back';
   const side = /left|right|side|profile/.test(q.view || '');
@@ -32,6 +32,56 @@ export function tplDiagram(t) {
   const w = shown.length * 22 - 2 + (more ? 20 : 0);
   const plus = more ? `<text x="${shown.length * 22 + 2}" y="19" font-size="8" fill="currentColor">+${more}</text>` : '';
   return `<span class="pk-tpl-dia" aria-hidden="true"><svg viewBox="0 0 ${w} 30" width="${Math.min(w * 1.6, 220)}" height="48" preserveAspectRatio="xMinYMid meet">${cells}${plus}</svg></span>`;
+}
+
+// Rows of panel ids from the template grid, the same rule the server uses to join the final sheet (imaging.js rowsFor).
+export function sheetRows(grid, panels) {
+  const g = String(grid || '');
+  const ids = panels.map((q) => q.id);
+  if (g === 'sections') {
+    const by = new Map();
+    for (const q of panels) { const k = q.section || 'Other'; if (!by.has(k)) by.set(k, []); by.get(k).push(q.id); }
+    const rows = [];
+    for (const list of by.values()) for (let i = 0; i < list.length; i += 8) rows.push(list.slice(i, i + 8));
+    return rows;
+  }
+  if (/^\d+(\+\d+)+$/.test(g)) {
+    const rows = []; let i = 0;
+    for (const n of g.split('+').map(Number)) { if (i < ids.length) rows.push(ids.slice(i, i + n)); i += n; }
+    if (i < ids.length) rows.push(ids.slice(i));
+    return rows;
+  }
+  const m = /^(\d+)x(\d+)$/.exec(g);
+  const cols = m ? Math.max(1, Number(m[1])) : ids.length;
+  const rows = [];
+  for (let i = 0; i < ids.length; i += cols) rows.push(ids.slice(i, i + cols));
+  return rows;
+}
+
+// The whole template as ONE joined picture, laid out exactly like the sheet it makes: panels side by side in a row,
+// rows stacked top to bottom, on the template's background with thin gutters.
+export function tplSheet(t) {
+  const byId = new Map(t.panels.map((q) => [q.id, q]));
+  const rows = sheetRows(t.grid, t.panels);
+  const pw = t.panelAspect === '1:1' ? 30 : 20;
+  const gap = 1.2;
+  const maxCols = Math.max(...rows.map((r) => r.length));
+  const W = maxCols * pw + (maxCols - 1) * gap + gap * 2;
+  let y = gap;
+  const out = [];
+  for (const r of rows) {
+    const rowW = r.length * pw + (r.length - 1) * gap;
+    let x = (W - rowW) / 2;
+    for (const id of r) {
+      const q = byId.get(id);
+      const sx = pw / 20;
+      out.push(`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><rect width="${pw}" height="30" fill="var(--pk-fig-bg)"/><g transform="translate(${((pw - 20 * Math.min(sx, 1)) / 2).toFixed(2)} 0)">${figure(q)}</g></g>`);
+      x += pw + gap;
+    }
+    y += 30 + gap;
+  }
+  const H = y;
+  return `<span class="pk-sheet" aria-hidden="true" style="background:${esc(t.background || '#8a8a8a')}"><svg viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" preserveAspectRatio="xMidYMid meet">${out.join('')}</svg></span>`;
 }
 
 export const modelList = (suits) => suits.map((m) => esc(MODEL_NAME[m] || m)).join(', ');
