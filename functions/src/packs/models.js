@@ -117,10 +117,10 @@ const PROVIDERS = ['gemini', 'openrouter'];
 // provider 'gemini': Gemini direct. provider 'openrouter': OpenRouter (model, then its fallback model on OpenRouter).
 // A failure throws one error with a code and a message for the user (see classify).
 async function makeImage(prompt, refs, { model, fallback, quality, aspect, provider = 'gemini' }) {
-  const gm = String(model || '').includes('gemini') ? model : 'gemini-3.1-flash-image';
+  const gm = String(model || '').includes('gemini') ? gname(model) : 'gemini-3.1-flash-image';
   const tries = provider === 'openrouter'
     ? [...new Set([model, fallback].filter(Boolean))].map((m) => [m, () => imageOpenRouter(m.includes('/') ? m : `google/${m}`, prompt, refs, { quality, aspect })])
-    : [[`Gemini ${gname(gm)}`, () => imageGemini(gm, prompt, refs, { quality, aspect })]];
+    : [...new Set([gm, String(fallback || '').includes('gemini') ? gname(fallback) : null].filter(Boolean))].map((m) => [`Gemini ${m}`, () => imageGemini(m, prompt, refs, { quality, aspect })]);
   let last = null;
   const errors = [];
   for (const [name, fn] of tries) {

@@ -153,6 +153,6 @@ async function main() {
 main().catch((e) => {
   let msg = String((e && e.message) || e);
   for (const key of [process.env.OPENROUTER_API_KEY, process.env.GEMINI_API_KEY]) if (key && key.length > 8) msg = msg.split(key).join('[key]');
-  console.error(`Real test stopped: ${msg}`);
+  console.error(`Real test stopped${e && e.code ? ` (${e.code})` : ""}: ${e && e.userMessage ? `${e.userMessage} | ` : ""}${msg}`);
   process.exit(1);
 });

@@ -355,9 +355,19 @@ test('reference shots (stand-in): template list, default face-first sheet, headl
   const badProv = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first'], provider: 'dalle' });
   assert.equal(badProv.ok, false);
   await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: viaOR.sheets[0].sheetId });
-  // Several templates in one run, and an order option on more than one template is refused.
-  const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround_7'], order: 'face_first' });
+  // One picture + one template per run: two templates, two pictures, or a picture from another pack are refused.
+  const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround_7'] });
   assert.equal(bad.ok, false);
+  assert.match(JSON.stringify(bad), /exactly one reference-shot template/);
+  const twoPics = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img.body.item.itemId], templateId: 'video_ref_3_face_first' });
+  assert.equal(twoPics.ok, false);
+  assert.match(JSON.stringify(twoPics), /exactly one picture/);
+  const foreign = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemId: 'notinthispack1', templateId: 'video_ref_3_face_first' });
+  assert.equal(foreign.ok, false);
+  const single = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemId: img.body.item.itemId, templateId: 'turnaround_7' });
+  assert.equal(single.ok, true, JSON.stringify(single));
+  assert.equal(single.sheets.length, 1, 'one sheet');
+  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: single.sheets[0].sheetId });
   const unknown = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['no_such_template'] });
   assert.equal(unknown.ok, false);
   await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: h.sheets[0].sheetId });
@@ -382,7 +392,7 @@ test('MCP: the reference-shot tools (new names) as an approved agent', async () 
   const made = await call('create_pack', { name: 'Agent ref pack', summary: 'refs' });
   const pid = made.pack.packId;
   const added = await call('add_pack_file', { packId: pid, fileName: 'front.png', dataBase64: fx('front.png').toString('base64') });
-  const st = await call('make_reference_shots', { packId: pid, sourceItemIds: [added.item.itemId], templateIds: ['video_ref_3_face_first'], provider: 'gemini' });
+  const st = await call('make_reference_shots', { packId: pid, sourceItemId: added.item.itemId, templateId: 'video_ref_3_face_first', provider: 'gemini' });
   assert.equal(st.provider, 'gemini');
   const sid = st.sheets[0].sheetId;
   let sh;

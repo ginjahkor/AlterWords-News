@@ -11,6 +11,7 @@ What it removes (nothing else is touched):
      reference-shot data: sheets and runs under each pack, the site spend rows (pack_credits all_<day>) and their
      history, and pack_sheet_templates if any template was saved there for the test (the 11 built-in templates
      live in code, functions/src/packs/templates.js, and are never stored, so nothing real is lost).
+     Dec 15: also the generation error log rows (pack_credit_events key 'log', kind 'gen_error').
   2. Firestore: documents in OTHER collections that mention the demo uid (owner profile, audit rows,
      usage/credit rows) and did not exist in the Dec 12 backup.
   3. Storage: every object under pack-files/.

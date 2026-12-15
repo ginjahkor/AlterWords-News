@@ -85,11 +85,11 @@ test('imaging: headless crop keeps the body below the chin; combined sheet is on
   assert.ok(Array.isArray(pal));
 });
 
-test('models: tries the main model, then the fallback, then OpenAI; stops on 402; never puts the key in errors', async () => {
+test('models: OpenRouter tries its model then its fallback model only; stops on 402 with NO_CREDIT; never puts the key in errors', async () => {
   const saved = { fetch: globalThis.fetch, or: process.env.OPENROUTER_API_KEY, oa: process.env.OPENAI_API_KEY };
   const secret = 'sk-or-test-SECRET-123';
   process.env.OPENROUTER_API_KEY = secret;
-  delete process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = 'sk-openai-should-not-be-used';
   const calls = [];
   const png = await grey(8, 8);
   try {
@@ -99,70 +99,77 @@ test('models: tries the main model, then the fallback, then OpenAI; stops on 402
       if (body.model === 'main/model') return new Response(JSON.stringify({ error: { message: 'busy' } }), { status: 503 });
       return new Response(JSON.stringify({ choices: [{ message: { images: [{ image_url: { url: `data:image/png;base64,${png.toString('base64')}` } }] } }] }), { status: 200 });
     };
-    const out = await MODELS.makeImage('p', [{ buf: png, mime: 'image/png' }], { model: 'main/model', fallback: 'openai/gpt-5.4-image-2', quality: 'medium', aspect: '2:3' });
-    assert.equal(out.provider, 'openai/gpt-5.4-image-2');
-    assert.deepEqual(calls, ['main/model', 'openai/gpt-5.4-image-2']);
+    const out = await MODELS.makeImage('p', [{ buf: png, mime: 'image/png' }], { model: 'main/model', fallback: 'other/model', quality: 'medium', aspect: '2:3', provider: 'openrouter' });
+    assert.equal(out.provider, 'other/model');
+    assert.deepEqual(calls, ['main/model', 'other/model'], 'no OpenAI call: only the chosen service');
     calls.length = 0;
     globalThis.fetch = async (url, init) => { calls.push(JSON.parse(init.body).model); return new Response(JSON.stringify({ error: { message: 'Insufficient credits' } }), { status: 402 }); };
-    await assert.rejects(MODELS.makeImage('p', [], { model: 'main/model', fallback: 'other/model' }), (e) => {
-      assert.match(e.message, /402/);
-      assert.ok(!e.message.includes(secret), 'key not in the error');
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'main/model', fallback: 'other/model', provider: 'openrouter' }), (e) => {
+      assert.equal(e.code, 'NO_CREDIT');
+      assert.match(e.userMessage, /no credit/);
+      assert.ok(!e.message.includes(secret) && !e.userMessage.includes(secret), 'key not in the error');
       return true;
     });
     assert.deepEqual(calls, ['main/model'], 'a 402 stops the other OpenRouter model');
+    globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content: 'I cannot help with that' } }] }), { status: 200 });
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'main/model', provider: 'openrouter' }), (e) => e.code === 'EMPTY');
+    delete process.env.OPENROUTER_API_KEY;
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'main/model', provider: 'openrouter' }), (e) => e.code === 'NO_KEY');
     assert.equal(await MODELS.check('c/model', 'x', [], png), null, 'check answers null on failure');
     assert.equal(MODELS.costOf('openai/gpt-5.4-image-2', 'high'), 0.22);
     assert.equal(MODELS.costOf('unknown/model'), 0.1, 'unknown models are reserved high');
   } finally {
     globalThis.fetch = saved.fetch;
     if (saved.or === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = saved.or;
-    if (saved.oa !== undefined) process.env.OPENAI_API_KEY = saved.oa;
+    if (saved.oa === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = saved.oa;
   }
 });
 
-test('models: Gemini direct is the default, sends the key in x-goog-api-key, falls back to OpenRouter on a quota answer', async () => {
-  const saved = { fetch: globalThis.fetch, g: process.env.GEMINI_API_KEY, or: process.env.OPENROUTER_API_KEY, oa: process.env.OPENAI_API_KEY };
+test('models: Gemini sends the key in x-goog-api-key, never switches service, and each failure has a clear code', async () => {
+  const saved = { fetch: globalThis.fetch, g: process.env.GEMINI_API_KEY, or: process.env.OPENROUTER_API_KEY };
   const gkey = 'AQ.test-SECRET-gemini';
   process.env.GEMINI_API_KEY = gkey;
   process.env.OPENROUTER_API_KEY = 'sk-or-test';
-  delete process.env.OPENAI_API_KEY;
   const png = await grey(8, 8);
   const calls = [];
+  const gem = (status, error) => async (url) => { calls.push(String(url).includes('generativelanguage') ? 'gemini' : 'openrouter'); return new Response(JSON.stringify({ error }), { status }); };
   try {
     globalThis.fetch = async (url, init) => {
       calls.push(String(url));
-      if (String(url).includes('generativelanguage')) {
-        assert.equal(init.headers['x-goog-api-key'], gkey, 'key goes in the documented header');
-        assert.ok(!String(url).includes(gkey), 'key is not in the URL');
-        const body = JSON.parse(init.body);
-        assert.deepEqual(body.generationConfig.responseModalities, ['IMAGE']);
-        assert.equal(body.generationConfig.imageConfig.aspectRatio, '2:3');
-        assert.equal(body.contents[0].parts[1].inlineData.mimeType, 'image/png', 'the source picture is sent');
-        return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: png.toString('base64') } }] } }] }), { status: 200 });
-      }
-      return new Response('{}', { status: 500 });
+      assert.equal(init.headers['x-goog-api-key'], gkey, 'key goes in the documented header');
+      assert.ok(!String(url).includes(gkey), 'key is not in the URL');
+      const body = JSON.parse(init.body);
+      assert.deepEqual(body.generationConfig.responseModalities, ['IMAGE']);
+      assert.equal(body.generationConfig.imageConfig.aspectRatio, '2:3');
+      assert.equal(body.contents[0].parts[1].inlineData.mimeType, 'image/png', 'the source picture is sent');
+      // A thinking model can send a draft (thought) image first: the final one is used.
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ thought: true, inlineData: { mimeType: 'image/png', data: 'AAAA' } }, { inlineData: { mimeType: 'image/png', data: png.toString('base64') } }] } }] }), { status: 200 });
     };
-    const out = await MODELS.makeImage('p', [{ buf: png, mime: 'image/png' }], { model: 'google/gemini-3.1-flash-image', fallback: 'openai/gpt-5.4-image-2', aspect: '2:3' });
+    const out = await MODELS.makeImage('p', [{ buf: png, mime: 'image/png' }], { model: 'google/gemini-3.1-flash-image', aspect: '2:3' });
     assert.equal(out.provider, 'Gemini gemini-3.1-flash-image');
     assert.match(calls[0], /models\/gemini-3\.1-flash-image:generateContent$/);
+    assert.equal(out.buf.length, png.length, 'not the thought image');
     calls.length = 0;
-    globalThis.fetch = async (url) => {
-      calls.push(String(url).includes('generativelanguage') ? 'gemini' : 'openrouter');
-      if (String(url).includes('generativelanguage')) return new Response(JSON.stringify({ error: { message: 'You exceeded your current quota, please check your plan and billing details.' } }), { status: 429 });
-      return new Response(JSON.stringify({ choices: [{ message: { images: [{ image_url: { url: `data:image/png;base64,${png.toString('base64')}` } }] } }] }), { status: 200 });
-    };
-    const out2 = await MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image', fallback: 'openai/gpt-5.4-image-2', aspect: '1:1' });
-    assert.deepEqual(calls, ['gemini', 'openrouter'], 'no Gemini credit: straight on to OpenRouter');
-    assert.equal(out2.provider, 'google/gemini-3.1-flash-image');
-    calls.length = 0;
-    await MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image', provider: 'openrouter', aspect: '1:1' });
-    assert.deepEqual(calls, ['openrouter'], 'provider openrouter goes to OpenRouter first');
-    globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'quota billing' } }), { status: 429 });
-    await assert.rejects(MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image' }), (e) => { assert.ok(!e.message.includes(gkey)); return true; });
+    // Google's free tier has no image quota: NO_BILLING, and no move to OpenRouter or a second model.
+    globalThis.fetch = gem(429, { message: 'You exceeded your current quota, please check your plan and billing details.', details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] }] });
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'google/gemini-3.1-flash-image', fallback: 'gemini-3-pro-image' }), (e) => {
+      assert.equal(e.code, 'NO_BILLING'); assert.match(e.userMessage, /billing/); assert.ok(!e.message.includes(gkey)); return true;
+    });
+    assert.deepEqual(calls, ['gemini'], 'no silent switch to OpenRouter, and an account error stops the second model');
+    const codes = [];
+    for (const [st, err] of [[429, { message: 'Resource exhausted, try later' }], [403, { message: 'denied' }], [404, { message: 'models/x is not found' }], [503, { message: 'overloaded' }]]) {
+      globalThis.fetch = gem(st, err);
+      await MODELS.makeImage('p', [], { model: 'gemini-3.1-flash-image' }).catch((e) => codes.push(e.code));
+    }
+    assert.deepEqual(codes, ['RATE_LIMIT', 'BAD_KEY', 'MODEL_UNAVAILABLE', 'MODEL_DOWN']);
+    globalThis.fetch = async () => new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } }), { status: 200 });
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'gemini-3.1-flash-image' }), (e) => e.code === 'BLOCKED');
+    delete process.env.GEMINI_API_KEY;
+    await assert.rejects(MODELS.makeImage('p', [], { model: 'gemini-3.1-flash-image' }), (e) => e.code === 'NO_KEY' && /No Google Gemini key/.test(e.userMessage));
     assert.equal(MODELS.costOf('gemini-3.1-flash-image'), MODELS.costOf('google/gemini-3.1-flash-image'), 'same price either way');
   } finally {
     globalThis.fetch = saved.fetch;
-    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['OPENROUTER_API_KEY', saved.or], ['OPENAI_API_KEY', saved.oa]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['OPENROUTER_API_KEY', saved.or]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
 });
 
