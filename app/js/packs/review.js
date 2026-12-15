@@ -65,7 +65,9 @@ export async function render({ view, user, route }) {
     const flagged = sheet.shots.filter((s) => s.flagged && s.status === 'ready').length;
     $('#pkSheetState').textContent = `${sheet.status === 'cancelled' ? 'Cancelled' : busy ? 'Making shots' : 'Done'} · ${sheet.quality} quality · ${ready} ready${flagged ? ` · ${flagged} flagged by the check` : ''}${sheet.suits && sheet.suits.length ? ` · suits ${sheet.suits.join(', ')}` : ''}`;
     $('#pkKeepAll').disabled = !ready;
-    $('#pkCancel').disabled = sheet.status === 'cancelled' || !sheet.shots.some((s) => s.status === 'waiting' || s.status === 'queued');
+    const cancellable = sheet.status !== 'cancelled' && sheet.shots.some((s) => s.status === 'waiting' || s.status === 'queued');
+    $('#pkCancel').disabled = !cancellable;
+    $('#pkCancel').style.display = cancellable ? '' : 'none'; // a finished, failed or cancelled sheet has nothing left to cancel
     $('#pkShots').innerHTML = sheet.shots.map((s) => {
       const img = s.previewUrl ? `<img class="pk-thumb" src="${esc(s.previewUrl)}" alt="${esc(nameOf(s))}" />` : `<div class="pk-thumb">${open(s) ? `<div class="pk-spin" role="img" aria-label="${esc(STATE[s.status])}"></div>` : iconSVG(s.status === 'kept' ? 'check' : 'refshots', 30)}</div>`;
       const acts = s.status === 'ready'

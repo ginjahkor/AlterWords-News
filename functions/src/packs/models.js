@@ -144,6 +144,7 @@ function classify(e, provider = 'gemini') {
   const st = e && e.status;
   if (e && e.skip) return { code: 'NO_KEY', message: `No ${svc} key is set on the server, so no shot was made.` };
   if (e && e.freeTier) return { code: 'NO_BILLING', message: `${svc} refused: this key's Google project is on the free tier, which allows no image requests. Turn on billing for the project in Google AI Studio, then try again.` };
+  if (/prepayment credits are depleted/i.test(m)) return { code: 'NO_CREDIT', message: `${svc} refused: the Google project's prepaid credit is used up. Add credit to the project in Google AI Studio (Billing), then try again.` };
   if (st === 402 || (e && e.noCredit) || /insufficient credits|billing/i.test(m)) return { code: 'NO_CREDIT', message: `${svc} refused: the account has no credit or its quota is used up. Add credit, then try again.` };
   if (st === 429) return { code: 'RATE_LIMIT', message: `${svc} is limiting requests right now. Wait a minute, then try again.` };
   if (st === 401 || st === 403) return { code: 'BAD_KEY', message: `${svc} did not accept the server's key. It may be wrong, revoked or not allowed to use this model.` };

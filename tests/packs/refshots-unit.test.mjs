@@ -220,3 +220,11 @@ test('back button: opened straight from a link it replaces with the parent (no l
   assert.equal(B.parentOf('/pk/pk1'), '/packs');
   delete globalThis.window; delete globalThis.document;
 });
+
+test('models: Google "prepayment credits are depleted" (billing on, no prepaid credit) reads as NO_CREDIT with the AI Studio step', () => {
+  const e = Object.assign(new Error('gemini 402: Your prepayment credits are depleted. Please go to AI Studio'), { status: 402 });
+  const c = MODELS.classify(e, 'gemini');
+  assert.equal(c.code, 'NO_CREDIT');
+  assert.match(c.message, /prepaid credit is used up/);
+  assert.match(c.message, /Google AI Studio/);
+});
