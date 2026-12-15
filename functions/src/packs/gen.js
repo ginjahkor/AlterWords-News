@@ -15,7 +15,7 @@
 //
 // Caps (Dec 12): 60 free shots per person per day (an agent's shots count against its owner, or the agent when
 // it has no owner) and a site cap in dollars a day (PACKS_GEN_DAILY_USD, $10). Every panel counts as one shot.
-// The emulator and the preview use stand-ins (PACKS_GEN_STANDIN): no model is called and nothing costs money.
+// Automated tests in the emulator use stand-ins (PACKS_GEN_STANDIN): no model is called. Never on a deployed function.
 'use strict';
 
 const sharp = require('sharp');
@@ -45,7 +45,10 @@ function genOn() {
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
 const payer = (who) => (who.type === 'person' ? `u:${who.uid}` : who.ownerUid ? `u:${who.ownerUid}` : `a:${who.agentId}`);
 const haveKey = () => !!(process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY);
-const useStandIn = () => settings.packsGenStandIn() || (!!process.env.FUNCTIONS_EMULATOR && !haveKey());
+// Stand-in pictures exist only for the automated tests in the emulator. A deployed function never makes them:
+// with no key, no credit or a model error, the user gets a clear error instead (see MODELS.classify).
+const useStandIn = () => !!process.env.FUNCTIONS_EMULATOR && settings.packsGenStandIn();
+const providerKey = (provider) => (provider === 'openrouter' ? process.env.OPENROUTER_API_KEY : process.env.GEMINI_API_KEY);
 const shotCost = (model, quality) => (useStandIn() ? SHOT_COST.standin : MODELS.costOf(model || settings.packsGenModel(), quality));
 
 // Reserves n shots for a payer, inside both caps, in one transaction. Throws 429 when a cap is reached.
@@ -126,27 +129,26 @@ function promptFor(pack, shot) {
 }
 
 // ---------- starting a run ----------
+// One picture per run: the one the caller names (sourceItemId, or a one-item sourceItemIds list), else the cover.
+// It must be a picture already in the pack; nothing is uploaded here.
 async function pickSources(pack, items, sourceItemIds) {
-  if (sourceItemIds !== undefined && sourceItemIds !== null) {
+  if (sourceItemIds !== undefined && sourceItemIds !== null && sourceItemIds !== '') {
     const ids = Array.isArray(sourceItemIds) ? sourceItemIds : [sourceItemIds];
-    if (!ids.length || ids.length > 4) S.bad('sourceItemIds', 'list 1 to 4 pictures from this pack.');
-    return ids.map((id) => {
-      const it = items.find((i) => i.id === S.validItemId(id, 'sourceItemIds'));
-      if (!it || it.family !== 'image') S.bad('sourceItemIds', `${id} is not a picture in this pack.`);
-      return it;
-    });
+    if (ids.length !== 1) S.bad('sourceItemId', 'pick exactly one picture from this pack. Each run makes one template from one picture.');
+    const it = items.find((i) => i.id === S.validItemId(ids[0], 'sourceItemId'));
+    if (!it || it.family !== 'image') S.bad('sourceItemId', `${String(ids[0]).slice(0, 40)} is not a picture in this pack. Get picture ids with list_pack_items.`);
+    return [it];
   }
-  // Default: the cover, then up to 2 more uploaded pictures (more angles of the same character help the model).
   const uploads = items.filter((i) => i.family === 'image' && i.set === 'images');
   const cover = items.find((i) => i.id === pack.coverItemId && i.family === 'image') || uploads[0] || items.find((i) => i.family === 'image' && i.set !== 'angles');
   if (!cover) fail(400, 'Upload at least one picture of the character first. Reference shots are made from your own pictures.', { code: 'NO_SOURCE' });
-  return [cover, ...uploads.filter((i) => i.id !== cover.id).slice(0, 2)];
+  return [cover];
 }
 
 async function templateList(ids) {
   const list = ids === undefined || ids === null || (Array.isArray(ids) && !ids.length) ? [T.defaultId()] : Array.isArray(ids) ? ids : [ids];
   const uniq = [...new Set(list.map(String))];
-  if (uniq.length > LIMITS.templatesPerRun) S.bad('templateIds', `pick up to ${LIMITS.templatesPerRun} templates in one run.`);
+  if (uniq.length !== 1) S.bad('templateId', 'pick exactly one reference-shot template. Each run makes one template from one picture.');
   const out = [];
   for (const id of uniq) {
     const t = await T.get(id);
@@ -172,9 +174,9 @@ async function start(who, input = {}) {
   genOn();
   const { pack } = await S.mustAccess(input.packId, who, 'edit');
   if (pack.origin === 'likeness') fail(400, 'Reference shots for likeness packs open with the consent recording, which is not built yet.', { code: 'LIKENESS_UNVERIFIED' });
-  const legacy = (input.shots !== undefined || input.expressions !== undefined) && (input.templateIds === undefined || input.templateIds === null);
+  const legacy = (input.shots !== undefined || input.expressions !== undefined) && (input.templateIds === undefined || input.templateIds === null) && (input.templateId === undefined || input.templateId === null);
   const items = await S.listItems(pack.id);
-  const sources = await pickSources(pack, items, input.sourceItemIds);
+  const sources = await pickSources(pack, items, input.sourceItemId !== undefined ? input.sourceItemId : input.sourceItemIds);
   const quality = input.quality === undefined ? settings.packsGenQuality() : ['medium', 'high'].includes(input.quality) ? input.quality : S.bad('quality', "must be 'medium' or 'high'.");
   const note = S.text('note', input.note, LIMITS.noteMax);
   const { db, FieldValue } = admin();
@@ -189,7 +191,7 @@ async function start(who, input = {}) {
     const shots = shotList(input.shots, input.expressions);
     plans = [{ legacy: true, shots: Object.fromEntries(shots.map((s) => [s, { status: 'queued', attempt: 1, error: '' }])), count: shots.length, model: OPENROUTER_MODEL }];
   } else {
-    const templates = await templateList(input.templateIds);
+    const templates = await templateList(input.templateId !== undefined ? input.templateId : input.templateIds);
     if (input.order !== undefined && input.order !== null && templates.length !== 1) S.bad('order', 'an order option works with one template at a time.');
     plans = templates.map((t) => {
       if (input.order && !t.orderOptions[input.order]) S.bad('order', `${t.name} has no order called ${String(input.order).slice(0, 30)}. It has: ${Object.keys(t.orderOptions).join(', ') || 'none'}.`);
@@ -546,14 +548,23 @@ async function runJob(jobId) {
     return { ok: true, provider: made.provider, score: made.score };
   } catch (e) {
     const msg = String(e.message || e).slice(0, 300);
-    const noKey = /no key set.*no key set/.test(msg);
-    const noCredit = /402/.test(msg);
-    await sheetRef.update({
-      [`shots.${job.shot}`]: { status: 'failed', attempt: job.attempt, error: noKey ? 'No image model key is set on the server yet.' : noCredit ? 'The image model account has no credit right now. Your shot was given back; try Redo later.' : 'The image model could not make this shot. Your shot was given back; try Redo.', n: st.n === undefined ? null : st.n },
-      updatedAt: FieldValue.serverTimestamp(),
-    });
-    await jobRef.update({ status: 'failed', error: msg, doneAt: FieldValue.serverTimestamp() });
-    await refund(sheet.payer, 1, sheet.quality, job.sheetId, sheet.day || today(), msg, sheet.model);
+    const c = e.code ? { code: e.code, message: e.userMessage } : /source picture was deleted/.test(msg)
+      ? { code: 'SOURCE_GONE', message: 'The picture this was made from was deleted from the pack.' }
+      : /not a picture/.test(msg) ? { code: 'EMPTY', message: 'The image model answered with something that is not a picture. Try again.' } : MODELS.classify(e, sheet.provider);
+    const back = ' Nothing was saved and this shot was not counted.';
+    // Server log for every failure (Cloud Logging), with the raw provider answer but never a key.
+    console.error('[packs] shot failed', JSON.stringify({ code: c.code, packId: job.packId, sheetId: job.sheetId, shot: job.shot, attempt: job.attempt, provider: sheet.provider, model: sheet.model, raw: msg }));
+    const patch = { [`shots.${job.shot}`]: { status: 'failed', attempt: job.attempt, error: c.message + back, errorCode: c.code, n: st.n === undefined ? null : st.n }, lastError: { code: c.code, message: c.message, at: new Date() }, updatedAt: FieldValue.serverTimestamp() };
+    // The other panels copy the face: when the face fails, they cannot be made, so they fail too and are given back.
+    let waiting = [];
+    if (isAnchor) {
+      waiting = Object.entries(sheet.shots || {}).filter(([k, x]) => k !== job.shot && x.status === 'waiting').map(([k]) => k);
+      for (const k of waiting) patch[`shots.${k}`] = { ...(sheet.shots[k] || {}), status: 'failed', error: `Not made, because the face shot failed: ${c.message}`, errorCode: c.code };
+    }
+    await sheetRef.update(patch);
+    await jobRef.update({ status: 'failed', error: msg, code: c.code, doneAt: FieldValue.serverTimestamp() });
+    await refund(sheet.payer, 1 + waiting.length, sheet.quality, job.sheetId, sheet.day || today(), `${c.code}: ${msg}`, sheet.model);
+    await admin().db.collection(COL.creditEvents).add({ key: 'log', kind: 'gen_error', code: c.code, raw: msg, packId: job.packId, sheetId: job.sheetId, shot: job.shot, provider: sheet.provider || '', model: sheet.model || '', at: FieldValue.serverTimestamp() }).catch(() => {});
     return { ok: false, error: msg };
   } finally {
     if (isAnchor) await release(job.packId, job.sheetId).catch((e) => console.warn('[packs] release failed', e.message));

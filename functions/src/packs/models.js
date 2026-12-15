@@ -52,7 +52,7 @@ async function imageOpenRouter(model, prompt, refs, { quality = 'medium', aspect
   const msg = j.choices && j.choices[0] && j.choices[0].message;
   const url = msg && msg.images && msg.images[0] && msg.images[0].image_url && msg.images[0].image_url.url;
   const m = /^data:image\/[a-z]+;base64,(.+)$/s.exec(String(url || ''));
-  if (!m) throw new Error(`OpenRouter (${model}) returned no image${msg && msg.content ? `: ${String(msg.content).slice(0, 120)}` : ''}`);
+  if (!m) throw Object.assign(new Error(`OpenRouter (${model}) returned no image${msg && msg.content ? `: ${String(msg.content).slice(0, 120)}` : ''}`), { empty: true });
   return { buf: Buffer.from(m[1], 'base64'), usd: Number(j.usage && j.usage.cost) || null };
 }
 
@@ -72,7 +72,9 @@ async function gemini(model, body, timeoutMs = 150000) {
   const j = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = String((j.error && j.error.message) || '').split('\n')[0].slice(0, 200);
-    throw Object.assign(new Error(`Gemini ${res.status}: ${msg}`), { status: res.status, noCredit: res.status === 429 && /quota|billing/i.test(msg) });
+    const quotaIds = ((j.error && j.error.details) || []).flatMap((d) => (d.violations || []).map((v) => String(v.quotaId || '')));
+    const freeTier = res.status === 429 && quotaIds.some((q) => /FreeTier/i.test(q));
+    throw Object.assign(new Error(`Gemini ${res.status}: ${msg}${freeTier ? ' [free tier]' : ''}`), { status: res.status, freeTier, noCredit: res.status === 429 && /quota|billing/i.test(msg) });
   }
   return j;
 }
@@ -81,8 +83,14 @@ async function imageGemini(model, prompt, refs, { quality = 'medium', aspect = '
   const parts = [{ text: prompt }, ...refs.map((r) => ({ inlineData: { mimeType: r.mime, data: r.buf.toString('base64') } }))];
   const j = await gemini(model, { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspect || '1:1', imageSize: GEMINI_SIZE[quality] || '1K' } } });
   const cand = j.candidates && j.candidates[0];
-  const img = cand && cand.content && (cand.content.parts || []).find((p) => p.inlineData && p.inlineData.data);
-  if (!img) throw new Error(`Gemini (${gname(model)}) returned no image${cand && cand.finishReason ? ` (${cand.finishReason})` : ''}`);
+  const block = j.promptFeedback && j.promptFeedback.blockReason;
+  // Thinking models can return draft images marked thought: the final picture is the last non-thought image.
+  const imgs = (cand && cand.content && cand.content.parts || []).filter((p) => p.inlineData && p.inlineData.data && !p.thought);
+  const img = imgs[imgs.length - 1];
+  if (!img) {
+    const why = block || (cand && cand.finishReason) || '';
+    throw Object.assign(new Error(`Gemini (${gname(model)}) returned no image${why ? ` (${why})` : ''}`), { empty: true, blocked: /SAFETY|BLOCK|PROHIBITED|RECITATION|OTHER/i.test(why) ? why : '' });
+  }
   return { buf: Buffer.from(img.inlineData.data, 'base64'), usd: null };
 }
 
@@ -105,28 +113,45 @@ async function imageOpenAI(prompt, refs, { quality = 'medium', aspect = '2:3' } 
 }
 
 const PROVIDERS = ['gemini', 'openrouter'];
-// provider 'gemini' (default): Gemini direct, then OpenRouter, then OpenAI direct.
-// provider 'openrouter': OpenRouter (model, then fallback), then Gemini direct, then OpenAI direct.
-// A provider that says "no credit" (402, or a 429 quota/billing answer) is skipped as a whole, not retried.
+// Uses only the service the user chose; it never moves to another service without saying so.
+// provider 'gemini': Gemini direct. provider 'openrouter': OpenRouter (model, then its fallback model on OpenRouter).
+// A failure throws one error with a code and a message for the user (see classify).
 async function makeImage(prompt, refs, { model, fallback, quality, aspect, provider = 'gemini' }) {
-  const errors = [];
   const gm = String(model || '').includes('gemini') ? model : 'gemini-3.1-flash-image';
-  const viaGemini = [[`Gemini ${gname(gm)}`, () => imageGemini(gm, prompt, refs, { quality, aspect }), 'gemini']];
-  const viaOR = [...new Set([model, fallback].filter(Boolean))].map((m) => [m, () => imageOpenRouter(m.includes('/') ? m : `google/${m}`, prompt, refs, { quality, aspect }), 'openrouter']);
-  const tries = provider === 'openrouter' ? [...viaOR, ...viaGemini] : [...viaGemini, ...viaOR];
-  tries.push(['OpenAI direct', () => imageOpenAI(prompt, refs, { quality, aspect }), 'openai']);
-  const dead = new Set();
-  for (const [name, fn, group] of tries) {
-    if (dead.has(group)) continue;
+  const tries = provider === 'openrouter'
+    ? [...new Set([model, fallback].filter(Boolean))].map((m) => [m, () => imageOpenRouter(m.includes('/') ? m : `google/${m}`, prompt, refs, { quality, aspect })])
+    : [[`Gemini ${gname(gm)}`, () => imageGemini(gm, prompt, refs, { quality, aspect })]];
+  let last = null;
+  const errors = [];
+  for (const [name, fn] of tries) {
     try {
       const out = await fn();
       return { ...out, provider: name };
     } catch (e) {
+      last = e;
       errors.push(e.skip ? `${name}: no key set` : e.message);
-      if (e.skip || e.status === 402 || e.noCredit) dead.add(group);
+      if (e.skip || e.status === 402 || e.noCredit || e.status === 401 || e.status === 403) break; // the account, not the model
     }
   }
-  throw new Error(errors.join(' | '));
+  const c = classify(last, provider);
+  throw Object.assign(new Error(errors.join(' | ')), { code: c.code, userMessage: c.message, provider });
+}
+
+// Turns a model error into a code and one plain sentence for the user.
+function classify(e, provider = 'gemini') {
+  const svc = provider === 'openrouter' ? 'OpenRouter' : 'Google Gemini';
+  const m = String((e && e.message) || e || '');
+  const st = e && e.status;
+  if (e && e.skip) return { code: 'NO_KEY', message: `No ${svc} key is set on the server, so no shot was made.` };
+  if (e && e.freeTier) return { code: 'NO_BILLING', message: `${svc} refused: this key's Google project is on the free tier, which allows no image requests. Turn on billing for the project in Google AI Studio, then try again.` };
+  if (st === 402 || (e && e.noCredit) || /insufficient credits|billing/i.test(m)) return { code: 'NO_CREDIT', message: `${svc} refused: the account has no credit or its quota is used up. Add credit, then try again.` };
+  if (st === 429) return { code: 'RATE_LIMIT', message: `${svc} is limiting requests right now. Wait a minute, then try again.` };
+  if (st === 401 || st === 403) return { code: 'BAD_KEY', message: `${svc} did not accept the server's key. It may be wrong, revoked or not allowed to use this model.` };
+  if (st === 404 || /not found|is not supported|no endpoints/i.test(m)) return { code: 'MODEL_UNAVAILABLE', message: `The image model is not available on ${svc} for this key. Choose the other model or service.` };
+  if (e && e.blocked) return { code: 'BLOCKED', message: `${svc} blocked this picture (${e.blocked}). Try a different picture or template.` };
+  if (e && e.empty) return { code: 'EMPTY', message: `${svc} answered without a picture. Try again; if it keeps happening, try the other model.` };
+  if (st >= 500 || /timeout|aborted/i.test(m)) return { code: 'MODEL_DOWN', message: `${svc} did not answer in time or had an error. Try again in a few minutes.` };
+  return { code: 'GEN_FAILED', message: `${svc} could not make this shot. Try again.` };
 }
 
 // Asks the check model about one finished panel. Returns the parsed JSON, or null when it could not answer.
@@ -151,4 +176,4 @@ async function check(model, prompt, refs, panelBuf, { provider = 'openrouter', g
   }
 }
 
-module.exports = { makeImage, check, costOf, PROVIDERS, gname, CHECK_COST, OPENAI_MODEL, SIZE_FOR };
+module.exports = { makeImage, classify, check, costOf, PROVIDERS, gname, CHECK_COST, OPENAI_MODEL, SIZE_FOR };

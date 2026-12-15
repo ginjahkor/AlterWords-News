@@ -90,8 +90,18 @@ for (const dev of ['phone', 'desktop']) {
     await p.evaluate(() => window.scrollTo(0, 0));
     await shot('flow-top');
     await shot('flow-full', '#pkGenPanel');
-    // No pictures yet: the 3D-only pack.
-    await openShots(p, S.bolt3d);
+    // No pictures yet: every demo pack has a picture, so the browser drops images from the pack's data for this one check
+    // (page-side only; nothing is changed on the server).
+    await p.route('**/ownerApi**', async (route) => {
+      let body = {};
+      try { body = JSON.parse(route.request().postData() || '{}'); } catch (_) {}
+      if (body.action !== 'packGet') return route.continue();
+      const res = await route.fetch();
+      const j = await res.json();
+      if (Array.isArray(j.items)) j.items = j.items.filter((i) => i.type !== 'image');
+      return route.fulfill({ response: res, json: j });
+    });
+    await openShots(p, S.amara);
     const empty = await p.innerText('#pkSrcGrid').catch(() => '');
     check(`${tag} no-pictures state says what to do and links to Add files`, /No pictures in this pack yet/.test(empty) && /Go to Add files/.test(empty), empty.slice(0, 160));
     const dis = await p.$eval('#pkStartSheet', (b) => b.disabled).catch(() => null);
