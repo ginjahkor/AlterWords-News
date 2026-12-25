@@ -129,13 +129,15 @@ function promptFor(pack, shot) {
 }
 
 // ---------- starting a run ----------
-// One picture per run: the one the caller names (sourceItemId, or a one-item sourceItemIds list), else the cover.
+// The pictures for one sheet: the ones the caller names (sourceItemId, or sourceItemIds: 1 to LIMITS.sourcesMax, any image in
+// the pack, kept sheets included), else the cover. The first is read as the face reference, the second as the full-body one.
 // It must be a picture already in the pack; nothing is uploaded here.
+const refRolesFor = (n) => (n <= 1 ? ['any'] : ['face', 'body', ...Array(n - 2).fill('extra')]);
 async function pickSources(pack, items, sourceItemIds) {
   if (sourceItemIds !== undefined && sourceItemIds !== null && sourceItemIds !== '') {
     const ids = Array.isArray(sourceItemIds) ? sourceItemIds : [sourceItemIds];
-    if (ids.length < 1 || ids.length > 2) S.bad('sourceItemIds', 'pick one or two pictures from this pack (best: a face picture first, then a full-body picture).');
-    if (new Set(ids.map(String)).size !== ids.length) S.bad('sourceItemIds', 'pick two different pictures.');
+    if (ids.length < 1 || ids.length > LIMITS.sourcesMax) S.bad('sourceItemIds', `pick 1 to ${LIMITS.sourcesMax} pictures from this pack (best: a face picture first, then a full-body picture).`);
+    if (new Set(ids.map(String)).size !== ids.length) S.bad('sourceItemIds', 'pick each picture only once.');
     return ids.map((raw) => {
       const it = items.find((i) => i.id === S.validItemId(raw, 'sourceItemId'));
       if (!it || it.family !== 'image') S.bad('sourceItemId', `${String(raw).slice(0, 40)} is not a picture in this pack. Get picture ids with get_pack.`);
@@ -190,8 +192,8 @@ async function start(who, input = {}) {
   const sources = await pickSources(pack, items, input.sourceItemId !== undefined ? input.sourceItemId : input.sourceItemIds);
   const quality = input.quality === undefined ? settings.packsGenQuality() : ['medium', 'high'].includes(input.quality) ? input.quality : S.bad('quality', "must be 'medium' or 'high'.");
   const note = S.text('note', input.note, LIMITS.noteMax);
-  // Two pictures: the first is the face reference, the second the full-body one (the page and the guide say so).
-  const sourceRoles = sources.length === 2 ? ['face', 'body'] : ['any'];
+  // Two or more pictures: the first is the face reference, the second the full-body one, the rest more of the same subject.
+  const sourceRoles = refRolesFor(sources.length);
   const { db, FieldValue } = admin();
   const day = today();
   const key = payer(who);
@@ -566,7 +568,7 @@ async function makeSheet(pack, d, refs, attempt) {
     return { buf, provider: 'stand-in', aspect: P.sheetAspect(t, rows), usd: 0, prompt: '' };
   }
   const aspect = P.sheetAspect(t, rows);
-  const prompt = P.sheetPrompt(pack, t, { rows, refRoles: d.sourceRoles && d.sourceRoles.length === refs.length ? d.sourceRoles : refs.length === 2 ? ['face', 'body'] : ['any'], note: d.note });
+  const prompt = P.sheetPrompt(pack, t, { rows, refRoles: d.sourceRoles && d.sourceRoles.length === refs.length ? d.sourceRoles : refRolesFor(refs.length), note: d.note });
   // No hidden fallback: only the service the owner picked is called.
   const out = await MODELS.makeImage(prompt, refs, { model: d.model, fallback: null, quality: d.quality, aspect, provider: d.provider || 'openrouter' });
   return { buf: await toPng(out.buf), provider: out.provider, aspect, usd: out.usd, prompt };
@@ -598,7 +600,7 @@ async function runJob(jobId) {
     const refs = [];
     for (const id of sheet.sources || []) {
       const it = await S.loadItem(pack.id, id);
-      if (it) refs.push({ buf: await F.readFile(it.path), mime: it.mime });
+      if (it) refs.push(await X.fitRef(await F.readFile(it.path), it.mime));
     }
     if (!refs.length) throw new Error('the source picture was deleted');
     // Every panel but the anchor also gets the anchor's face, last.

@@ -280,3 +280,47 @@
 /* Dec 25: compact dropdowns. .pk-input's flex-basis (220px) became the height inside the column layout; text now uses the theme colour in light and dark. */
 .pk-rs-sel .pk-select, .pk-gen select.pk-input, select.pk-input.pk-select { flex: 0 0 auto; height: 40px; min-height: 40px; padding: 0 34px 0 12px; line-height: 38px; color: var(--x-text-primary, inherit); background-color: var(--x-bg-card); -webkit-text-fill-color: currentColor; color-scheme: light dark; }
 select.pk-input option { color: var(--x-text-primary, #111); background: var(--x-bg-card, #fff); }
+
+/* Dec 25 (run 3): chat-style composer, picture chips, picker panel, Reference sheets in Assets, phone zoom guards. */
+/* Phone zoom guards: iOS Safari zooms in when a focused field's text is under 16px, so Packs fields never go below 16px
+   whatever the page's base size; and nothing in the Reference shots step may be wider than the screen. */
+.pk-input, .pk-select, .pk-composer-in, .owner-page .pk-sec textarea, .owner-page .pk-sec input, .owner-page .pk-sec select { font-size: max(16px, 1rem); }
+.pk-rs-pick, .pk-rs-sel, .pk-step, .pk-composer, .pk-src-panel { min-width: 0; max-width: 100%; }
+.pk-rs-pick { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .pk-rs-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pk-rs-sel .pk-select { width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.pk-sec button, .pk-composer, .pk-src-panel { touch-action: manipulation; }
+.pk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.pk-composer { margin-top: 10px; border: 1px solid var(--x-border-strong); border-radius: 26px; background: var(--x-bg-card); padding: 6px; transition: border-color .15s, box-shadow .15s; }
+.pk-composer:focus-within { border-color: var(--ed-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ed-accent) 22%, transparent); }
+.pk-composer.has-pics { border-radius: 22px; }
+.pk-composer-row { display: flex; align-items: flex-end; gap: 6px; }
+.pk-composer-in { flex: 1 1 auto; min-width: 0; min-height: 40px; max-height: 140px; padding: 9px 4px; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font-family: inherit; line-height: 1.4; }
+.pk-composer-in::placeholder { color: var(--x-text-secondary); opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-composer-in:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-attach, .pk-send { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; }
+.pk-attach { background: var(--x-bg-hover); color: var(--x-text-primary, inherit); }
+.pk-attach.on { background: var(--ed-accent); color: #fff; }
+.pk-send { background: var(--ed-accent); color: #fff; }
+.pk-send:disabled { opacity: .35; cursor: default; }
+.pk-chips-row { display: flex; gap: 8px; padding: 4px 4px 8px; overflow-x: auto; scrollbar-width: none; }
+.pk-chips-row[hidden] { display: none; }
+.pk-chipimg { position: relative; flex: 0 0 auto; width: 58px; height: 58px; border-radius: 12px; overflow: hidden; background: var(--x-border); }
+.pk-chipimg img, .pk-chipimg .pk-src-ph { width: 100%; height: 100%; object-fit: cover; display: flex; align-items: center; justify-content: center; }
+.pk-chipimg-role { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 4px; font-size: 0.62rem; font-weight: 600; text-align: center; color: #fff; background: rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-chipimg-x { position: absolute; top: 3px; right: 3px; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; }
+.pk-note-hint { min-height: 0; margin: 4px 0 0; }
+.pk-note-hint:has(span:empty) { display: none; }
+.pk-src-panel { margin-top: 10px; padding: 12px; border: 1px solid var(--x-border); border-radius: 16px; background: var(--x-bg-card); }
+.pk-src-panel[hidden] { display: none; }
+.pk-src-panel .pk-src-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 640px) { .pk-src-panel .pk-src-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pk-src-group { grid-column: 1 / -1; margin: 6px 0 0; font-size: 0.8rem; font-weight: 600; color: var(--x-text-secondary); }
+.pk-src-group span { font-weight: 400; }
+.pk-src[aria-disabled="true"] { opacity: .45; }
+.pk-src-sheet img { object-fit: contain; background: var(--x-bg-hover); }
+.pk-recent { margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+.pk-recent[hidden] { display: none; }
+/* Kept reference sheets in Assets: the whole sheet shows (wide pictures), on the same card as every other asset. */
+.pk-item-sheet .pk-thumb, .pk-item-sheet img.pk-thumb { object-fit: contain; background: var(--x-bg-hover); }

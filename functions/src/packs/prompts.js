@@ -177,7 +177,7 @@ function sheetPrompt(pack, template, opts = {}) {
   let refs;
   if (roles.length === 1) refs = `The attached picture shows this exact ${who}. It is the only source of truth for the face, hair, skin, body, outfit and colours. Where it does not show a part (for example the back, the legs or the shoes), invent that part simply and plausibly in the same style, and keep it identical in every panel.`;
   else {
-    const name = (r) => (r === 'face' ? 'the face reference: the source of truth for the face, hair, skin tone, eyes and age' : r === 'body' ? 'the full-body reference: the source of truth for the body, build, outfit, footwear, accessories and colours' : 'another reference of the same subject');
+    const name = (r) => (r === 'face' ? 'the face reference: the source of truth for the face, hair, skin tone, eyes and age' : r === 'body' ? 'the full-body reference: the source of truth for the body, build, outfit, footwear, accessories and colours' : 'another reference of the same subject (use it for angles and details the first two do not show; where it disagrees, the face and full-body references win)');
     refs = `There are ${roles.length} attached pictures of the same ${who}. ${roles.map((r, i) => `Picture ${i + 1} is ${name(r)}.`).join(' ')} Combine them into one consistent ${who}; never mix in anyone else.`;
   }
   const swatches = (template.layout.extras || []).includes('colour_swatches');

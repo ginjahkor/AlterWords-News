@@ -6,7 +6,7 @@
 import { esc, withBusy, formatDate } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
 import { wireIconBar, setActive } from '../shared/ui/icon-bar.js?v=1';
-import { act, toast, avatarHTML, packBarHTML } from './packs-api.js?v=2';
+import { act, toast, avatarHTML, packBarHTML } from './packs-api.js?v=3';
 import { signInFirst } from './mine.js?v=2';
 
 const slug = (s) => String(s || 'pack').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'pack';

@@ -3,7 +3,7 @@ import { applyStoredTheme } from '../owner/owner-ui.js?v=1';
 import { installIcons } from '../shared/aw-icons.js?v=3';
 import { mountTopbar, setMe } from '../owner/shell/topbar.js?v=1';
 import { onOwnerChange } from '../owner/owner-firebase.js?v=3';
-import { packsStatus, skeletonCards } from './packs-api.js?v=2';
+import { packsStatus, skeletonCards } from './packs-api.js?v=3';
 import { wireBack } from '../shared/back.js?v=1';
 import { openSignIn } from '../owner/sign-in-modal.js?v=2';
 
@@ -57,9 +57,9 @@ async function start() {
   const mods = {
     gallery: () => import('./gallery.js?v=2'),
     mine: () => import('./mine.js?v=2'),
-    pack: () => import('./pack-view.js?v=2'),
-    edit: () => import('./editor.js?v=5'),
-    review: () => import('./review.js?v=4'),
+    pack: () => import('./pack-view.js?v=4'),
+    edit: () => import('./editor.js?v=9'),
+    review: () => import('./review.js?v=6'),
     keys: () => import('./share-keys.js?v=2'),
   };
   const mod = await mods[r.page]();

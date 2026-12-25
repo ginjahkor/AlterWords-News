@@ -1,7 +1,7 @@
 // Shared item bits for the pack page and the editor: the item tile, the set tabs and the preview dialog.
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { SET_ICON, SET_LABEL, bytesText } from './packs-api.js?v=2';
+import { SET_ICON, SET_LABEL, bytesText } from './packs-api.js?v=3';
 
 export const SETS = ['images', 'angles', 'video', 'voice', 'audio', '3d'];
 
@@ -25,7 +25,7 @@ function metaText(it) {
 
 export function itemTile(it, { pickable = false, picked = false, tools = '' } = {}) {
   const thumb = it.thumbUrl ? `<img class="pk-thumb" src="${esc(it.thumbUrl)}" alt="" loading="lazy" />` : `<div class="pk-thumb">${iconSVG(SET_ICON[it.set] || 'packs', 34)}</div>`;
-  return `<div class="pk-item${picked ? ' picked' : ''}" data-item="${esc(it.itemId)}">
+  return `<div class="pk-item${picked ? ' picked' : ''}${it.set === 'angles' ? ' pk-item-sheet' : ''}" data-item="${esc(it.itemId)}">
     ${pickable ? `<input type="checkbox" class="pk-pick" aria-label="Pick ${esc(it.label || it.itemId)}" ${picked ? 'checked' : ''} />` : ''}
     <button type="button" class="pk-open" data-open="${esc(it.itemId)}" style="all:unset;cursor:pointer;display:block" aria-label="Open ${esc(it.label || SET_LABEL[it.set])}">${thumb}</button>
     <div class="pk-item-body">

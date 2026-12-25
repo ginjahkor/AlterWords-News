@@ -63,6 +63,7 @@ const LIMITS = {
   shotsPerSheet: 16, // the old angle tools
   shotsPerRun: 60, // one reference-shot run (templates together); the 60-a-day allowance still applies
   templatesPerRun: 6,
+  sourcesMax: 6, // pictures per sheet (Dec 25): Nano Banana 2 takes up to 14 per prompt; 6 keeps the call small. Face first, full body second.
   noteMax: 500, // the optional notes on top of the template prompt (description, style)
   listMax: 300,
   linkMinutesMin: 5,

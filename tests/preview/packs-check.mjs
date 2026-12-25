@@ -145,11 +145,11 @@ for (const dev of ['phone', 'desktop']) {
     await p.goto(`${SITE}/packs/edit/${S.amara}`, { waitUntil: 'load' });
     await p.waitForTimeout(2500);
     const bar = await p.$$eval('.pk-bar-dock .aw-ibar-item', (els) => els.map((e) => ({ label: e.getAttribute('aria-label'), on: e.getAttribute('aria-selected') === 'true', shown: !!e.querySelector('.aw-ibar-label') && getComputedStyle(e.querySelector('.aw-ibar-label')).display !== 'none' && e.querySelector('.aw-ibar-label').getBoundingClientRect().width > 0 })));
-    check(`${tag} owner pack page has the six-icon bar`, bar.length === 6 && bar.map((b) => b.label).join(',') === 'Details,Who can see it,Add files,Reference shots,Files,Share keys', JSON.stringify(bar.map((b) => b.label)));
+    check(`${tag} owner pack page has the six-icon bar`, bar.length === 6 && bar.map((b) => b.label).join(',') === 'Details,Who can see it,Add assets,Reference shots,Assets,Share keys', JSON.stringify(bar.map((b) => b.label)));
     check(`${tag} icon bar names only the active icon`, bar.filter((b) => b.shown).length === 1 && bar.find((b) => b.shown).on, JSON.stringify(bar));
     await p.click('.pk-bar-dock .aw-ibar-item[data-sec="shots"]').catch(() => {});
     await p.waitForTimeout(800);
-    const shotsTxt = await p.innerText('#pkView').catch(() => '');
+    const shotsTxt = (await p.innerText('#pkView').catch(() => '')) + ' ' + (await p.$$eval('#pkTplSel option', (o) => o.map((x) => x.textContent).join(' | ')).catch(() => ''));
     check(`${tag} Reference shots section shows templates and the AI note`, /3 panels/i.test(shotsTxt) && /AI/.test(shotsTxt) && !/angle shot/i.test(shotsTxt), shotsTxt.slice(0, 300));
     await shot('editor-shots');
     await p.goto(`${SITE}/packs`, { waitUntil: 'load' });

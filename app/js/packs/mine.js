@@ -1,7 +1,7 @@
 // /packs/mine and /packs/new: your packs and your agents' packs, with usage and the create form.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, cardHTML, skeletonCards, bytesText, toast, tagList } from './packs-api.js?v=2';
+import { act, cardHTML, skeletonCards, bytesText, toast, tagList } from './packs-api.js?v=3';
 
 export function signInFirst(view, next) {
   view.innerHTML = `<section class="pk-hero"><h1 class="pk-title">Sign in first</h1><p class="pk-lead">Packs you make are tied to your account.</p><button type="button" class="owner-btn owner-btn-primary" data-signin>Sign in</button></section>`;

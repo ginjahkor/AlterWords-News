@@ -314,7 +314,7 @@ test('MCP: all 22 pack tools as an approved agent', async () => {
   assert.deepEqual(want.filter((w) => !used.has(w)), [], 'every tool was called');
 });
 
-test('reference shots (stand-in): one template = ONE picture, one shot from the allowance; keep saves it; 1 or 2 source pictures; notes', async () => {
+test('reference shots (stand-in): one template = ONE picture, one shot from the allowance; keep saves it; 1 to 6 source pictures, kept sheets too; notes', async () => {
   const tl = await ownerCall(ann, 'packTemplates');
   assert.equal(tl.defaultTemplateId, 'video_ref_3_face_first');
   assert.ok(tl.templates.length >= 11, `templates: ${tl.templates.length}`);
@@ -395,10 +395,19 @@ test('reference shots (stand-in): one template = ONE picture, one shot from the 
   assert.match(JSON.stringify(bad), /exactly one reference-shot template/);
   const same = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img.body.item.itemId], templateId: 'video_ref_3_face_first' });
   assert.equal(same.ok, false);
-  assert.match(JSON.stringify(same), /two different pictures/);
-  const three = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img2.body.item.itemId, 'notinthispack1'], templateId: 'video_ref_3_face_first' });
-  assert.equal(three.ok, false);
-  assert.match(JSON.stringify(three), /one or two pictures/);
+  assert.match(JSON.stringify(same), /each picture only once/);
+  // Three or more pictures (Dec 25): any picture in the pack, the kept sheet included; face, body, then extra views.
+  const keptId = refs[0].itemId;
+  const three = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img2.body.item.itemId, keptId], templateId: 'video_ref_3_face_first' });
+  assert.equal(three.ok, true, JSON.stringify(three));
+  assert.deepEqual(three.sourceRoles, ['face', 'body', 'extra'], 'three pictures: face, body, extra');
+  assert.equal(three.sources.length, 3);
+  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: three.sheets[0].sheetId });
+  const stranger = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img2.body.item.itemId, 'notinthispack1'], templateId: 'video_ref_3_face_first' });
+  assert.equal(stranger.ok, false, 'a picture from outside the pack is refused');
+  const seven = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'], templateId: 'video_ref_3_face_first' });
+  assert.equal(seven.ok, false);
+  assert.match(JSON.stringify(seven), /pick 1 to 6 pictures/);
   const foreign = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemId: 'notinthispack1', templateId: 'video_ref_3_face_first' });
   assert.equal(foreign.ok, false);
   const unknown = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['no_such_template'] });

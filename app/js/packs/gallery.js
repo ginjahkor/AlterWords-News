@@ -1,7 +1,7 @@
 // /packs: the public gallery. Anyone can browse public packs; signed-in people also get "Your packs".
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { packsGet, cardHTML, skeletonCards , worksWithHTML } from './packs-api.js?v=2';
+import { packsGet, cardHTML, skeletonCards , worksWithHTML } from './packs-api.js?v=3';
 
 export async function render({ view, user, status }) {
   view.innerHTML = `

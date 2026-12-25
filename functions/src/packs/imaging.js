@@ -105,4 +105,15 @@ async function composeSheet({ panels, grid, background = '#8a8a8a', panelAspect 
   return sharp({ create: { width: sheetW, height: sheetH, channels: 3, background } }).composite(comps).png({ compressionLevel: 9 }).toBuffer();
 }
 
-module.exports = { cropNoHead, composeSheet, palette, size, rowsFor };
+// A reference picture for the model (Dec 25): up to `max` px on its long side, as JPEG, so several pictures stay a small call.
+// Small pictures pass through unchanged; a picture sharp cannot read is sent as it is.
+async function fitRef(buf, mime, max = 1536) {
+  try {
+    const m = await sharp(buf).metadata();
+    if (Math.max(m.width || 0, m.height || 0) <= max && buf.length < 4 * 1048576) return { buf, mime };
+    const out = await sharp(buf).rotate().resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer();
+    return { buf: out, mime: 'image/jpeg' };
+  } catch (_) { return { buf, mime }; }
+}
+
+module.exports = { cropNoHead, composeSheet, palette, size, rowsFor, fitRef };

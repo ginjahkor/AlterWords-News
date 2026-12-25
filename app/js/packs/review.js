@@ -5,7 +5,7 @@
 // sheet itself with Keep (saves it and goes back to the pack), Redo and Delete. Older panel-by-panel sheets still show.
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, toast, AI_NOTE } from './packs-api.js?v=2';
+import { act, toast, AI_NOTE } from './packs-api.js?v=3';
 import { signInFirst } from './mine.js?v=2';
 
 const OLD = { front: 'Front', three_quarter_left: '3/4 left', side_left: 'Side left', back: 'Back', three_quarter_right: '3/4 right', headshot: 'Headshot', full_body: 'Full body' };
@@ -84,7 +84,7 @@ export async function render({ view, user, route }) {
       const check = s.status === 'ready' && s.score !== null ? `<span class="pk-shot-check${s.flagged ? ' pk-flag' : ''}">${s.flagged ? `Check: ${s.score}/10, ${esc(s.problem || 'may not match')}` : `Check: ${s.score}/10`}${s.retried ? ' · made twice' : ''}</span>` : '';
       return `<div class="pk-shot${s.flagged ? ' flagged' : ''}">${img}<div class="pk-shot-body"><span class="pk-shot-name">${esc(nameOf(s))} ${badge}</span><span class="pk-shot-state">${esc(STATE[s.status] || s.status)}${s.attempt > 1 ? ` · try ${s.attempt}` : ''}</span>${check}<div class="pk-shot-acts">${acts}</div></div></div>`;
     }).join('');
-    $('#pkCombined').innerHTML = sheet.sheetItemId ? `<p class="pk-hint" style="margin-top:14px">${iconSVG('refshots', 14)} The whole sheet was also saved as one picture in Reference shots.</p>` : '';
+    $('#pkCombined').innerHTML = sheet.sheetItemId ? `<p class="pk-hint" style="margin-top:14px">${iconSVG('refshots', 14)} The whole sheet was also saved as one picture in Assets › Reference sheets.</p>` : '';
     clearTimeout(timer);
     if (busy && sheet.status !== 'cancelled') timer = setTimeout(load, 4000);
   }
@@ -104,7 +104,7 @@ export async function render({ view, user, route }) {
     $('#pkStand').hidden = !sheet.standIn;
     const errBox = $('#pkGenErr');
     errBox.hidden = true; errBox.innerHTML = '';
-    const head = { ready: 'Your sheet is ready', kept: 'Saved to Reference shots', failed: "The sheet wasn't made", discarded: 'Sheet deleted', cancelled: 'Sheet cancelled' };
+    const head = { ready: 'Your sheet is ready', kept: 'Saved to Assets › Reference sheets', failed: "The sheet wasn't made", discarded: 'Sheet deleted', cancelled: 'Sheet cancelled' };
     $('#pkTitle').textContent = busy ? 'Making your sheet' : head[s.status] || 'Your sheet';
     $('#pkLead').textContent = busy ? `The whole ${sheet.templateName} is made as one picture. This usually takes 15 to 40 seconds; you can leave this page and come back.`
       : s.status === 'ready' ? 'Check it looks like your character. Keep saves it to this pack. Redo makes a new one and uses one free sheet. Delete costs nothing more.'
@@ -131,7 +131,7 @@ export async function render({ view, user, route }) {
     }
     const acts = s.status === 'ready'
       ? `<button type="button" class="owner-btn owner-btn-primary" data-d="keep" data-s="sheet">${iconSVG('check', 15)} Keep and save</button><button type="button" class="owner-btn" data-d="redo" data-s="sheet">${iconSVG('refresh', 15)} Redo</button><button type="button" class="owner-btn owner-btn-danger" data-d="delete" data-s="sheet">${iconSVG('trash', 15)} Delete</button>`
-      : s.status === 'kept' ? `<a class="owner-btn owner-btn-primary" href="/packs/edit/${esc(route.id)}#files">${iconSVG('folder', 15)} See it in the pack</a><a class="owner-btn" href="/packs/edit/${esc(route.id)}#shots">${iconSVG('refshots', 15)} Make another</a>`
+      : s.status === 'kept' ? `<a class="owner-btn owner-btn-primary" href="/packs/edit/${esc(route.id)}#sheets">${iconSVG('folder', 15)} See it in Assets</a><a class="owner-btn" href="/packs/edit/${esc(route.id)}#shots">${iconSVG('refshots', 15)} Make another</a>`
       : s.status === 'failed' || s.status === 'discarded' ? `<button type="button" class="owner-btn owner-btn-primary" data-d="redo" data-s="sheet">${iconSVG('refresh', 15)} Try again</button><a class="owner-btn" href="/packs/edit/${esc(route.id)}#shots">Back to the pack</a>`
       : sheet.status === 'cancelled' ? `<a class="owner-btn" href="/packs/edit/${esc(route.id)}#shots">Back to the pack</a>` : '';
     $('#pkShots').innerHTML = `${body}<div class="pk-row pk-one-acts">${acts}</div>`;
@@ -166,8 +166,8 @@ export async function render({ view, user, route }) {
     if (one && b.dataset.d === 'keep') {
       try {
         await act('packShotDecide', { packId: route.id, sheetId, shot: 'sheet', decision: 'keep' });
-        try { sessionStorage.setItem('pkToast', 'Sheet saved to Reference shots.'); } catch (_) {}
-        location.href = `/packs/edit/${route.id}#files`;
+        try { sessionStorage.setItem('pkToast', 'Sheet saved to Assets › Reference sheets.'); } catch (_) {}
+        location.href = `/packs/edit/${route.id}#sheets`;
         return;
       } catch (err) { toast(err.message, true); return load(); }
     }

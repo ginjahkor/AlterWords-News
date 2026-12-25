@@ -77,7 +77,7 @@ export async function uploadThumb(packId, itemId, blob) {
 }
 
 export const SET_ICON = { images: 'image', angles: 'refshots', video: 'video', voice: 'voice', audio: 'audio', '3d': 'cube' };
-export const SET_LABEL = { images: 'Images', angles: 'Reference shots', video: 'Video', voice: 'Voice', audio: 'Audio', '3d': '3D' };
+export const SET_LABEL = { images: 'Images', angles: 'Reference sheets', video: 'Video', voice: 'Voice', audio: 'Audio', '3d': '3D' };
 export const SET_ACCEPT = {
   images: 'image/jpeg,image/png,image/webp',
   video: 'video/mp4,video/webm,video/quicktime',
@@ -160,9 +160,9 @@ export const tagList = (s) => String(s || '').split(',').map((x) => x.trim()).fi
 export const PACK_SECTIONS = [
   { id: 'details', icon: 'edit', label: 'Details' },
   { id: 'access', icon: 'lock', label: 'Who can see it' },
-  { id: 'add', icon: 'upload', label: 'Add files' },
+  { id: 'add', icon: 'upload', label: 'Add assets' },
   { id: 'shots', icon: 'refshots', label: 'Reference shots' },
-  { id: 'files', icon: 'folder', label: 'Files' },
+  { id: 'files', icon: 'folder', label: 'Assets' },
   { id: 'keys', icon: 'key', label: 'Share keys' },
 ];
 export function packBarHTML(active) {

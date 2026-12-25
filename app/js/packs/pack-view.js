@@ -3,8 +3,8 @@
 // whole set, files by tag, or everything, and get signed links that last 60 minutes.
 import { esc, copyText } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=2';
-import { itemTile, setTabs, previewItem } from './items-ui.js?v=3';
+import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=3';
+import { itemTile, setTabs, previewItem } from './items-ui.js?v=4';
 
 export async function render({ view, user, route }) {
   const key = new URLSearchParams(location.search).get('key') || '';
@@ -55,7 +55,7 @@ export async function render({ view, user, route }) {
         <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey && !canEdit ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
         <h1 class="pk-title">${esc(pack.name)}</h1>
         <p class="pk-lead">${esc(pack.summary)}</p>
-        <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "file" : "files"}</span></div>
+        <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "asset" : "assets"}</span></div>
         <div class="pk-tags">${(pack.tags || []).map((t) => `<a class="pk-tag" href="/packs?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>
         <div class="pk-row">
           ${canEdit ? `<a class="owner-btn owner-btn-primary" href="/packs/edit/${pack.packId}">Edit pack</a><a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>` : ''}
@@ -70,7 +70,7 @@ export async function render({ view, user, route }) {
     <div class="pk-tabs" id="pkSets"></div>
     <div class="pk-items" id="pkItems"></div>
     <div class="pk-bar">
-      <span class="pk-meter" id="pkPickN">Pick files, or take a whole set</span>
+      <span class="pk-meter" id="pkPickN">Pick assets, or take a whole set</span>
       <div class="pk-row">
         <button type="button" class="pk-icon-btn" id="pkPickAll">Pick all shown</button>
         <button type="button" class="owner-btn owner-btn-primary" id="pkGet" disabled>${iconSVG('download', 16)} Get links</button>
@@ -81,8 +81,8 @@ export async function render({ view, user, route }) {
   const shown = () => items.filter((i) => !set || i.set === set);
   function draw() {
     view.querySelector('#pkSets').innerHTML = setTabs(sets.filter((s) => s.count), set);
-    view.querySelector('#pkItems').innerHTML = shown().map((it) => itemTile(it, { pickable: true, picked: picked.has(it.itemId) })).join('') || '<p class="owner-muted pk-empty">No files in this pack yet.</p>';
-    view.querySelector('#pkPickN').textContent = picked.size ? `${picked.size} picked` : 'Pick files, or take a whole set';
+    view.querySelector('#pkItems').innerHTML = shown().map((it) => itemTile(it, { pickable: true, picked: picked.has(it.itemId) })).join('') || '<p class="owner-muted pk-empty">No assets in this pack yet.</p>';
+    view.querySelector('#pkPickN').textContent = picked.size ? `${picked.size} picked` : 'Pick assets, or take a whole set';
     view.querySelector('#pkGet').disabled = !picked.size;
   }
   draw();

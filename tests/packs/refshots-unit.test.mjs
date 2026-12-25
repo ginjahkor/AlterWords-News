@@ -275,3 +275,21 @@ test('one image per sheet: the stand-in sheet (tests only) is one composed pictu
   assert.ok(m.width > m.height, `landscape sheet ${m.width}x${m.height}`);
   assert.equal(out.provider, 'stand-in');
 });
+
+test('several pictures (Dec 25): the prompt names each reference by its order; big references are shrunk before the call', async () => {
+  const pack = { name: 'Amara', kind: 'character', identity: { appearance: 'short braids' } };
+  const t = T.validate(T.BUILT_IN.find((x) => x.id === 'video_ref_3_face_first')).template;
+  const p = P.sheetPrompt(pack, t, { rows: [['face', 'front', 'back']], refRoles: ['face', 'body', 'extra', 'extra'] });
+  assert.match(p, /Picture 1 is the face reference/);
+  assert.match(p, /Picture 2 is the full-body reference/);
+  assert.match(p, /Picture 3 is another reference of the same subject/);
+  assert.match(p, /Picture 4 is another reference/);
+  const big = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#888' } }).png().toBuffer();
+  const small = await sharp({ create: { width: 600, height: 400, channels: 3, background: '#888' } }).png().toBuffer();
+  const a = await X.fitRef(big, 'image/png');
+  const m = await sharp(a.buf).metadata();
+  assert.equal(a.mime, 'image/jpeg');
+  assert.ok(Math.max(m.width, m.height) <= 1536, `shrunk to ${m.width}x${m.height}`);
+  const b = await X.fitRef(small, 'image/png');
+  assert.equal(b.buf, small, 'a small picture is sent as it is');
+});

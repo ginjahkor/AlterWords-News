@@ -63,28 +63,59 @@ for (const dev of ['phone', 'desktop']) {
     const lead = await p.innerText('.pk-rs-lead').catch(() => '');
     check(`${tag} plain explanation: one picture per sheet`, /one picture/.test(lead) && /Kling, Seedance and Veo/.test(lead) && /until you keep it/.test(lead), lead);
     const steps = await p.$$eval('.pk-step-h', (els) => els.map((e) => e.textContent.trim()));
-    check(`${tag} four short steps`, steps.length === 4 && /one or two pictures/i.test(steps[0]) && /sheet style/i.test(steps[1]), steps.join(' | '));
+    check(`${tag} three short steps (style, pictures and notes, review)`, steps.length === 3 && /sheet style/i.test(steps[0]) && /pictures and notes/i.test(steps[1]) && /keep/i.test(steps[2]), steps.join(' | '));
     const hint = await p.innerText('#pkSrcHint').catch(() => '');
-    check(`${tag} recommendation in plain words (face first, then full body; one works)`, /face picture first/.test(hint) && /full-body/.test(hint) && /One picture alone works/.test(hint), hint);
+    check(`${tag} recommendation in plain words (up to 6, face first, then full body)`, /up to 6 pictures/.test(hint) && /face picture first/.test(hint) && /full-body/.test(hint), hint);
     check(`${tag} no upload control in Reference shots`, !(await p.$('#pkGenPanel input[type=file], #pkGenPanel .pk-src-add')));
-    const srcs = await p.$$eval('#pkSrcGrid .pk-src[data-src]', (els) => els.map((e) => ({ on: e.classList.contains('on'), img: !!(e.querySelector('img') && e.querySelector('img').naturalWidth) })));
-    check(`${tag} step 1 shows the pack's pictures as thumbnails`, srcs.length >= 1 && srcs.every((s) => s.img), JSON.stringify(srcs));
-    check(`${tag} one picture picked to start`, srcs.filter((s) => s.on).length === 1, JSON.stringify(srcs));
-    // Two pictures (Captain Bolt has several; read only, nothing is made there).
-    // Sheet style is a dropdown with a small joined preview; details closed.
-    const sel = await p.$$eval('#pkTplSel option', (os) => os.map((o) => ({ v: o.value, t: o.textContent, s: o.selected })));
-    check(`${tag} sheet style is a dropdown with every template`, sel.length >= 11 && sel.some((o) => o.s && o.v === 'video_ref_3_face_first'), `${sel.length} options; picked ${(sel.find((o) => o.s) || {}).v}`);
-    const prev = await p.$eval('#pkTplPrev', (e) => ({ svg: !!e.querySelector('svg'), h: Math.round(e.getBoundingClientRect().height) })).catch(() => ({}));
-    check(`${tag} small joined preview of the picked style`, prev.svg && prev.h > 30 && prev.h < 170, JSON.stringify(prev));
-    check(`${tag} no big template cards any more`, !(await p.$('#pkGenPanel .pk-tpl[data-tpl]')));
-    check(`${tag} "What's in it" is closed`, await p.$eval('#pkTplMore', (d) => !d.open).catch(() => false));
-    const prov = await p.$$eval('#pkProvSel option', (os) => os.map((o) => ({ v: o.value, s: o.selected })));
-    check(`${tag} image model is a dropdown, OpenRouter by default`, prov.length === 2 && (prov.find((o) => o.s) || {}).v === 'openrouter', JSON.stringify(prov));
-    const dd = await p.$$eval('#pkTplSel, #pkProvSel', (els) => els.map((e) => { const cs = getComputedStyle(e); return { h: Math.round(e.getBoundingClientRect().height), color: cs.color, fill: cs.webkitTextFillColor || '', bg: cs.backgroundColor, text: e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : '' }; }));
-    const lum = (c) => { const m = (c || '').match(/[\d.]+/g); if (!m) return -1; const [r, g, b] = m.map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    check(`${tag} the two dropdowns are compact (40 to 48px tall)`, dd.length === 2 && dd.every((d) => d.h >= 36 && d.h <= 48), JSON.stringify(dd.map((d) => d.h)));
-    check(`${tag} dropdown text is readable (text far from its background, not blank)`, dd.length === 2 && dd.every((d) => d.text.trim() && Math.abs(lum(d.fill && !/rgba\(0, 0, 0, 0\)/.test(d.fill) ? d.fill : d.color) - lum(d.bg)) > 100), JSON.stringify(dd));
-    check(`${tag} optional notes field`, await p.isVisible('#pkNote') && (await p.getAttribute('#pkNote', 'maxlength')) === '500');
+    // Chat-style composer: a rounded pill with + (attach), the notes box and a send button.
+    const pill = await p.evaluate(() => {
+      const c = document.querySelector('#pkComposer'); const t = document.querySelector('#pkNote');
+      if (!c || !t) return null;
+      const r = c.getBoundingClientRect();
+      return { radius: parseFloat(getComputedStyle(c).borderTopLeftRadius), w: Math.round(r.width), vw: innerWidth, ph: t.placeholder, fs: parseFloat(getComputedStyle(t).fontSize), max: t.maxLength, attach: !!c.querySelector('#pkAttach svg'), send: !!c.querySelector('#pkSend svg') };
+    });
+    check(`${tag} notes box is a chat-style pill with + and send`, pill && pill.radius >= 20 && pill.attach && pill.send && pill.ph === 'Describe a style or add notes (optional)' && pill.max === 500 && pill.w <= pill.vw, JSON.stringify(pill));
+    check(`${tag} every field is at least 16px (no iPhone focus zoom)`, await p.$$eval('#pkGenPanel input, #pkGenPanel select, #pkGenPanel textarea', (els) => els.filter((e) => e.offsetParent).every((e) => parseFloat(getComputedStyle(e).fontSize) >= 16)), '');
+    const natural = await p.evaluate(() => [...document.querySelectorAll('#pkGenPanel select')].map((s) => { const c = s.cloneNode(true); c.style.cssText = 'width:auto;min-width:0;position:absolute;visibility:hidden'; document.body.append(c); const w = c.getBoundingClientRect().width; c.remove(); return Math.round(w); }));
+    check(`${tag} every dropdown fits the screen even at its natural width (longest option)`, natural.every((w) => w <= 360), natural.join(', '));
+    // Nothing picked to start: no silent auto-pick.
+    check(`${tag} no picture is picked to start`, (await p.$$eval('#pkSrcChips .pk-chipimg', (e) => e.length)) === 0 && (await p.$eval('#pkStartSheet', (b) => b.disabled)), '');
+    check(`${tag} picker is closed until + is tapped`, await p.$eval('#pkSrcPanel', (e) => e.hidden));
+    await p.click('#pkAttach');
+    await p.waitForFunction(() => [...document.querySelectorAll('#pkSrcGrid img')].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const srcs = await p.$$eval('#pkSrcGrid .pk-src[data-src]', (els) => els.map((e) => ({ on: e.classList.contains('on'), img: !!(e.querySelector('img') && e.querySelector('img').naturalWidth), sheet: e.classList.contains('pk-src-sheet') })));
+    const groups = await p.$$eval('#pkSrcGrid .pk-src-group', (els) => els.map((e) => e.textContent.trim()));
+    check(`${tag} + opens every picture in the pack (uploads and kept sheets) as thumbnails`, srcs.length >= 3 && srcs.every((s) => s.img) && srcs.some((s) => s.sheet) && groups.some((g) => /Your pictures/.test(g)) && groups.some((g) => /Reference sheets/.test(g)), `${srcs.length} pictures; groups ${groups.join(' | ')}`);
+    await shot('picker-open', '#pkStep2');
+    // Pick 1, 2 and 3 pictures: roles 1 · Face, 2 · Body, 3; chips show them and can be removed.
+    const pickN = async (n) => { for (let k = 0; k < n; k += 1) await p.click('#pkSrcGrid .pk-src:not(.on) >> nth=0'); await p.waitForTimeout(200); };
+    const chipRoles = () => p.$$eval('#pkSrcChips .pk-chipimg-role', (els) => els.map((e) => e.textContent.trim()));
+    await pickN(1);
+    check(`${tag} pick 1: one chip, Make is on`, (await chipRoles()).join('|') === 'Picked' && !(await p.$eval('#pkStartSheet', (b) => b.disabled)), (await chipRoles()).join('|'));
+    await pickN(1);
+    check(`${tag} pick 2: Face and Body roles`, (await chipRoles()).join('|') === '1 · Face|2 · Body', (await chipRoles()).join('|'));
+    await pickN(1);
+    const r3 = await chipRoles();
+    const sum3 = await p.innerText('#pkGenSummary').catch(() => '');
+    check(`${tag} pick 3: Face, Body, 3; summary names 3 pictures`, r3.join('|') === '1 · Face|2 · Body|3' && /3 pictures/.test(sum3), `${r3.join('|')} / ${sum3}`);
+    await p.click('#pkSrcDone');
+    await p.waitForTimeout(300);
+    await shot('composer-3-pictures', '#pkStep2');
+    await p.click('#pkSrcChips .pk-chipimg-x >> nth=2');
+    await p.waitForTimeout(200);
+    check(`${tag} a chip's x removes that picture`, (await chipRoles()).length === 2, (await chipRoles()).join('|'));
+    check(`${tag} no sideways scroll with pictures picked`, !(await sideways(p)));
+    if (m) {
+      await p.tap('#pkNote');
+      await p.waitForTimeout(900);
+      const z = await p.evaluate(() => ({ scale: visualViewport.scale, sw: document.documentElement.scrollWidth, vw: innerWidth }));
+      check(`${tag} focusing the notes pill does not zoom the page`, z.scale === 1 && z.sw <= z.vw + 1, JSON.stringify(z));
+      await p.keyboard.type('soft watercolour style');
+      await shot('composer-focused');
+      await p.evaluate(() => document.activeElement.blur());
+      await p.fill('#pkNote', '');
+    }
     await p.selectOption('#pkTplSel', 'turnaround_7');
     await p.waitForTimeout(300);
     const sum = await p.innerText('#pkGenSummary').catch(() => '');
@@ -97,20 +128,21 @@ for (const dev of ['phone', 'desktop']) {
     check(`${tag} the page is short (Reference shots panel height)`, panelH > 0 && panelH < (m ? 1900 : 1300), `${panelH}px`);
     check(`${tag} no sideways scroll`, !(await sideways(p)));
     await shot('refshots-panel', '#pkGenPanel');
-    // Two pictures: the second tap adds "2 · Body".
-    if (srcs.length >= 2) {
-      await p.click('#pkSrcGrid .pk-src:not(.on)');
-      const roles = await p.$$eval('#pkSrcGrid .pk-src-role', (els) => els.map((e) => e.textContent.trim()));
-      check(`${tag} two pictures show Face and Body roles`, roles.join('|') === '1 · Face|2 · Body', roles.join('|'));
-      await p.click('#pkSrcGrid .pk-src.on >> nth=1');
-    }
-    // Files: no hashtags on picture cards.
+    // Assets (was Files): no hashtags; the section is called Assets; kept sheets have their own Reference sheets filter.
+    const recent = await p.innerText('#pkRecent').catch(() => '');
+    check(`${tag} Reference shots shows only a small link to kept sheets, no history list`, /kept sheets? in Assets › Reference sheets/.test(recent) && !(await p.$('#pkSheets, #pkHistoryWrap')), recent);
     await p.click('.pk-bar-dock .aw-ibar [data-sec="files"]');
     await p.waitForTimeout(1200);
     const hashes = await p.$$eval('.pk-item', (els) => els.filter((e) => /(^|\s)#[a-z]/i.test(e.innerText)).length).catch(() => -1);
     const nItems = await p.$$eval('.pk-item', (els) => els.length).catch(() => 0);
-    check(`${tag} Files cards show no hashtags`, nItems > 0 && hashes === 0, `${nItems} cards, ${hashes} with #tags`);
-    await shot('files', '#pkSecFiles');
+    check(`${tag} Assets cards show no hashtags`, nItems > 0 && hashes === 0, `${nItems} cards, ${hashes} with #tags`);
+    const names = await p.evaluate(() => ({ bar: [...document.querySelectorAll('.pk-bar-dock .aw-ibar [data-sec]')].map((b) => b.getAttribute('aria-label') || b.textContent.trim()), h: [...document.querySelectorAll('.pk-sec:not([hidden]) h2')].map((h) => h.textContent.trim()), body: document.querySelector('.pk-editor, main').innerText }));
+    check(`${tag} called Assets, never Files`, names.bar.some((x) => /^Assets$/.test(x)) && names.bar.some((x) => /Add assets/.test(x)) && names.h.some((x) => /^Assets$/.test(x)) && !/\bFiles\b|Add files/.test(names.body), JSON.stringify({ bar: names.bar, h: names.h }));
+    await p.click('#pkSets [data-set="angles"]').catch(() => {});
+    await p.waitForTimeout(500);
+    const sheets = await p.$$eval('#pkItems .pk-item', (els) => els.map((e) => ({ sheet: e.classList.contains('pk-item-sheet'), img: !!(e.querySelector('img') && e.querySelector('img').naturalWidth), fit: e.querySelector('img') ? getComputedStyle(e.querySelector('img')).objectFit : '' })));
+    check(`${tag} Assets › Reference sheets shows the kept sheets as whole-picture cards`, sheets.length >= 1 && sheets.every((x) => x.sheet && x.img && x.fit === 'contain'), JSON.stringify(sheets.slice(0, 3)));
+    await shot('assets-sheets', '.pk-sec[data-sec="files"]');
     // Bolt (read only): the user's real OpenRouter sheet from today. Kept panels must show pictures, no empty frames, no empty red bar.
     if (S.userSheet) {
       await p.goto(`${SITE}/packs/review/${S.bolt}/${S.userSheet}`, { waitUntil: 'load' });
@@ -133,6 +165,12 @@ for (const dev of ['phone', 'desktop']) {
       await openShots(p, S.amara);
       await p.selectOption('#pkTplSel', process.env.MAKE);
       if (process.env.NOTE) await p.fill('#pkNote', process.env.NOTE);
+      // PICK=id1,id2,... picks those pictures in that order (face first).
+      await p.click('#pkAttach');
+      for (const id of (process.env.PICK || '').split(',').filter(Boolean)) await p.click(`#pkSrcGrid [data-src="${id}"]`);
+      await p.click('#pkSrcDone');
+      const picked = await p.$$eval('#pkSrcChips .pk-chipimg', (e) => e.length);
+      check(`${tag} real make: ${picked} pictures picked`, picked === (process.env.PICK || '').split(',').filter(Boolean).length, String(picked));
       const leftOf = async () => { const t = await p.innerText('#pkShotCount').catch(() => ''); const m = t.match(/(\d+) free sheets left/); return m ? Number(m[1]) : null; };
       const left0 = await leftOf();
       let gens = 1;
@@ -178,6 +216,8 @@ for (const dev of ['phone', 'desktop']) {
         await p.waitForURL(`**/packs/edit/${S.amara}**`, { timeout: 20000 }).catch(() => {});
         await p.waitForTimeout(2500);
         check(`${tag} real make: Keep saves it and goes back to the pack`, new RegExp(`/packs/edit/${S.amara}$`).test(new URL(p.url()).pathname), p.url());
+        const land = await p.evaluate((src) => ({ sec: !document.querySelector('.pk-sec[data-sec="files"]').hidden, filt: (document.querySelector('#pkSets .on, #pkSets [aria-pressed="true"]') || {}).textContent || '', n: document.querySelectorAll('#pkItems .pk-item-sheet').length }));
+        check(`${tag} real make: Keep lands on Assets › Reference sheets and the new sheet is there`, land.sec && /Reference sheets/.test(land.filt) && land.n >= 1, JSON.stringify(land));
         await shot('after-keep');
       }
       await openShots(p, S.amara);
@@ -204,7 +244,7 @@ for (const dev of ['phone', 'desktop']) {
   await signIn(p);
   await openShots(p, S.bolt3d);
   const empty = await p.innerText('#pkSrcGrid').catch(() => '');
-  check('phone no-pictures pack: plain message and Add files button', /No pictures in this pack yet/.test(empty) && /Go to Add files/.test(empty), empty);
+  check('phone no-pictures pack: plain message and Add assets button', /No pictures in this pack yet/.test(empty) && /Go to Add assets/.test(empty), empty);
   check('phone no-pictures pack: Make is off', await p.$eval('#pkStartSheet', (b) => b.disabled).catch(() => false));
   await ctx.close();
 }
