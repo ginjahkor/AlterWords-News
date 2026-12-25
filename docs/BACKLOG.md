@@ -20,3 +20,14 @@ Later work the owner has asked for. Notes only: nothing here is built yet.
 ## Packs: link pattern
 
 Keep /pk/<packId> as the one stable link (private packs add ?key=...). An /@owner/name link breaks when a pack or owner is renamed, shows who owns a private pack in the address, and lets people guess names. A readable alias such as /packs/@owner/name that redirects to /pk/<packId> can come later for public packs only.
+
+## Packs v1 readiness (Dec 25, run 5)
+Must do before the push / release:
+1. Run tools/packs-preview-cleanup.py --yes (dry run now: 231 documents, 45 files, the demo user, channel, reCAPTCHA domain, App Check token), then empty PACKS_PREVIEW_UIDS, remove the preview origin from ALLOWED_ORIGINS_EXTRA and redeploy packsApi, packsWorker, ownerApi, likePost, commentPost, sharePost.
+2. Decide Captain Bolt's visibility (public on ginjah-x now; part of the demo data the cleanup deletes).
+3. Deploy Packs Firestore/Storage rules and the MCP function with the release; turn PACKS_ENABLED on.
+4. Public gallery switch is on while Packs is off: turn it off until release, or accept it.
+5. Likeness off for v1 unless consent, deletion and private-only get a real-device test.
+6. Full test suite, a real iPhone, and the live MCP with a real agent.
+7. Replace the API keys pasted in chat.
+Can wait: readable @owner/name links for public packs (redirect to /pk/<id>); Back on the "Sign in first" pages; turnaround side-view checks; payments/subscriptions fields (add when payments start; packs have no price/plan field yet); location/prop/scene packs (kind already reserved, UI label follows kind).

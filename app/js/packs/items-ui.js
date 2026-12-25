@@ -1,7 +1,7 @@
 // Shared item bits for the pack page and the editor: the item tile, the set tabs and the preview dialog.
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { SET_ICON, SET_LABEL, bytesText } from './packs-api.js?v=4';
+import { SET_ICON, SET_LABEL, bytesText } from './packs-api.js?v=6';
 
 export const SETS = ['images', 'angles', 'video', 'voice', 'audio', '3d'];
 

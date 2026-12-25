@@ -16,9 +16,9 @@ const COL = {
   templates: 'pack_sheet_templates', // reference-shot sheet templates added or changed without a code change
 };
 
-// Character first. Location and prop use the same structure when they open.
+// Character first. Location, prop and scene use the same structure when they open (scene reserved Dec 25).
 const KINDS = ['character'];
-const LATER_KINDS = ['location', 'prop'];
+const LATER_KINDS = ['location', 'prop', 'scene'];
 const ORIGINS = ['made_up', 'likeness'];
 const VISIBILITY = ['private', 'public'];
 const STATUS = ['active', 'hidden', 'removed'];

@@ -125,8 +125,16 @@ export function ownerLine(o) {
 // anyone else only with a share key added as ?key=... (made in Share keys; a key is shown once).
 export const packLink = (packId) => `${location.origin}/pk/${packId}`;
 export function copyPackLink(p) {
-  const priv = p.visibility === 'private';
-  return copyText(packLink(p.packId), priv ? 'Link copied. It opens for you; for anyone else, make a link with a key in Share keys.' : 'Pack link copied');
+  return copyLink(packLink(p.packId), p.visibility === 'private' ? 'Link copied. Others need a share key.' : 'Link copied');
+}
+// Copy a link and show the small Packs toast (Dec 25, run 5: the icon buttons say "Link copied" and nothing more).
+export async function copyLink(text, msg = 'Link copied') {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(msg);
+  } catch (_) {
+    copyText(text);
+  }
 }
 // Cards with copy: true get a small Copy link button (Your packs). The button sits beside the card's link, not in it.
 export function wireCardCopy(root, packs) {
@@ -139,6 +147,9 @@ export function wireCardCopy(root, packs) {
   });
 }
 
+// The pack's kind as words (Dec 25): character today; location, prop and scene later use the same cards.
+export const kindLabel = (k) => ({ location: 'Location', prop: 'Prop', scene: 'Scene' })[k] || 'Character';
+
 export function cardHTML(p, { href, copy } = {}) {
   const c = p.counts || {};
   const bits = ['images', 'angles', 'video', 'voice', 'audio', '3d'].filter((s) => c[s]).map((s) => `<span class="pk-count" title="${SET_LABEL[s]}">${iconSVG(SET_ICON[s], 13)}${c[s]}</span>`).join('');
@@ -147,7 +158,7 @@ export function cardHTML(p, { href, copy } = {}) {
   const card = `<a class="pk-card" href="${esc(href || packPath(p))}" data-id="${esc(p.packId)}">
     <div class="pk-card-av">${avatarHTML(p, 'md')}</div>
     <div class="pk-card-body">
-      <div class="pk-card-top"><span class="pk-kind">Character</span>${vis}${like}</div>
+      <div class="pk-card-top"><span class="pk-kind">${kindLabel(p.kind)}</span>${vis}${like}</div>
       <h3 class="pk-card-title">${esc(p.name)}</h3>
       <p class="pk-card-sum">${esc(p.summary)}</p>
       <div class="pk-card-meta">${ownerLine(p.owner)}<span class="pk-counts">${bits}</span></div>

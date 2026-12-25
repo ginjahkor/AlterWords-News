@@ -3,7 +3,7 @@
 // whole set, files by tag, or everything, and get signed links that last 60 minutes.
 import { esc, copyText } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=4';
+import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast, copyLink, kindLabel } from './packs-api.js?v=6';
 import { itemTile, setTabs, previewItem } from './items-ui.js?v=5';
 
 export async function render({ view, user, route }) {
@@ -21,13 +21,25 @@ export async function render({ view, user, route }) {
     try {
       data = await load();
     } catch (e1) {
-      if (usingKey || !savedKey || e1.status !== 404) throw e1;
-      usingKey = true;
-      data = await load();
+      // A wrong or turned-off key on a pack that is public (or the viewer's own) still opens it (Dec 25, run 5):
+      // try once without the key and forget the bad one.
+      if (usingKey && (e1.status === 403 || e1.status === 404)) {
+        usingKey = false;
+        try {
+          data = await load();
+          sessionStorage.removeItem(`pk:${route.id}`);
+        } catch (_) {
+          throw e1;
+        }
+      } else {
+        if (usingKey || !savedKey || e1.status !== 404) throw e1;
+        usingKey = true;
+        data = await load();
+      }
     }
   } catch (e) {
     const priv = e.status === 403 || e.status === 404;
-    view.innerHTML = `<section class="pk-hero"><p class="pk-eyebrow">Pack</p><h1 class="pk-title">${priv ? 'This pack is private or gone' : 'Could not open this pack'}</h1>
+    view.innerHTML = `<a class="pk-back" href="/packs" data-back="/packs">${iconSVG('back', 16)} Back</a><section class="pk-hero"><p class="pk-eyebrow">Pack</p><h1 class="pk-title">${priv ? 'This pack is private or gone' : 'Could not open this pack'}</h1>
       <p class="pk-lead">${priv ? 'A private pack opens only with a share key from its owner. If you were given a link with a key, open that link again.' : esc(e.message)}</p>
       ${!user && priv ? '<button type="button" class="owner-btn" data-signin>Sign in, if it is yours</button>' : ''}
       <form class="pk-search" id="pkKeyForm"><input class="pk-input" id="pkKeyIn" placeholder="Paste a share key" autocomplete="off" /><button class="owner-btn" type="submit">Open</button></form></section>`;
@@ -47,27 +59,47 @@ export async function render({ view, user, route }) {
   document.title = `${pack.name} · Packs · AltarWord`;
   let set = '';
   const picked = new Set();
-  view.innerHTML = `
-    <a class="pk-back" href="${canEdit ? '/packs/mine' : '/packs'}" data-back="${canEdit ? '/packs/mine' : '/packs'}">${iconSVG('back', 16)} Back</a>
-    <section class="pk-head pk-head-row">
+  // Header (Dec 25, run 5). Visitors get the profile-style header: the name beside the avatar. The owner keeps the
+  // header the pack page had before (avatar above, details below), as asked. Copy link is an icon button in both.
+  const badges = `<div class="pk-card-top"><span class="pk-kind">${kindLabel(pack.kind)} pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey && !canEdit ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>`;
+  const meta = `<div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? 'asset' : 'assets'}</span></div>`;
+  const tags = `<div class="pk-tags">${(pack.tags || []).map((t) => `<a class="pk-tag" href="/packs?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>`;
+  const copyBtn = `<button type="button" class="pk-ibtn" id="pkCopyLink" aria-label="Copy link to this pack" title="Copy link">${iconSVG('link', 18)}</button>`;
+  const ownerHeadHTML = () => `<section class="pk-head">
+      ${avatarHTML(pack, 'lg')}
+      <div>
+        ${badges}
+        <h1 class="pk-title">${esc(pack.name)}</h1>
+        <p class="pk-lead">${esc(pack.summary)}</p>
+        ${meta}
+        ${tags}
+        <div class="pk-row">
+          <a class="owner-btn owner-btn-primary" href="/packs/edit/${pack.packId}">Edit pack</a><a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>
+          ${copyBtn}
+        </div>
+      </div>
+    </section>`;
+  const publicHeadHTML = () => `<section class="pk-head pk-head-row">
       <div class="pk-head-id">
         ${avatarHTML(pack, 'lg')}
         <div class="pk-head-name">
-          <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey && !canEdit ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
+          ${badges}
           <h1 class="pk-title">${esc(pack.name)}</h1>
-          <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "asset" : "assets"}</span></div>
+          ${meta}
         </div>
       </div>
       <div class="pk-head-more">
         <p class="pk-lead">${esc(pack.summary)}</p>
-        <div class="pk-tags">${(pack.tags || []).map((t) => `<a class="pk-tag" href="/packs?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>
+        ${tags}
         <div class="pk-row">
-          ${canEdit ? `<a class="owner-btn owner-btn-primary" href="/packs/edit/${pack.packId}">Edit pack</a><a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>` : ''}
-          <button type="button" class="owner-btn" id="pkCopyLink">${iconSVG('link', 16)} Copy link</button>
-          ${pack.visibility === 'public' && !canEdit ? '<button type="button" class="owner-btn" id="pkReport">Report</button>' : ''}
+          ${copyBtn}
+          ${pack.visibility === 'public' ? '<button type="button" class="owner-btn" id="pkReport">Report</button>' : ''}
         </div>
       </div>
-    </section>
+    </section>`;
+  view.innerHTML = `
+    <a class="pk-back" href="${canEdit ? '/packs/mine' : '/packs'}" data-back="${canEdit ? '/packs/mine' : '/packs'}">${iconSVG('back', 16)} Back</a>
+    ${canEdit ? ownerHeadHTML() : publicHeadHTML()}
     ${rows.length ? `<details class="pk-id-fold" id="pkIdentity"><summary class="pk-h2 pk-id-sum">${iconSVG('profile', 18)} Identity <span class="pk-meter">${rows.length} ${rows.length === 1 ? 'detail' : 'details'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><dl class="pk-identity">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>` : ''}
     ${worksWithHTML()}
     <h2 class="pk-h2">${iconSVG('packs', 18)} References</h2>
@@ -126,9 +158,9 @@ export async function render({ view, user, route }) {
   // Share keys makes the link with a key for anyone else (a key is shown only once, so it cannot be copied later).
   view.querySelector('#pkCopyLink').onclick = () => {
     const base = `${location.origin}/pk/${pack.packId}`;
-    if (usingKey) return copyText(`${base}?key=${encodeURIComponent(savedKey)}`, 'Link with its share key copied');
-    if (pack.visibility === 'private') return copyText(base, canEdit ? 'Link copied. It opens for you; for anyone else, make a link with a key in Share keys.' : 'Pack link copied');
-    return copyText(base, 'Pack link copied');
+    if (usingKey) return copyLink(`${base}?key=${encodeURIComponent(savedKey)}`, 'Link copied, with its share key');
+    if (pack.visibility === 'private' && canEdit) return copyLink(base, 'Link copied. Others need a share key.');
+    return copyLink(base);
   };
   const rep = view.querySelector('#pkReport');
   if (rep) rep.onclick = async () => {

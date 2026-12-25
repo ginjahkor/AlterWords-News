@@ -361,3 +361,9 @@ select.pk-input option { color: var(--x-text-primary, #111); background: var(--x
 .pk-id-sum svg:last-child { margin-left: auto; transition: transform 0.15s; }
 .pk-id-fold[open] .pk-id-sum svg:last-child { transform: rotate(180deg); }
 .pk-id-fold .pk-identity { margin: 0; border: 0; border-top: 1px solid var(--x-border); border-radius: 0 0 14px 14px; }
+
+/* Icon buttons (Dec 25, run 5): Copy link and View page are round icon buttons, with a label for screen readers and
+   a tooltip, so they take little space on the pack page, in the editor and on cards. */
+.pk-ibtn { width: 38px; height: 38px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--x-border-strong, var(--x-border)); background: var(--x-bg-card); color: var(--x-text-primary, inherit); cursor: pointer; text-decoration: none; }
+.pk-ibtn:hover, .pk-ibtn:focus-visible { border-color: var(--ed-accent); color: var(--ed-accent); }
+.pk-ibtn svg { display: block; }

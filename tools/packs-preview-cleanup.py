@@ -20,7 +20,8 @@ What it removes (nothing else is touched):
   6. Hosting: the packs-preview channel.
   7. reCAPTCHA key: removes the preview host from the allowed domains.
 After it: empty PACKS_PREVIEW_UIDS and remove the preview origin from ALLOWED_ORIGINS_EXTRA in
-functions/.env.ginjah-x, then redeploy packsApi, packsWorker and ownerApi (see the runbook).
+functions/.env.ginjah-x, then redeploy packsApi, packsWorker and ownerApi, and also likePost, commentPost and sharePost
+(redeployed Dec 25 so the preview origin could like and comment; see the runbook).
 """
 import json, subprocess, sys, urllib.request, urllib.parse, os
 

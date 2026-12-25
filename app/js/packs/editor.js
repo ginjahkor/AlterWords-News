@@ -4,7 +4,7 @@
 // time under the dashboard-style icon bar; Share keys is its own page with the same bar.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList, avatarHTML, AI_NOTE, packBarHTML, PACK_SECTIONS, copyPackLink } from './packs-api.js?v=4';
+import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList, avatarHTML, AI_NOTE, packBarHTML, PACK_SECTIONS, copyPackLink } from './packs-api.js?v=6';
 import { wireIconBar, setActive } from '../shared/ui/icon-bar.js?v=1';
 import { itemTile, setTabs, previewItem, openDialog, closeDialog, model3dText } from './items-ui.js?v=5';
 import { signInFirst } from './mine.js?v=3';
@@ -58,8 +58,8 @@ function draw(ctx, data) {
         <p class="pk-eyebrow">Your pack · ${pack.visibility === 'public' ? 'Public' : 'Private'}</p>
         <h1 class="pk-title" id="pkTitle">${esc(pack.name)}</h1>
         <div class="pk-row">
-          <a class="owner-btn" href="/pk/${pack.packId}">${iconSVG('eye', 16)} View page</a>
-          <button type="button" class="owner-btn" id="pkCopyLinkEd">${iconSVG('link', 16)} Copy link</button>
+          <a class="pk-ibtn" href="/pk/${pack.packId}" aria-label="View pack page" title="View page">${iconSVG('eye', 18)}</a>
+          <button type="button" class="pk-ibtn" id="pkCopyLinkEd" aria-label="Copy link to this pack" title="Copy link">${iconSVG('link', 18)}</button>
           <span class="pk-meter">${pack.itemCount} ${pack.itemCount === 1 ? 'asset' : 'assets'} · ${bytesText(pack.bytes)}</span>
         </div>
       </div>

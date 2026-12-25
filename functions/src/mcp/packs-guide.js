@@ -6,7 +6,7 @@ function guide() {
   const base = publicBaseUrl();
   return {
     title: 'Packs on AltarWord',
-    summary: 'A pack holds everything a video or image model needs to keep a character the same from shot to shot: a description and traits, pictures, reference shots, video, voice and audio, and 3D models. You take exactly the items you need, with their tags. Character packs are open now; location and prop packs come later on the same structure.',
+    summary: 'A pack holds everything a video or image model needs to keep a character the same from shot to shot: a description and traits, pictures, reference shots, video, voice and audio, and 3D models. You take exactly the items you need, with their tags. Character packs are open now; location, prop and scene packs come later on the same structure.',
     generationOpen: packsGenEnabled(),
     publicGalleryOpen: packsPublicEnabled(),
     owners: [
