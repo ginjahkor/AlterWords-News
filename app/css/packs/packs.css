@@ -252,3 +252,31 @@
 .pk-gen-err code { font-size: 0.74rem; opacity: 0.75; }
 .pk-history { margin-top: 10px; }
 .pk-src-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+
+/* Dec 24: one picture per sheet. Slim picker, notes, two-picture roles and the one-sheet review page. */
+.pk-gen-err[hidden], .pk-gen-err:empty { display: none; }
+.pk-src-role { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 999px; background: var(--ed-accent); color: #fff; font-size: 0.7rem; font-weight: 600; }
+.pk-rs-pick { display: grid; gap: 10px; margin-top: 8px; }
+@media (min-width: 640px) { .pk-rs-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.pk-rs-sel { display: flex; flex-direction: column; gap: 4px; }
+.pk-rs-sel .pk-label:not(:first-child) { margin-top: 6px; }
+.pk-rs-prev .pk-sheet { aspect-ratio: auto; max-height: 120px; padding: 6px; }
+.pk-rs-prev .pk-sheet svg { max-height: 108px; }
+.pk-usernote { min-height: 0; resize: vertical; }
+.pk-note-hint { margin-top: 4px; }
+.pk-rv-one .pk-shots { display: block; }
+.pk-one-stage { margin: 6px 0 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--x-border); background: var(--x-bg-card); max-height: 72vh; display: flex; align-items: center; justify-content: center; }
+.pk-one-stage img { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: contain; }
+.pk-one-stage a { display: block; width: 100%; }
+.pk-one-busy { position: relative; width: 100%; max-height: 60vh; }
+.pk-one-shimmer { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--ed-accent) 14%, transparent) 50%, transparent 80%); background-size: 220% 100%; animation: pkShim 1.6s linear infinite; }
+@keyframes pkShim { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .pk-one-shimmer { animation: none; } }
+.pk-one-busy-txt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--x-text-secondary); }
+.pk-one-busy-txt b { color: var(--x-text-primary, inherit); }
+.pk-one-meta { margin-top: 8px; }
+.pk-one-acts { margin-top: 12px; gap: 8px; flex-wrap: wrap; }
+.pk-one-err { margin-top: 6px; }
+/* Dec 25: compact dropdowns. .pk-input's flex-basis (220px) became the height inside the column layout; text now uses the theme colour in light and dark. */
+.pk-rs-sel .pk-select, .pk-gen select.pk-input, select.pk-input.pk-select { flex: 0 0 auto; height: 40px; min-height: 40px; padding: 0 34px 0 12px; line-height: 38px; color: var(--x-text-primary, inherit); background-color: var(--x-bg-card); -webkit-text-fill-color: currentColor; color-scheme: light dark; }
+select.pk-input option { color: var(--x-text-primary, #111); background: var(--x-bg-card, #fff); }

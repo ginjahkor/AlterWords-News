@@ -63,7 +63,7 @@ const LIMITS = {
   shotsPerSheet: 16, // the old angle tools
   shotsPerRun: 60, // one reference-shot run (templates together); the 60-a-day allowance still applies
   templatesPerRun: 6,
-  noteMax: 300,
+  noteMax: 500, // the optional notes on top of the template prompt (description, style)
   listMax: 300,
   linkMinutesMin: 5,
   linkMinutesMax: 60,

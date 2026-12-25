@@ -47,13 +47,14 @@ async function openRouter(body, timeoutMs = 150000) {
 // One picture from OpenRouter. refs: [{ buf, mime }] in the order the prompt names them.
 async function imageOpenRouter(model, prompt, refs, { quality = 'medium', aspect = '2:3' } = {}) {
   const content = [{ type: 'text', text: prompt }, ...refs.map((r) => ({ type: 'image_url', image_url: { url: dataUrl(r) } }))];
-  const image_config = model.startsWith('openai/') ? { quality, size: SIZE_FOR(aspect) } : { aspect_ratio: aspect };
-  const j = await openRouter({ model, modalities: ['image', 'text'], messages: [{ role: 'user', content }], image_config });
+  const image_config = model.startsWith('openai/') ? { quality, size: SIZE_FOR(aspect) } : { aspect_ratio: aspect, image_size: quality === 'high' ? '2K' : '1K' };
+  const j = await openRouter({ model, modalities: ['image', 'text'], messages: [{ role: 'user', content }], image_config, usage: { include: true } });
   const msg = j.choices && j.choices[0] && j.choices[0].message;
-  const url = msg && msg.images && msg.images[0] && msg.images[0].image_url && msg.images[0].image_url.url;
+  const imgs = (msg && Array.isArray(msg.images) ? msg.images : []).filter((x) => x && x.image_url && x.image_url.url);
+  const url = imgs.length ? imgs[imgs.length - 1].image_url.url : null; // the final picture, not a draft
   const m = /^data:image\/[a-z]+;base64,(.+)$/s.exec(String(url || ''));
   if (!m) throw Object.assign(new Error(`OpenRouter (${model}) returned no image${msg && msg.content ? `: ${String(msg.content).slice(0, 120)}` : ''}`), { empty: true });
-  return { buf: Buffer.from(m[1], 'base64'), usd: Number(j.usage && j.usage.cost) || null };
+  return { buf: Buffer.from(m[1], 'base64'), usd: Number(j.usage && j.usage.cost) || null, genId: j.id || null, tokens: j.usage ? { prompt: j.usage.prompt_tokens || 0, completion: j.usage.completion_tokens || 0 } : null };
 }
 
 // Gemini API (Google AI Studio). Works with both key types: the new "AQ." auth keys and restricted "AIza" standard

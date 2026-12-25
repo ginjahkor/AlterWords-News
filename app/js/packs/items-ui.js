@@ -31,7 +31,7 @@ export function itemTile(it, { pickable = false, picked = false, tools = '' } = 
     <div class="pk-item-body">
       <span class="pk-item-label">${esc(it.label || it.shot || SET_LABEL[it.set])}</span>
       <span class="pk-item-meta">${esc(metaText(it))}</span>
-      ${it.tags && it.tags.length ? `<span class="pk-item-meta">${it.tags.map((t) => `#${esc(t)}`).join(' ')}</span>` : ''}
+      ${'' /* Tags are data for agents (get_pack, get_pack_files filters); the page does not show them. */}
       ${tools}
     </div>
   </div>`;

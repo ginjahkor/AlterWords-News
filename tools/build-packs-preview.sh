@@ -11,6 +11,8 @@ rm -rf preview-dist/packs-review
 [ -d /home/sprite/packs-review-dec13/site ] && cp -r /home/sprite/packs-review-dec13/site preview-dist/packs-review-dec13
 [ -d /home/sprite/refshots-review-run6/site ] && cp -r /home/sprite/refshots-review-run6/site preview-dist/packs-review-dec13-run6
 [ -d /home/sprite/refshots-review-dec15/site ] && cp -r /home/sprite/refshots-review-dec15/site preview-dist/packs-review-dec15
+[ -d /home/sprite/refshots-review-dec24/site ] && cp -r /home/sprite/refshots-review-dec24/site preview-dist/packs-review-dec24
+[ -d /home/sprite/refshots-review-dec25/site ] && cp -r /home/sprite/refshots-review-dec25/site preview-dist/packs-review-dec25
 cd preview-dist/js
 sed -i "s#const BASE = '/packs-api';#const BASE = '$FN/packsApi';#" packs/packs-api.js
 sed -i "s#const BASE = '/products-api';#const BASE = '$FN/productsApi';#" products/products-api.js

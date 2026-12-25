@@ -228,3 +228,50 @@ test('models: Google "prepayment credits are depleted" (billing on, no prepaid c
   assert.match(c.message, /prepaid credit is used up/);
   assert.match(c.message, /Google AI Studio/);
 });
+
+test('one image per sheet (Dec 24): every template gets one prompt with its layout, order, views, background and the owner notes; aspect fits the grid', () => {
+  const pack = { name: 'Amara', identity: { description: 'courier in a teal bomber jacket' } };
+  for (const raw of T.BUILT_IN) {
+    const t = T.validate(raw).template;
+    const ids = T.ordered(t, null).map((q) => q.id);
+    const rows = X.rowsFor(t.layout.grid, ids, (id) => (t.panels.find((q) => q.id === id) || {}).section);
+    assert.equal(rows.flat().length, t.panels.length, `${t.id}: every panel placed once`);
+    const p = P.sheetPrompt(pack, t, { rows, refRoles: ['any'], note: 'watercolour style' });
+    assert.match(p, /Make ONE single image/, t.id);
+    assert.match(p, new RegExp(`panel ${t.panels.length} `), `${t.id}: names the last panel`);
+    assert.match(p, /IDENTITY LOCK/);
+    assert.match(p, /NO TEXT/);
+    assert.match(p, /BACKGROUND: one plain seamless/);
+    assert.match(p, /OWNER'S NOTES[^\n]*watercolour style/, `${t.id}: owner notes on top`);
+    assert.ok(P.ASPECTS.includes(P.sheetAspect(t, rows)), `${t.id}: aspect accepted by the models`);
+    assert.ok(p.length < 10000, `${t.id}: prompt stays a sensible size (${p.length})`);
+  }
+  const t3 = T.validate(T.BUILT_IN.find((t) => t.id === 'video_ref_3_face_first')).template;
+  const r3 = [['face', 'front', 'back']];
+  assert.ok(['16:9', '3:2', '21:9'].includes(P.sheetAspect(t3, r3)), `3 portrait panels in a row is landscape (${P.sheetAspect(t3, r3)})`);
+  const p3 = P.sheetPrompt(pack, t3, { rows: r3, refRoles: ['face', 'body'] });
+  assert.match(p3, /3 panels side by side in one row/);
+  assert.ok(p3.indexOf('panel 1 (first from the left): the character facing the camera straight on, tight face close-up') > 0 && p3.indexOf('panel 3 (third from the left): the character seen from directly behind') > 0, 'face first, back last, in order');
+  assert.match(p3, /Picture 1 is the face reference/);
+  assert.match(p3, /Picture 2 is the full-body reference/);
+  assert.match(p3, /down to the feet/, 'full-body panels must show the feet');
+  const tt = T.validate(T.BUILT_IN.find((t) => t.id === 'turnaround_7')).template;
+  const rt = X.rowsFor(tt.layout.grid, T.ordered(tt, null).map((q) => q.id), () => null);
+  assert.match(P.sheetPrompt(pack, tt, { rows: rt }), /2 rows: 4 panels, then 3 panels/);
+  assert.match(P.sheetPrompt(pack, tt, { rows: rt }), /nose pointing to the LEFT edge/, 'side views name the edge of the picture');
+});
+
+test('one image per sheet: the stand-in sheet (tests only) is one composed picture in the template layout', async () => {
+  process.env.FUNCTIONS_EMULATOR = 'true';
+  process.env.PACKS_GEN_STANDIN = 'true';
+  const G = require('./src/packs/gen.js');
+  const t = T.validate(T.BUILT_IN.find((x) => x.id === 'turnaround_7')).template;
+  const plan = G.sheetPlan(t, null);
+  assert.deepEqual(Object.keys(plan.shots), ['sheet'], 'one job per sheet');
+  assert.equal(plan.rows.length, 2);
+  const d = { template: t, rows: plan.rows.map((r) => r.join(',')), panelOrder: plan.panels.map((q) => q.id), note: '' };
+  const out = await G.makeSheet({ name: 'x', identity: {} }, d, [], 1);
+  const m = await sharp(out.buf).metadata();
+  assert.ok(m.width > m.height, `landscape sheet ${m.width}x${m.height}`);
+  assert.equal(out.provider, 'stand-in');
+});

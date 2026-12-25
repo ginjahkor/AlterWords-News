@@ -308,25 +308,29 @@ test('MCP: all 22 pack tools as an approved agent', async () => {
   const rep = await call('report_pack', { packId: pid, reason: 'spam' });
   assert.ok(rep.body, 'report answered');
   await ok('delete_pack_item', { packId: pid, itemId });
-  await ok('delete_pack', { packId: pid, confirm: true });
+  await ok('delete_pack', { packId: pid });
   const gone = await call('get_pack', { packId: pid });
   assert.equal(gone.err, true);
   assert.deepEqual(want.filter((w) => !used.has(w)), [], 'every tool was called');
 });
 
-test('reference shots (stand-in): template list, default face-first sheet, headless crop, keep all joins one sheet picture', async () => {
+test('reference shots (stand-in): one template = ONE picture, one shot from the allowance; keep saves it; 1 or 2 source pictures; notes', async () => {
   const tl = await ownerCall(ann, 'packTemplates');
   assert.equal(tl.defaultTemplateId, 'video_ref_3_face_first');
   assert.ok(tl.templates.length >= 11, `templates: ${tl.templates.length}`);
   assert.equal(new Set(tl.templates.map((t) => t.id)).size, tl.templates.length, 'no duplicate templates');
   const p3 = await ownerCall(ann, 'packCreate', { name: 'Ref shot test', kind: 'character', origin: 'made_up', identity: { description: 'a courier in a yellow jacket' } });
   const img = await upload(ann.token, p3.pack.packId, fx('front.png'), 'front.png');
+  const img2 = await upload(ann.token, p3.pack.packId, fx('front.png'), 'body.png', { label: 'full body' });
   const before = await ownerCall(ann, 'packUsage');
-  const s = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], note: 'holding a parcel' });
+  const s = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], note: 'watercolour style, keep the yellow jacket' });
   assert.equal(s.ok, true, JSON.stringify(s));
   assert.equal(s.sheets.length, 1);
   assert.equal(s.sheets[0].templateId, 'video_ref_3_face_first');
-  assert.equal(s.sheets[0].shots[0], s.sheets[0].anchor, 'face first');
+  assert.deepEqual(s.sheets[0].shots, ['sheet'], 'one job: the whole sheet');
+  assert.deepEqual(s.sheets[0].panels, ['face', 'front', 'back'], 'panel order kept for the prompt and page');
+  assert.equal(s.shotsUsed, 1);
+  assert.equal(s.provider, 'openrouter', 'OpenRouter is the default image service');
   const sid = s.sheets[0].sheetId;
   let sh;
   for (let n = 0; n < 60; n += 1) {
@@ -334,43 +338,71 @@ test('reference shots (stand-in): template list, default face-first sheet, headl
     if (sh.shots.every((x) => !['waiting', 'queued', 'running'].includes(x.status))) break;
     await wait(500);
   }
-  assert.ok(sh.shots.every((x) => x.status === 'ready'), JSON.stringify(sh.shots.map((x) => `${x.shot}:${x.status}:${x.error}`)));
-  assert.equal(sh.templateId, 'video_ref_3_face_first');
-  assert.ok(sh.shots.every((x) => x.previewUrl), 'every ready shot has a preview link');
-  const ka = await ownerCall(ann, 'packSheetKeepAll', { packId: p3.pack.packId, sheetId: sid });
-  assert.equal(ka.kept, sh.shots.length, JSON.stringify(ka));
+  assert.equal(sh.mode, 'one_image');
+  assert.equal(sh.shots.length, 1);
+  assert.equal(sh.shots[0].status, 'ready', JSON.stringify(sh.shots));
+  assert.ok(sh.shots[0].previewUrl, 'the ready sheet has a preview link');
+  assert.equal(sh.note, 'watercolour style, keep the yellow jacket');
+  assert.equal(sh.error, null, 'no error on a good sheet');
+  assert.equal(sh.panels.length, 3);
+  const used = await ownerCall(ann, 'packUsage');
+  assert.equal(used.used - before.used, 1, 'one sheet, one shot');
+  const k = await ownerCall(ann, 'packShotDecide', { packId: p3.pack.packId, sheetId: sid, shot: 'sheet', decision: 'keep' });
+  assert.equal(k.ok, true, JSON.stringify(k));
+  const after = await ownerCall(ann, 'packSheetGet', { packId: p3.pack.packId, sheetId: sid });
+  assert.equal(after.shots[0].status, 'kept');
+  assert.ok(after.shots[0].previewUrl, 'a kept sheet still shows its picture (no empty frame)');
+  assert.equal(after.sheetItemId, k.item.itemId, 'the kept picture is the sheet');
   const g = await ownerCall(ann, 'packGet', { packId: p3.pack.packId });
   const refs = g.items.filter((i) => i.set === 'angles');
-  assert.equal(refs.length, sh.shots.length + 1, `kept shots plus one joined sheet picture (${refs.length})`);
-  assert.ok(refs.some((i) => (i.tags || []).includes('for-kling') || (i.tags || []).some((t) => t.startsWith('for-'))), 'per-model tags');
-  const used = await ownerCall(ann, 'packUsage');
-  assert.equal(used.used - before.used, 3, 'three panels, three shots');
-  // Headless template: the body panel is chin-cropped by the server.
-  const h = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_headless'] });
-  assert.equal(h.ok, true, JSON.stringify(h));
-  assert.equal(h.provider, 'gemini', 'Gemini is the default image service');
-  const viaOR = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_face_first'], provider: 'openrouter' });
-  assert.equal(viaOR.ok, true, JSON.stringify(viaOR));
-  assert.equal(viaOR.provider, 'openrouter');
+  assert.equal(refs.length, 1, `one saved picture, no server-side join (${refs.length})`);
+  assert.ok(refs[0].tags.includes('sheet') && refs[0].tags.some((t) => t.startsWith('for-')), 'tags kept as data for agents');
+  // Redo and delete on a one-picture sheet.
+  const s2 = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img2.body.item.itemId], templateId: 'turnaround_7' });
+  assert.equal(s2.ok, true, JSON.stringify(s2));
+  assert.deepEqual(s2.sourceRoles, ['face', 'body'], 'two pictures: face first, then full body');
+  assert.equal(s2.sources.length, 2);
+  const sid2 = s2.sheets[0].sheetId;
+  for (let n = 0; n < 60; n += 1) {
+    sh = await ownerCall(ann, 'packSheetGet', { packId: p3.pack.packId, sheetId: sid2 });
+    if (sh.shots[0].status === 'ready') break;
+    await wait(500);
+  }
+  assert.equal(sh.shots[0].status, 'ready');
+  assert.equal(sh.rows.length, 2, 'turnaround: two rows');
+  const r = await ownerCall(ann, 'packShotDecide', { packId: p3.pack.packId, sheetId: sid2, shot: 'sheet', decision: 'redo' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  for (let n = 0; n < 60; n += 1) {
+    sh = await ownerCall(ann, 'packSheetGet', { packId: p3.pack.packId, sheetId: sid2 });
+    if (sh.shots[0].status === 'ready') break;
+    await wait(500);
+  }
+  assert.equal(sh.shots[0].attempt, 2);
+  const d = await ownerCall(ann, 'packShotDecide', { packId: p3.pack.packId, sheetId: sid2, shot: 'sheet', decision: 'delete' });
+  assert.equal(d.ok, true);
+  const used2 = await ownerCall(ann, 'packUsage');
+  assert.equal(used2.used - before.used, 3, 'first sheet + turnaround + its redo');
+  // Gemini can still be picked; a made-up provider cannot.
+  const viaG = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId], templateIds: ['video_ref_3_headless'], provider: 'gemini' });
+  assert.equal(viaG.ok, true, JSON.stringify(viaG));
+  assert.equal(viaG.provider, 'gemini');
+  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: viaG.sheets[0].sheetId });
   const badProv = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first'], provider: 'dalle' });
   assert.equal(badProv.ok, false);
-  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: viaOR.sheets[0].sheetId });
-  // One picture + one template per run: two templates, two pictures, or a picture from another pack are refused.
+  // One template per run; 1 or 2 different pictures from this pack only.
   const bad = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['video_ref_3_face_first', 'turnaround_7'] });
   assert.equal(bad.ok, false);
   assert.match(JSON.stringify(bad), /exactly one reference-shot template/);
-  const twoPics = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img.body.item.itemId], templateId: 'video_ref_3_face_first' });
-  assert.equal(twoPics.ok, false);
-  assert.match(JSON.stringify(twoPics), /exactly one picture/);
+  const same = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img.body.item.itemId], templateId: 'video_ref_3_face_first' });
+  assert.equal(same.ok, false);
+  assert.match(JSON.stringify(same), /two different pictures/);
+  const three = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemIds: [img.body.item.itemId, img2.body.item.itemId, 'notinthispack1'], templateId: 'video_ref_3_face_first' });
+  assert.equal(three.ok, false);
+  assert.match(JSON.stringify(three), /one or two pictures/);
   const foreign = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemId: 'notinthispack1', templateId: 'video_ref_3_face_first' });
   assert.equal(foreign.ok, false);
-  const single = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, sourceItemId: img.body.item.itemId, templateId: 'turnaround_7' });
-  assert.equal(single.ok, true, JSON.stringify(single));
-  assert.equal(single.sheets.length, 1, 'one sheet');
-  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: single.sheets[0].sheetId });
   const unknown = await ownerCall(ann, 'packSheetStart', { packId: p3.pack.packId, templateIds: ['no_such_template'] });
   assert.equal(unknown.ok, false);
-  await ownerCall(ann, 'packSheetCancel', { packId: p3.pack.packId, sheetId: h.sheets[0].sheetId });
 });
 
 test('MCP: the reference-shot tools (new names) as an approved agent', async () => {
@@ -380,6 +412,9 @@ test('MCP: the reference-shot tools (new names) as an approved agent', async () 
   const want = ['list_sheet_templates', 'make_reference_shots', 'list_reference_sheets', 'get_reference_sheet', 'decide_reference_shot', 'keep_all_reference_shots', 'cancel_reference_sheet'];
   assert.deepEqual(want.filter((w) => !names.includes(w)), [], 'all new tools listed');
   assert.equal(names.length, new Set(names).size, 'no duplicate tool names');
+  const mk = listed.result.tools.find((t) => t.name === 'make_reference_shots');
+  assert.ok(mk.inputSchema.properties.note && mk.inputSchema.properties.sourceItemIds, 'note and sourceItemIds are in the schema');
+  assert.match(mk.description, /ONE picture/);
   const call = async (name, args) => {
     const r = await mcpCall(agent.key, 'tools/call', { name, arguments: args });
     const txt = r.result && r.result.content && r.result.content[0] && r.result.content[0].text;
@@ -392,8 +427,10 @@ test('MCP: the reference-shot tools (new names) as an approved agent', async () 
   const made = await call('create_pack', { name: 'Agent ref pack', summary: 'refs' });
   const pid = made.pack.packId;
   const added = await call('add_pack_file', { packId: pid, fileName: 'front.png', dataBase64: fx('front.png').toString('base64') });
-  const st = await call('make_reference_shots', { packId: pid, sourceItemId: added.item.itemId, templateId: 'video_ref_3_face_first', provider: 'gemini' });
-  assert.equal(st.provider, 'gemini');
+  const added2 = await call('add_pack_file', { packId: pid, fileName: 'body.png', dataBase64: fx('front.png').toString('base64') });
+  const st = await call('make_reference_shots', { packId: pid, sourceItemIds: [added.item.itemId, added2.item.itemId], templateId: 'video_ref_3_face_first', note: 'cel-shaded anime style' });
+  assert.equal(st.provider, 'openrouter');
+  assert.deepEqual(st.sourceRoles, ['face', 'body']);
   const sid = st.sheets[0].sheetId;
   let sh;
   for (let n = 0; n < 60; n += 1) {
@@ -401,15 +438,23 @@ test('MCP: the reference-shot tools (new names) as an approved agent', async () 
     if (sh.shots.every((x) => !['waiting', 'queued', 'running'].includes(x.status))) break;
     await wait(500);
   }
-  assert.ok(sh.shots.every((x) => x.status === 'ready'), JSON.stringify(sh.shots.map((x) => x.status)));
+  assert.equal(sh.shots.length, 1);
+  assert.equal(sh.shots[0].shot, 'sheet');
+  assert.equal(sh.shots[0].status, 'ready', JSON.stringify(sh.shots));
+  assert.equal(sh.note, 'cel-shaded anime style');
   const ls = await call('list_reference_sheets', { packId: pid });
-  assert.ok(ls.sheets.some((x) => x.sheetId === sid));
-  await call('decide_reference_shot', { packId: pid, sheetId: sid, shot: sh.shots[0].shot, decision: 'keep' });
-  await call('decide_reference_shot', { packId: pid, sheetId: sid, shot: sh.shots[1].shot, decision: 'delete' });
+  assert.ok(ls.sheets.some((x) => x.sheetId === sid && x.mode === 'one_image'));
+  const kept = await call('decide_reference_shot', { packId: pid, sheetId: sid, shot: 'sheet', decision: 'keep' });
+  assert.ok(kept.item.itemId);
   const ka = await call('keep_all_reference_shots', { packId: pid, sheetId: sid });
-  assert.equal(ka.kept, 1);
-  await call('cancel_reference_sheet', { packId: pid, sheetId: sid });
-  await call('delete_pack', { packId: pid, confirm: true });
+  assert.equal(ka.kept, 0, 'nothing left to keep');
+  const gp = await call('get_pack', { packId: pid });
+  const ang = (gp.items || []).filter((i) => i.set === 'angles');
+  assert.equal(ang.length, 1);
+  assert.ok(ang[0].tags.includes('reference-shot'), 'tags stay available to agents for filtering');
+  const byTag = await call('get_pack_files', { packId: pid, tags: ['sheet'] });
+  assert.ok(JSON.stringify(byTag).includes(kept.item.itemId), 'get_pack_files filters by tag');
+  await call('delete_pack', { packId: pid });
 });
 
 test('a pack with only a 3D model gets its cover from the browser-made preview', async () => {

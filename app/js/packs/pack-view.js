@@ -4,7 +4,7 @@
 import { esc, copyText } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
 import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=2';
-import { itemTile, setTabs, previewItem } from './items-ui.js?v=2';
+import { itemTile, setTabs, previewItem } from './items-ui.js?v=3';
 
 export async function render({ view, user, route }) {
   const key = new URLSearchParams(location.search).get('key') || '';

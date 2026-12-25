@@ -134,10 +134,13 @@ function promptFor(pack, shot) {
 async function pickSources(pack, items, sourceItemIds) {
   if (sourceItemIds !== undefined && sourceItemIds !== null && sourceItemIds !== '') {
     const ids = Array.isArray(sourceItemIds) ? sourceItemIds : [sourceItemIds];
-    if (ids.length !== 1) S.bad('sourceItemId', 'pick exactly one picture from this pack. Each run makes one template from one picture.');
-    const it = items.find((i) => i.id === S.validItemId(ids[0], 'sourceItemId'));
-    if (!it || it.family !== 'image') S.bad('sourceItemId', `${String(ids[0]).slice(0, 40)} is not a picture in this pack. Get picture ids with list_pack_items.`);
-    return [it];
+    if (ids.length < 1 || ids.length > 2) S.bad('sourceItemIds', 'pick one or two pictures from this pack (best: a face picture first, then a full-body picture).');
+    if (new Set(ids.map(String)).size !== ids.length) S.bad('sourceItemIds', 'pick two different pictures.');
+    return ids.map((raw) => {
+      const it = items.find((i) => i.id === S.validItemId(raw, 'sourceItemId'));
+      if (!it || it.family !== 'image') S.bad('sourceItemId', `${String(raw).slice(0, 40)} is not a picture in this pack. Get picture ids with get_pack.`);
+      return it;
+    });
   }
   const uploads = items.filter((i) => i.family === 'image' && i.set === 'images');
   const cover = items.find((i) => i.id === pack.coverItemId && i.family === 'image') || uploads[0] || items.find((i) => i.family === 'image' && i.set !== 'angles');
@@ -148,7 +151,7 @@ async function pickSources(pack, items, sourceItemIds) {
 async function templateList(ids) {
   const list = ids === undefined || ids === null || (Array.isArray(ids) && !ids.length) ? [T.defaultId()] : Array.isArray(ids) ? ids : [ids];
   const uniq = [...new Set(list.map(String))];
-  if (uniq.length !== 1) S.bad('templateId', 'pick exactly one reference-shot template. Each run makes one template from one picture.');
+  if (uniq.length !== 1) S.bad('templateId', 'pick exactly one reference-shot template. Each run makes one sheet.');
   const out = [];
   for (const id of uniq) {
     const t = await T.get(id);
@@ -157,6 +160,14 @@ async function templateList(ids) {
     out.push(t);
   }
   return out;
+}
+
+// One image per sheet (Dec 24): the whole sheet is one job, one model call and one shot from the allowance.
+// shots has a single entry, 'sheet'; panelOrder keeps the panels' display order for the prompt and the page.
+function sheetPlan(t, order) {
+  const panels = T.ordered(t, order);
+  const rows = X.rowsFor(t.layout.grid, panels.map((q) => q.id), (id) => (t.panels.find((q) => q.id === id) || {}).section);
+  return { panels, rows, anchor: null, shots: { sheet: { status: 'queued', attempt: 1, error: '', n: 0 } } };
 }
 
 function panelState(t, order) {
@@ -179,6 +190,8 @@ async function start(who, input = {}) {
   const sources = await pickSources(pack, items, input.sourceItemId !== undefined ? input.sourceItemId : input.sourceItemIds);
   const quality = input.quality === undefined ? settings.packsGenQuality() : ['medium', 'high'].includes(input.quality) ? input.quality : S.bad('quality', "must be 'medium' or 'high'.");
   const note = S.text('note', input.note, LIMITS.noteMax);
+  // Two pictures: the first is the face reference, the second the full-body one (the page and the guide say so).
+  const sourceRoles = sources.length === 2 ? ['face', 'body'] : ['any'];
   const { db, FieldValue } = admin();
   const day = today();
   const key = payer(who);
@@ -195,8 +208,8 @@ async function start(who, input = {}) {
     if (input.order !== undefined && input.order !== null && templates.length !== 1) S.bad('order', 'an order option works with one template at a time.');
     plans = templates.map((t) => {
       if (input.order && !t.orderOptions[input.order]) S.bad('order', `${t.name} has no order called ${String(input.order).slice(0, 30)}. It has: ${Object.keys(t.orderOptions).join(', ') || 'none'}.`);
-      const st = panelState(t, input.order || null);
-      return { t, ...st, count: st.panels.length, model: t.model || baseModel };
+      const st = sheetPlan(t, input.order || null);
+      return { t, ...st, count: 1, model: t.model || baseModel };
     });
   }
   const total = plans.reduce((n, x) => n + x.count, 0);
@@ -216,17 +229,22 @@ async function start(who, input = {}) {
       status: 'running', quality, sources: sources.map((s) => s.id), shots: plan.shots, payer: key, day, standIn, runId,
       model: standIn ? 'stand-in' : plan.model, provider, note: note || '', createdBy: M.whoKey(who), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
     };
-    if (!plan.legacy) Object.assign(doc, { templateId: plan.t.id, templateVersion: plan.t.version, templateName: plan.t.name, template: plan.t, order: input.order || null, anchor: plan.anchor, panelOrder: plan.panels.map((q) => q.id) });
+    if (!plan.legacy) {
+      Object.assign(doc, {
+        mode: 'one_image', templateId: plan.t.id, templateVersion: plan.t.version, templateName: plan.t.name, template: plan.t, order: input.order || null, anchor: null,
+        panelOrder: plan.panels.map((q) => q.id), rows: plan.rows.map((r) => r.join(',')), sourceRoles,
+      });
+    }
     b.set(S.sheetRef(pack.id, sheetId), doc);
     for (const [shot, st] of Object.entries(plan.shots)) {
       if (st.status === 'queued') b.set(db.collection(COL.jobs).doc(`${sheetId}_${shot}_1`), { packId: pack.id, sheetId, shot, attempt: 1, status: 'queued', createdAt: FieldValue.serverTimestamp() });
     }
-    out.push(plan.legacy ? { sheetId, shots: Object.keys(plan.shots) } : { sheetId, templateId: plan.t.id, name: plan.t.name, shots: plan.panels.map((q) => q.id), anchor: plan.anchor });
+    out.push(plan.legacy ? { sheetId, shots: Object.keys(plan.shots) } : { sheetId, templateId: plan.t.id, name: plan.t.name, shots: ['sheet'], panels: plan.panels.map((q) => q.id) });
   }
   await b.commit();
   const res = {
-    runId, packId: pack.id, sheets: out, shotsUsed: total, quality, standIn, provider,
-    note: 'Shots are being made, about 20 to 60 seconds each; the face comes first, then the rest. Check with get_reference_sheet, then keep, redo or delete each one.',
+    runId, packId: pack.id, sheets: out, shotsUsed: total, quality, standIn, provider, sources: sources.map((x) => x.id), sourceRoles,
+    note: legacy ? 'Shots are being made. Check with get_reference_sheet, then keep, redo or delete each one.' : 'The whole sheet is being made as one picture, usually in 15 to 40 seconds. Check with get_reference_sheet (shot "sheet"), then keep, redo or delete it.',
     usage: await usage(who),
   };
   if (legacy) Object.assign(res, { sheetId: out[0].sheetId, shots: out[0].shots });
@@ -240,16 +258,25 @@ function candLink(pack, sheetId, shot, st, who) {
   return F.linkUrl(token);
 }
 
+// A kept shot points at its saved item, so the review page can show it instead of an empty frame.
+function keptLink(pack, st, who) {
+  try {
+    const { token } = F.signLink({ packId: pack.id, itemId: st.itemId, version: st.itemVersion || 1, shareId: who.shareId, minutes: 60 });
+    return F.linkUrl(token);
+  } catch (e) { return null; }
+}
+
 function sheetView(pack, id, d, who) {
   const t = d.template || null;
-  const meta = (shot) => (t ? t.panels.find((q) => q.id === shot) : null);
+  const one = d.mode === 'one_image';
+  const meta = (shot) => (one && t && shot === 'sheet' ? { label: `${t.name} (whole sheet)`, view: null, framing: null } : t ? t.panels.find((q) => q.id === shot) : null);
   const shots = Object.entries(d.shots || {}).map(([shot, st]) => {
     const q = meta(shot);
     return {
       shot, label: q ? q.label : shot.replace(/^expr_/, '').replace(/_/g, ' '), view: q ? q.view : null, framing: q ? q.framing : null, crop: q && q.crop ? q.crop : undefined,
       anchor: d.anchor === shot || undefined, status: st.status, attempt: st.attempt, error: st.error || '', errorCode: st.errorCode || null, provider: st.provider || null,
       score: Number.isFinite(st.score) ? st.score : null, problem: st.problem || '', flagged: st.flagged === true, retried: st.retried === true,
-      itemId: st.itemId || null, previewUrl: st.status === 'ready' ? candLink(pack, id, shot, st, who) : null, n: st.n,
+      itemId: st.itemId || null, previewUrl: st.status === 'ready' ? candLink(pack, id, shot, st, who) : st.status === 'kept' && st.itemId && st.itemVersion ? keptLink(pack, st, who) : null, n: st.n,
     };
   });
   if (d.panelOrder) shots.sort((a, b) => d.panelOrder.indexOf(a.shot) - d.panelOrder.indexOf(b.shot));
@@ -262,6 +289,11 @@ function sheetView(pack, id, d, who) {
     sheetId: id, packId: pack.id, runId: d.runId || id, status: d.status, quality: d.quality, provider: d.provider || 'openrouter', standIn: d.standIn === true, sources: d.sources || [],
     templateId: d.templateId || null, templateName: d.templateName || (d.templateId ? d.templateId : 'Angle sheet (old)'), order: d.order || null,
     suits: t ? t.suits : [], background: t ? t.layout.background : null, sheetItemId: d.sheetItemId || null, note: d.note || '', shots,
+    mode: one ? 'one_image' : 'panels', sourceRoles: d.sourceRoles || null, aspect: d.aspect || null,
+    createdAt: S.iso(d.createdAt), updatedAt: S.iso(d.updatedAt),
+    panels: t && d.panelOrder ? d.panelOrder.map((pid) => { const q = t.panels.find((x) => x.id === pid) || {}; return { id: pid, label: q.label || pid }; }) : [],
+    rows: Array.isArray(d.rows) ? d.rows.map((r) => String(r).split(',')) : null,
+    error: d.lastError && d.status !== 'running' && Object.values(d.shots || {}).some((x) => x.status === 'failed') ? { code: d.lastError.code || null, message: d.lastError.message || '' } : null,
   };
 }
 
@@ -270,7 +302,14 @@ async function get(who, { packId, sheetId }) {
   const { pack } = await S.mustAccess(packId, who, 'edit');
   const s = await S.sheetRef(pack.id, S.validSheetId(sheetId)).get();
   if (!s.exists) fail(404, 'No reference sheet with that id on this pack.', { code: 'NOT_FOUND' });
-  return sheetView(pack, s.id, s.data(), who);
+  const d = s.data();
+  // Kept shots: link the saved item (its current version), or say it was deleted from the pack.
+  for (const st of Object.values(d.shots || {})) {
+    if (st.status !== 'kept' || !st.itemId) continue;
+    const it = await S.loadItem(pack.id, st.itemId).catch(() => null);
+    if (it) st.itemVersion = it.version || 1; else st.itemId = null;
+  }
+  return sheetView(pack, s.id, d, who);
 }
 
 async function listSheets(who, { packId }) {
@@ -281,7 +320,7 @@ async function listSheets(who, { packId }) {
     packId: pack.id,
     sheets: snap.docs.map((d) => ({
       sheetId: d.id, runId: d.get('runId') || d.id, status: d.get('status'), quality: d.get('quality'), standIn: d.get('standIn') === true,
-      templateId: d.get('templateId') || null, templateName: d.get('templateName') || 'Angle sheet (old)', sheetItemId: d.get('sheetItemId') || null,
+      templateId: d.get('templateId') || null, templateName: d.get('templateName') || 'Angle sheet (old)', sheetItemId: d.get('sheetItemId') || null, mode: d.get('mode') === 'one_image' ? 'one_image' : 'panels',
       shots: Object.entries(d.get('shots') || {}).map(([shot, st]) => ({ shot, status: st.status, flagged: st.flagged === true })),
       createdAt: S.iso(d.get('createdAt')),
     })),
@@ -329,7 +368,7 @@ async function settle(packId, sheetId) {
   const status = d.status === 'cancelled' ? 'cancelled' : open ? 'running' : 'done';
   const patch = {};
   if (status !== d.status) patch.status = status;
-  if (!open && d.templateId && !d.sheetItemId) {
+  if (!open && d.templateId && !d.sheetItemId && d.mode !== 'one_image') {
     const packSnap = await S.packRef(packId).get();
     const id = packSnap.exists ? await buildCombined({ id: packId, ...packSnap.data() }, sheetId, d).catch((e) => { console.warn('[packs] combined sheet failed', e.message); return null; }) : null;
     if (id) patch.sheetItemId = id;
@@ -361,6 +400,14 @@ function itemFor(pack, d, shot, st) {
     const label = shot.startsWith('expr_') ? `${shot.slice(5)} expression` : shot.replace(/_/g, ' ');
     return { label: `${pack.name}: ${label}`, tags: ['angle', 'reference-shot', shot.replace(/_/g, '-'), ...(d.standIn ? ['stand-in'] : [])], refShot: null };
   }
+  if (d.mode === 'one_image' && shot === 'sheet') {
+    const tags = ['reference-shot', 'sheet', t.id.replace(/_/g, '-'), ...t.suits.map((m) => `for-${m}`), ...(d.standIn ? ['stand-in'] : [])];
+    return {
+      label: `${pack.name}: ${t.name}`,
+      tags: [...new Set(tags)].slice(0, LIMITS.itemTags),
+      refShot: { templateId: t.id, panel: 'sheet', view: '', framing: '', suits: t.suits, combined: true, panels: d.panelOrder || [], oneImage: true },
+    };
+  }
   const q = t.panels.find((x) => x.id === shot) || { id: shot, label: shot, view: '', framing: '', tags: [] };
   const tags = ['reference-shot', t.id.replace(/_/g, '-'), q.view.replace(/_/g, '-'), q.framing.replace(/_/g, '-'), ...q.tags, ...(q.crop ? ['headless'] : []), ...t.suits.map((m) => `for-${m}`), ...(d.standIn ? ['stand-in'] : []), ...(st.flagged ? ['check-flagged'] : [])];
   return {
@@ -388,12 +435,17 @@ async function decide(who, { packId, sheetId, shot, decision }) {
     if (st.status !== 'ready') fail(409, `This shot is ${st.status}, so there is nothing to keep yet.`, { code: 'NOT_READY' });
     const buf = await F.readFile(st.candidatePath);
     const meta = itemFor(pack, d, shot, st);
-    const out = await I.add(who, pack.id, buf, `${shot}.png`, {
+    const one = d.mode === 'one_image' && shot === 'sheet';
+    const out = await I.add(who, pack.id, buf, one ? `${d.templateId}-sheet.png` : `${shot}.png`, {
       set: 'angles', label: meta.label.slice(0, LIMITS.label), tags: meta.tags, source: d.standIn ? 'standin' : 'generated', shot, sheetId: s.id, refShot: meta.refShot, parentItemId: (d.sources || [])[0],
-      notes: d.standIn ? 'Stand-in shot made in the test preview (no image model was called).' : `Made by AI (${st.provider || 'the image model'}) from this pack's own pictures${d.templateName ? `, ${d.templateName}` : ''}.${st.flagged ? ` The check flagged it: ${st.problem || 'low score'}.` : ''}`,
+      notes: d.standIn ? 'Stand-in shot made in the test preview (no image model was called).' : one
+        ? `Made by AI (${st.provider || 'the image model'}) in one picture from this pack's own pictures: ${d.templateName}, panels left to right, top to bottom: ${(d.panelOrder || []).join(', ')}. No text is drawn on it.`
+        : `Made by AI (${st.provider || 'the image model'}) from this pack's own pictures${d.templateName ? `, ${d.templateName}` : ''}.${st.flagged ? ` The check flagged it: ${st.problem || 'low score'}.` : ''}`,
     });
     await F.removeFile(st.candidatePath);
-    await ref.update({ [`shots.${shot}.status`]: 'kept', [`shots.${shot}.itemId`]: out.item.itemId, [`shots.${shot}.candidatePath`]: null, updatedAt: FieldValue.serverTimestamp() });
+    const kp = { [`shots.${shot}.status`]: 'kept', [`shots.${shot}.itemId`]: out.item.itemId, [`shots.${shot}.candidatePath`]: null, updatedAt: FieldValue.serverTimestamp() };
+    if (one) kp.sheetItemId = out.item.itemId;
+    await ref.update(kp);
     await settle(pack.id, s.id);
     return { shot, status: 'kept', item: out.item };
   }
@@ -410,7 +462,7 @@ async function decide(who, { packId, sheetId, shot, decision }) {
   genOn();
   if (!['ready', 'failed', 'discarded'].includes(st.status)) fail(409, `This shot is ${st.status}. Wait for it to finish before making it again.`, { code: 'NOT_READY' });
   if (d.status === 'cancelled') fail(409, 'This sheet was cancelled. Start a new one instead.', { code: 'CANCELLED' });
-  if ((st.attempt || 1) >= 6) fail(429, 'This shot has been made 6 times. Start a new sheet if you still want a different one.', { code: 'TOO_MANY_TRIES' });
+  if ((st.attempt || 1) >= 6) fail(429, d.mode === 'one_image' ? 'This sheet has been made 6 times. Start a new one if you still want a different one.' : 'This shot has been made 6 times. Start a new sheet if you still want a different one.', { code: 'TOO_MANY_TRIES' });
   await reserve(d.payer || payer(who), 1, d.quality, s.id, d.model);
   const attempt = (st.attempt || 1) + 1;
   if (st.candidatePath) await F.removeFile(st.candidatePath);
@@ -497,6 +549,29 @@ async function makePanel(pack, d, shot, refs, hasAnchor, attempt) {
   return best;
 }
 
+// Makes a whole sheet in ONE model call (Dec 24). refs: the pack pictures, in sourceRoles order.
+async function makeSheet(pack, d, refs, attempt) {
+  const t = d.template;
+  const rows = Array.isArray(d.rows) && d.rows.length ? d.rows.map((r) => String(r).split(',')) : [d.panelOrder || t.panels.map((q) => q.id)];
+  if (useStandIn()) {
+    // Tests only: the stand-in panels drawn onto one picture, so the page and the flow can be checked with no model.
+    const panels = [];
+    for (const pid of rows.flat()) {
+      const q = t.panels.find((x) => x.id === pid);
+      let buf = standin.drawPanel(q, attempt * 7);
+      if (q.crop === 'no_head') buf = await X.cropNoHead(buf, 0.26);
+      panels.push({ id: pid, buf, section: q.section });
+    }
+    const buf = await X.composeSheet({ panels, grid: t.layout.grid, background: t.layout.background, panelAspect: t.layout.panelAspect, swatches: [] });
+    return { buf, provider: 'stand-in', aspect: P.sheetAspect(t, rows), usd: 0, prompt: '' };
+  }
+  const aspect = P.sheetAspect(t, rows);
+  const prompt = P.sheetPrompt(pack, t, { rows, refRoles: d.sourceRoles && d.sourceRoles.length === refs.length ? d.sourceRoles : refs.length === 2 ? ['face', 'body'] : ['any'], note: d.note });
+  // No hidden fallback: only the service the owner picked is called.
+  const out = await MODELS.makeImage(prompt, refs, { model: d.model, fallback: null, quality: d.quality, aspect, provider: d.provider || 'openrouter' });
+  return { buf: await toPng(out.buf), provider: out.provider, aspect, usd: out.usd, prompt };
+}
+
 // Runs one job (called by the packsWorker trigger). Safe to run twice: only a queued job is taken.
 async function runJob(jobId) {
   const { db, FieldValue } = admin();
@@ -534,17 +609,21 @@ async function runJob(jobId) {
       if (!path && a.itemId) { const it = await S.loadItem(pack.id, a.itemId); path = it ? it.path : null; }
       if (path) { refs.push({ buf: await F.readFile(path), mime: 'image/png' }); hasAnchor = true; }
     }
-    const made = await makePanel(pack, sheet, job.shot, refs, hasAnchor, job.attempt);
+    const one = sheet.mode === 'one_image' && job.shot === 'sheet';
+    const made = one ? await makeSheet(pack, sheet, refs, job.attempt) : await makePanel(pack, sheet, job.shot, refs, hasAnchor, job.attempt);
     const kind = F.sniff(made.buf, 'shot.png');
     if (!kind || kind.family !== 'image') throw new Error('the model returned something that is not a picture');
     const path = F.filePath(pack.id, `_sheets/${job.sheetId}`, `${job.shot}-${job.attempt}.${kind.ext}`);
     await F.saveFile(path, made.buf, kind.mime);
     // The sheet may have been cancelled while the shot was being made: keep the finished shot for review anyway.
     await sheetRef.update({
-      [`shots.${job.shot}`]: { status: 'ready', attempt: job.attempt, candidatePath: path, provider: made.provider, error: '', score: made.score, problem: made.problem, flagged: made.flagged, retried: made.retried, n: st.n === undefined ? null : st.n },
+      [`shots.${job.shot}`]: one
+        ? { status: 'ready', attempt: job.attempt, candidatePath: path, provider: made.provider, error: '', score: null, problem: '', flagged: false, retried: false, n: 0, usd: Number.isFinite(made.usd) ? made.usd : null }
+        : { status: 'ready', attempt: job.attempt, candidatePath: path, provider: made.provider, error: '', score: made.score, problem: made.problem, flagged: made.flagged, retried: made.retried, n: st.n === undefined ? null : st.n },
+      ...(one ? { aspect: made.aspect, lastError: null } : {}),
       updatedAt: FieldValue.serverTimestamp(),
     });
-    await jobRef.update({ status: 'done', provider: made.provider, score: made.score, doneAt: FieldValue.serverTimestamp() });
+    await jobRef.update({ status: 'done', provider: made.provider, score: made.score === undefined ? null : made.score, usd: Number.isFinite(made.usd) ? made.usd : null, doneAt: FieldValue.serverTimestamp() });
     return { ok: true, provider: made.provider, score: made.score };
   } catch (e) {
     const msg = String(e.message || e).slice(0, 300);
@@ -575,7 +654,7 @@ async function runJob(jobId) {
 async function templates() {
   M.on();
   const list = await T.all();
-  return { templates: list.map(T.publicView), defaultTemplateId: T.defaultId(), note: 'Each panel counts as one of your 60 free shots a day. Pick one or several templates per run.' };
+  return { templates: list.map(T.publicView), defaultTemplateId: T.defaultId(), note: 'Each run makes one template as ONE picture (the whole sheet) and counts as one of your 60 free shots a day.' };
 }
 
-module.exports = { start, get, listSheets, decide, keepAll, cancel, usage, runJob, templates, promptFor, shotList, payer, release, settle, OPENROUTER_MODEL, OPENAI_MODEL };
+module.exports = { makeSheet, sheetPlan, start, get, listSheets, decide, keepAll, cancel, usage, runJob, templates, promptFor, shotList, payer, release, settle, OPENROUTER_MODEL, OPENAI_MODEL };

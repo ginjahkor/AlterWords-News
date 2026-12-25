@@ -58,8 +58,8 @@ async function start() {
     gallery: () => import('./gallery.js?v=2'),
     mine: () => import('./mine.js?v=2'),
     pack: () => import('./pack-view.js?v=2'),
-    edit: () => import('./editor.js?v=4'),
-    review: () => import('./review.js?v=3'),
+    edit: () => import('./editor.js?v=5'),
+    review: () => import('./review.js?v=4'),
     keys: () => import('./share-keys.js?v=2'),
   };
   const mod = await mods[r.page]();
