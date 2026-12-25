@@ -66,7 +66,7 @@ for (const dev of ['phone', 'desktop']) {
     check(`${tag} three short steps (style, pictures and notes, review)`, steps.length === 3 && /sheet style/i.test(steps[0]) && /pictures and notes/i.test(steps[1]) && /keep/i.test(steps[2]), steps.join(' | '));
     const hint = await p.innerText('#pkSrcHint').catch(() => '');
     check(`${tag} recommendation in plain words (up to 6, face first, then full body)`, /up to 6 pictures/.test(hint) && /face picture first/.test(hint) && /full-body/.test(hint), hint);
-    check(`${tag} no upload control in Reference shots`, !(await p.$('#pkGenPanel input[type=file], #pkGenPanel .pk-src-add')));
+    check(`${tag} no upload control in Reference shots`, !(await p.$('#pkGenPanel input[type=file], #pkGenPanel .pk-src-add, #pkDock input[type=file], #pkDock .pk-src-add')));
     // Chat-style composer: a rounded pill with + (attach), the notes box and a send button.
     const pill = await p.evaluate(() => {
       const c = document.querySelector('#pkComposer'); const t = document.querySelector('#pkNote');
@@ -75,7 +75,7 @@ for (const dev of ['phone', 'desktop']) {
       return { radius: parseFloat(getComputedStyle(c).borderTopLeftRadius), w: Math.round(r.width), vw: innerWidth, ph: t.placeholder, fs: parseFloat(getComputedStyle(t).fontSize), max: t.maxLength, attach: !!c.querySelector('#pkAttach svg'), send: !!c.querySelector('#pkSend svg') };
     });
     check(`${tag} notes box is a chat-style pill with + and send`, pill && pill.radius >= 20 && pill.attach && pill.send && pill.ph === 'Describe a style or add notes (optional)' && pill.max === 500 && pill.w <= pill.vw, JSON.stringify(pill));
-    check(`${tag} every field is at least 16px (no iPhone focus zoom)`, await p.$$eval('#pkGenPanel input, #pkGenPanel select, #pkGenPanel textarea', (els) => els.filter((e) => e.offsetParent).every((e) => parseFloat(getComputedStyle(e).fontSize) >= 16)), '');
+    check(`${tag} every field is at least 16px (no iPhone focus zoom)`, await p.$$eval('#pkGenPanel input, #pkGenPanel select, #pkGenPanel textarea, #pkDock input, #pkDock textarea', (els) => els.filter((e) => e.offsetParent).every((e) => parseFloat(getComputedStyle(e).fontSize) >= 16)), '');
     const natural = await p.evaluate(() => [...document.querySelectorAll('#pkGenPanel select')].map((s) => { const c = s.cloneNode(true); c.style.cssText = 'width:auto;min-width:0;position:absolute;visibility:hidden'; document.body.append(c); const w = c.getBoundingClientRect().width; c.remove(); return Math.round(w); }));
     check(`${tag} every dropdown fits the screen even at its natural width (longest option)`, natural.every((w) => w <= 360), natural.join(', '));
     // Nothing picked to start: no silent auto-pick.

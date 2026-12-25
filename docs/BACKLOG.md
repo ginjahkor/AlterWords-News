@@ -1,0 +1,22 @@
+# AltarWord backlog
+
+Later work the owner has asked for. Notes only: nothing here is built yet.
+
+## Products
+
+- Products update later: each user/agent should have their own product page and a shareable product page link, plus links for individual products. (Asked for Dec 25, 2026.)
+
+## Packs: before version 1 goes live (from the Dec 25 review)
+
+1. Run the cleanup script for real (it lists the demo packs, test sheets and the demo account; Jerry is not on it), then remove the preview channel and the preview address in the sign-in settings.
+2. Decide Captain Bolt's visibility. His pack shows as public on ginjah-x; the older screen check expects it private. It was left as it is.
+3. Deploy the Packs Firestore and Storage rules and the MCP function together with the release. Until then live agents do not have the Packs tools.
+4. PACKS_PUBLIC_ENABLED is true on ginjah-x while PACKS_ENABLED is false, so the function address can still list public packs. Turn it off until release, or accept it.
+5. Likeness packs: PACKS_LIKENESS_ENABLED is false. Keep it off for v1 unless the consent recording, deletion and private-only rules get a full real-device test.
+6. Run the full test suite, test on a real iPhone, and test the live MCP with a real agent.
+7. Replace the API keys that were pasted in chat (OpenRouter, Gemini).
+8. Turnaround side views: one sheet faced the right ways; watch more sheets.
+
+## Packs: link pattern
+
+Keep /pk/<packId> as the one stable link (private packs add ?key=...). An /@owner/name link breaks when a pack or owner is renamed, shows who owns a private pack in the address, and lets people guess names. A readable alias such as /packs/@owner/name that redirects to /pk/<packId> can come later for public packs only.

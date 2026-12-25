@@ -3,8 +3,8 @@
 // whole set, files by tag, or everything, and get signed links that last 60 minutes.
 import { esc, copyText } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=3';
-import { itemTile, setTabs, previewItem } from './items-ui.js?v=4';
+import { packsGet, packsPost, act, avatarHTML, worksWithHTML, ownerLine, toast } from './packs-api.js?v=4';
+import { itemTile, setTabs, previewItem } from './items-ui.js?v=5';
 
 export async function render({ view, user, route }) {
   const key = new URLSearchParams(location.search).get('key') || '';
@@ -49,13 +49,17 @@ export async function render({ view, user, route }) {
   const picked = new Set();
   view.innerHTML = `
     <a class="pk-back" href="${canEdit ? '/packs/mine' : '/packs'}" data-back="${canEdit ? '/packs/mine' : '/packs'}">${iconSVG('back', 16)} Back</a>
-    <section class="pk-head">
-      ${avatarHTML(pack, 'lg')}
-      <div>
-        <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey && !canEdit ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
-        <h1 class="pk-title">${esc(pack.name)}</h1>
+    <section class="pk-head pk-head-row">
+      <div class="pk-head-id">
+        ${avatarHTML(pack, 'lg')}
+        <div class="pk-head-name">
+          <div class="pk-card-top"><span class="pk-kind">Character pack</span>${pack.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '<span class="pk-badge">Public</span>'}${pack.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : ''}${usingKey && !canEdit ? `<span class="pk-badge">${iconSVG('key', 12)}Shared with you</span>` : ''}</div>
+          <h1 class="pk-title">${esc(pack.name)}</h1>
+          <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "asset" : "assets"}</span></div>
+        </div>
+      </div>
+      <div class="pk-head-more">
         <p class="pk-lead">${esc(pack.summary)}</p>
-        <div class="pk-row">${ownerLine(pack.owner)}<span class="pk-meter">· ${pack.itemCount} ${pack.itemCount === 1 ? "asset" : "assets"}</span></div>
         <div class="pk-tags">${(pack.tags || []).map((t) => `<a class="pk-tag" href="/packs?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>
         <div class="pk-row">
           ${canEdit ? `<a class="owner-btn owner-btn-primary" href="/packs/edit/${pack.packId}">Edit pack</a><a class="owner-btn" href="/packs/keys/${pack.packId}">${iconSVG('key', 16)} Share keys</a>` : ''}
@@ -64,7 +68,7 @@ export async function render({ view, user, route }) {
         </div>
       </div>
     </section>
-    ${rows.length ? `<h2 class="pk-h2">Identity</h2><dl class="pk-identity">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${rows.length ? `<details class="pk-id-fold" id="pkIdentity"><summary class="pk-h2 pk-id-sum">${iconSVG('profile', 18)} Identity <span class="pk-meter">${rows.length} ${rows.length === 1 ? 'detail' : 'details'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><dl class="pk-identity">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>` : ''}
     ${worksWithHTML()}
     <h2 class="pk-h2">${iconSVG('packs', 18)} References</h2>
     <div class="pk-tabs" id="pkSets"></div>
@@ -117,7 +121,15 @@ export async function render({ view, user, route }) {
       toast(err.message, true);
     }
   };
-  view.querySelector('#pkCopyLink').onclick = () => copyText(`${location.origin}/pk/${pack.packId}`, 'Pack link copied');
+  // The pack's stable link is /pk/<packId>. A private pack opened with a key copies the link with that key, so it
+  // opens for the next person too. The owner of a private pack copies the plain link: it opens for them, and
+  // Share keys makes the link with a key for anyone else (a key is shown only once, so it cannot be copied later).
+  view.querySelector('#pkCopyLink').onclick = () => {
+    const base = `${location.origin}/pk/${pack.packId}`;
+    if (usingKey) return copyText(`${base}?key=${encodeURIComponent(savedKey)}`, 'Link with its share key copied');
+    if (pack.visibility === 'private') return copyText(base, canEdit ? 'Link copied. It opens for you; for anyone else, make a link with a key in Share keys.' : 'Pack link copied');
+    return copyText(base, 'Pack link copied');
+  };
   const rep = view.querySelector('#pkReport');
   if (rep) rep.onclick = async () => {
     if (!user) return import('../owner/sign-in-modal.js?v=2').then((m) => m.openSignIn({ message: 'Sign in to report a pack.' }));

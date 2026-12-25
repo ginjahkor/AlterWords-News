@@ -273,3 +273,9 @@
   background: #b0122f;
   color: #fff;
 }
+
+/* iPhone zoom (Dec 25): Safari on iOS zooms the page into a text field under 16px when it is tapped. The dashboard
+   fields are 0.92rem (14.7px), so on iOS only they go to 16px. Desktop looks the same; pinch zoom stays on. */
+@supports (-webkit-touch-callout: none) {
+  .owner-field input, .owner-field select, .owner-field textarea { font-size: 16px; }
+}

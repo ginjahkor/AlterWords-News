@@ -1,7 +1,7 @@
 // /packs/mine and /packs/new: your packs and your agents' packs, with usage and the create form.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, cardHTML, skeletonCards, bytesText, toast, tagList } from './packs-api.js?v=3';
+import { act, cardHTML, skeletonCards, bytesText, toast, tagList, wireCardCopy } from './packs-api.js?v=4';
 
 export function signInFirst(view, next) {
   view.innerHTML = `<section class="pk-hero"><h1 class="pk-title">Sign in first</h1><p class="pk-lead">Packs you make are tied to your account.</p><button type="button" class="owner-btn owner-btn-primary" data-signin>Sign in</button></section>`;
@@ -54,7 +54,8 @@ export async function render({ view, user, route, status }) {
     const out = await act('packsMine');
     const u = out.usage || {};
     view.querySelector('#pkUsage').textContent = `${u.packs || 0} of ${u.packsMax || 100} packs · ${bytesText(u.bytes)} of ${bytesText(u.bytesMax)} · reference shots today: ${u.shots ? `${u.shots.used || 0} of ${u.shots.cap || 60}` : '0 of 60'}`;
-    view.querySelector('#pkGrid').innerHTML = out.packs.map((p) => cardHTML(p, { href: p.yourAccess === 'oversee' ? `/pk/${p.packId}` : `/packs/edit/${p.packId}` })).join('') || '<p class="owner-muted pk-empty">No packs yet. Make your first one above.</p>';
+    wireCardCopy(view.querySelector('#pkGrid'), () => out.packs);
+    view.querySelector('#pkGrid').innerHTML = out.packs.map((p) => cardHTML(p, { copy: true, href: p.yourAccess === 'oversee' ? `/pk/${p.packId}` : `/packs/edit/${p.packId}` })).join('') || '<p class="owner-muted pk-empty">No packs yet. Make your first one above.</p>';
   } catch (e) {
     view.querySelector('#pkGrid').innerHTML = `<p class="owner-muted pk-empty">${esc(e.message)}</p>`;
   }

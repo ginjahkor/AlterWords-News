@@ -38,7 +38,9 @@
   background-color: transparent;
   color: var(--x-text-primary);
   font-family: inherit;
-  font-size: 14px;
+  /* 16px, not 14px (Dec 25): iPhone Safari zooms the page into any text field under 16px when it is tapped.
+     Same rule as the Packs chat box. Pinch zoom stays on (no maximum-scale in the viewport tag). */
+  font-size: 16px;
   outline: none;
   transition: border-color 0.15s ease;
 }

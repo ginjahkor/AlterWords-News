@@ -348,3 +348,8 @@
     gap: 18px;
   }
 }
+
+/* iPhone zoom (Dec 25): the newsletter box is 13.5px, under the 16px that stops iOS Safari zooming into it. iOS only. */
+@supports (-webkit-touch-callout: none) {
+  .footer-newsletter-input { font-size: 16px; }
+}

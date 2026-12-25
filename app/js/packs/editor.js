@@ -4,10 +4,10 @@
 // time under the dashboard-style icon bar; Share keys is its own page with the same bar.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList, avatarHTML, AI_NOTE, packBarHTML, PACK_SECTIONS } from './packs-api.js?v=3';
+import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList, avatarHTML, AI_NOTE, packBarHTML, PACK_SECTIONS, copyPackLink } from './packs-api.js?v=4';
 import { wireIconBar, setActive } from '../shared/ui/icon-bar.js?v=1';
-import { itemTile, setTabs, previewItem, openDialog, closeDialog, model3dText } from './items-ui.js?v=4';
-import { signInFirst } from './mine.js?v=2';
+import { itemTile, setTabs, previewItem, openDialog, closeDialog, model3dText } from './items-ui.js?v=5';
+import { signInFirst } from './mine.js?v=3';
 import { tplSheet, modelList } from './refshots-ui.js?v=3';
 
 // Pictures per sheet (Dec 25): the server's LIMITS.sourcesMax. Nano Banana 2 takes up to 14; 6 keeps one call small.
@@ -59,6 +59,7 @@ function draw(ctx, data) {
         <h1 class="pk-title" id="pkTitle">${esc(pack.name)}</h1>
         <div class="pk-row">
           <a class="owner-btn" href="/pk/${pack.packId}">${iconSVG('eye', 16)} View page</a>
+          <button type="button" class="owner-btn" id="pkCopyLinkEd">${iconSVG('link', 16)} Copy link</button>
           <span class="pk-meter">${pack.itemCount} ${pack.itemCount === 1 ? 'asset' : 'assets'} · ${bytesText(pack.bytes)}</span>
         </div>
       </div>
@@ -139,21 +140,7 @@ function draw(ctx, data) {
       </div>
       <div class="pk-step" id="pkStep2">
         <h3 class="pk-step-h"><span class="pk-step-n">2</span> Add pictures and notes</h3>
-        <p class="pk-hint" id="pkSrcHint">Tap ${iconSVG('plus', 13)} to pick up to ${SRC_MAX} pictures from this pack's assets. Best: a clear face picture first, then a full-body one.</p>
-        <div class="pk-composer" id="pkComposer">
-          <div class="pk-chips-row" id="pkSrcChips" aria-live="polite"></div>
-          <div class="pk-composer-row">
-            <button type="button" class="pk-attach" id="pkAttach" aria-expanded="false" aria-controls="pkSrcPanel" aria-label="Pick pictures from this pack" title="Pick pictures from this pack">${iconSVG('plus', 20)}</button>
-            <label class="pk-sr" for="pkNote">Your notes (optional)</label>
-            <textarea class="pk-composer-in" id="pkNote" maxlength="500" rows="1" placeholder="Describe a style or add notes (optional)"></textarea>
-            <button type="button" class="pk-send" id="pkSend" aria-label="Make this sheet" title="Make this sheet">${iconSVG('send', 18)}</button>
-          </div>
-        </div>
-        <p class="pk-hint pk-note-hint"><span id="pkNoteLeft"></span></p>
-        <div class="pk-src-panel" id="pkSrcPanel" hidden>
-          <div class="pk-row pk-row-between"><b id="pkSrcPanelH">Pick pictures</b><button type="button" class="owner-btn" id="pkSrcDone">Done</button></div>
-          <div class="pk-src-grid" id="pkSrcGrid" role="group" aria-label="Pictures to use (up to ${SRC_MAX})"></div>
-        </div>
+        <p class="pk-hint" id="pkSrcHint">Tap ${iconSVG('plus', 13)} in the chat box at the bottom to pick up to ${SRC_MAX} pictures from this pack's assets. Best: a clear face picture first, then a full-body one.</p>
         <details class="pk-more"><summary>More options</summary>
           <div class="pk-two">
             <div><label class="pk-label" for="pkQuality">Quality</label><select class="pk-input pk-select" id="pkQuality"><option value="medium">Standard (1K)</option><option value="high">High (2K)</option></select></div>
@@ -173,6 +160,26 @@ function draw(ctx, data) {
         <p class="pk-hint pk-recent" id="pkRecent" hidden></p>
       </div>
     </section>
+    <!-- The chat box floats fixed at the bottom of the Reference shots page (Dec 25), the way the icon bar stays at
+         the top. Same box as before, only detached from the page. The picker opens above it. -->
+    <div class="pk-dock-b" id="pkDock">
+      <div class="pk-dock-in">
+        <div class="pk-src-panel" id="pkSrcPanel" hidden>
+          <div class="pk-row pk-row-between"><b id="pkSrcPanelH">Pick pictures</b><button type="button" class="owner-btn" id="pkSrcDone">Done</button></div>
+          <div class="pk-src-grid" id="pkSrcGrid" role="group" aria-label="Pictures to use (up to ${SRC_MAX})"></div>
+        </div>
+        <div class="pk-composer" id="pkComposer">
+          <div class="pk-chips-row" id="pkSrcChips" aria-live="polite"></div>
+          <div class="pk-composer-row">
+            <button type="button" class="pk-attach" id="pkAttach" aria-expanded="false" aria-controls="pkSrcPanel" aria-label="Pick pictures from this pack" title="Pick pictures from this pack">${iconSVG('plus', 20)}</button>
+            <label class="pk-sr" for="pkNote">Your notes (optional)</label>
+            <textarea class="pk-composer-in" id="pkNote" maxlength="500" rows="1" placeholder="Describe a style or add notes (optional)"></textarea>
+            <button type="button" class="pk-send" id="pkSend" aria-label="Make this sheet" title="Make this sheet">${iconSVG('send', 18)}</button>
+          </div>
+        </div>
+        <p class="pk-hint pk-note-hint"><span id="pkNoteLeft"></span></p>
+      </div>
+    </div>
     </div>
     <div class="pk-sec" data-sec="files" hidden>
     <h2 class="pk-h2">${iconSVG('folder', 18)} Assets</h2>
@@ -186,7 +193,9 @@ function draw(ctx, data) {
     </section>
     </div>`;
   let showSec = null;
+  view.querySelector('#pkCopyLinkEd').onclick = () => copyPackLink(pack);
   wireSections();
+  dockChatBox(view.querySelector('#pkDock'), view.querySelector('.pk-sec[data-sec="shots"]'));
 
   const $ = (s) => view.querySelector(s);
   function wireSections() {
@@ -573,3 +582,25 @@ function draw(ctx, data) {
 }
 
 const level = (pack) => pack.yourAccess === 'manage';
+
+// The floating chat box (Dec 25). It is position: fixed at the bottom, so two things keep it right:
+// 1. the Reference shots section gets bottom padding as tall as the box (--pk-dock-h), so nothing hides behind it;
+// 2. on phones the keyboard covers the bottom of the layout viewport, so the box moves up by the part the
+//    keyboard hides (visualViewport), and sits on top of the keyboard instead of behind it.
+function dockChatBox(dock, sec) {
+  if (!dock || !sec) return;
+  const setH = () => sec.style.setProperty('--pk-dock-h', `${Math.ceil(dock.getBoundingClientRect().height)}px`);
+  if ('ResizeObserver' in window) new ResizeObserver(setH).observe(dock);
+  setH();
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const kb = () => {
+    if (!dock.isConnected) { vv.removeEventListener('resize', kb); vv.removeEventListener('scroll', kb); return; }
+    const hidden = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    dock.style.setProperty('--pk-kb', `${hidden}px`);
+    dock.classList.toggle('pk-dock-kb', hidden > 40);
+  };
+  vv.addEventListener('resize', kb);
+  vv.addEventListener('scroll', kb);
+  kb();
+}

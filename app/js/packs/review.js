@@ -5,8 +5,8 @@
 // sheet itself with Keep (saves it and goes back to the pack), Redo and Delete. Older panel-by-panel sheets still show.
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
-import { act, toast, AI_NOTE } from './packs-api.js?v=3';
-import { signInFirst } from './mine.js?v=2';
+import { act, toast, AI_NOTE } from './packs-api.js?v=4';
+import { signInFirst } from './mine.js?v=3';
 
 const OLD = { front: 'Front', three_quarter_left: '3/4 left', side_left: 'Side left', back: 'Back', three_quarter_right: '3/4 right', headshot: 'Headshot', full_body: 'Full body' };
 const STATE = { waiting: 'Waits for the face', queued: 'In line', running: 'Making', ready: 'Ready to review', kept: 'Kept', discarded: 'Deleted', failed: 'Failed (shot given back)', cancelled: 'Cancelled (shot given back)' };

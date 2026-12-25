@@ -223,7 +223,12 @@ function packView(p, level) {
     itemCount: p.itemCount || 0,
     coverItemId: p.coverItemId || null,
     selections: p.selections || [],
-    link: `/pk/${p.id}`,
+    // The pack's stable link, whole (Dec 25), so an agent can hand it on as it is. Public packs open for anyone;
+    // a private pack opens for its owner, and for anyone else only as this link plus ?key=<share key>
+    // (create_pack_share_key returns that link ready-made). path is the same link without the site.
+    link: `${require('./files').publicBase()}/pk/${p.id}`,
+    path: `/pk/${p.id}`,
+    linkOpensFor: (p.visibility || 'private') === 'public' ? 'anyone' : 'the owner, or anyone with a share key (add ?key=...)',
     likenessVerified: p.likenessVerified === true,
     createdAt: iso(p.createdAt),
     updatedAt: iso(p.updatedAt),

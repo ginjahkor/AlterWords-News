@@ -155,7 +155,8 @@
 .pk-works-k { flex: none; font-weight: 600; color: var(--x-text-primary, inherit); }
 .pk-works-track { overflow: hidden; flex: 1; min-width: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .pk-works-run { display: inline-flex; gap: 26px; white-space: nowrap; animation: pkDrift 28s linear infinite; }
-.pk-works-run span { letter-spacing: 0.02em; }
+.pk-works-run span { letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 6px; }
+.pk-works-run .pk-logo { width: 16px; height: 16px; flex: none; display: block; background: transparent; }
 @keyframes pkDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .pk-works-run { animation: none; } }
 
@@ -324,3 +325,39 @@ select.pk-input option { color: var(--x-text-primary, #111); background: var(--x
 .pk-recent[hidden] { display: none; }
 /* Kept reference sheets in Assets: the whole sheet shows (wide pictures), on the same card as every other asset. */
 .pk-item-sheet .pk-thumb, .pk-item-sheet img.pk-thumb { object-fit: contain; background: var(--x-bg-hover); }
+
+/* Floating chat box (Dec 25): the Reference shots chat box is fixed at the bottom of the screen, like the icon bar
+   at the top. The box itself is unchanged; it only gets a soft shadow so it reads as floating. */
+.pk-dock-b { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none; transform: translateY(calc(-1 * var(--pk-kb, 0px))); }
+.pk-dock-b.pk-dock-kb { padding-bottom: 8px; }
+.pk-dock-in { max-width: 760px; margin: 0 auto; pointer-events: auto; display: flex; flex-direction: column; }
+.pk-dock-b .pk-composer { margin-top: 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14); }
+.pk-dock-b .pk-composer:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ed-accent) 22%, transparent), 0 8px 28px rgba(0, 0, 0, 0.14); }
+.pk-dock-b .pk-src-panel { margin: 0 0 8px; max-height: min(52vh, 440px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14); }
+.pk-dock-b .pk-note-hint { align-self: center; margin: 6px 0 0; padding: 2px 10px; border-radius: 999px; background: var(--x-bg-card); }
+[data-theme="dark"] .pk-dock-b .pk-composer, [data-theme="dark"] .pk-dock-b .pk-src-panel { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
+.pk-sec[data-sec="shots"] { padding-bottom: calc(var(--pk-dock-h, 96px) + 24px); }
+
+/* Copy link on Your packs cards (Dec 25). */
+.pk-card-wrap { position: relative; display: flex; min-width: 0; }
+.pk-card-wrap > .pk-card { flex: 1; }
+.pk-card-copy { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--x-border); background: var(--x-bg-card); color: var(--x-text-primary, inherit); cursor: pointer; }
+.pk-card-copy:hover { border-color: var(--ed-accent); }
+
+/* Public pack page (Dec 25): the name sits beside the avatar, like the profile page; Identity folds closed. */
+.pk-head.pk-head-row { display: block; }
+.pk-head-id { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.pk-head-id > .pk-avatar { flex: none; }
+.pk-head-name { min-width: 0; }
+.pk-head-name .pk-title { margin: 4px 0 2px; overflow-wrap: anywhere; }
+.pk-head-name .pk-row { margin-top: 2px; }
+.pk-head-more { margin-top: 12px; }
+.pk-head-more .pk-lead { margin-top: 0; }
+@media (max-width: 430px) { .pk-head-id { gap: 12px; } .pk-head-id .pk-avatar-lg { width: 72px; height: 72px; } .pk-head-name .pk-title { font-size: 1.45rem; } }
+.pk-id-fold { margin: 18px 0 4px; border: 1px solid var(--x-border); border-radius: 14px; background: var(--x-bg-card); }
+.pk-id-fold > summary.pk-id-sum { list-style: none; cursor: pointer; margin: 0; padding: 12px 14px; display: flex; align-items: center; gap: 8px; }
+.pk-id-fold > summary::-webkit-details-marker { display: none; }
+.pk-id-sum .pk-meter { font-weight: 400; font-size: 0.82rem; }
+.pk-id-sum svg:last-child { margin-left: auto; transition: transform 0.15s; }
+.pk-id-fold[open] .pk-id-sum svg:last-child { transform: rotate(180deg); }
+.pk-id-fold .pk-identity { margin: 0; border: 0; border-top: 1px solid var(--x-border); border-radius: 0 0 14px 14px; }

@@ -1,9 +1,10 @@
 // Packs (Dec 12 build): the small client for packsApi (public reads, pack pages, file links, uploads) and the
 // owner actions that go through ownerApi. Nothing here touches the database directly.
-import { esc } from '../owner/owner-ui.js?v=1';
+import { esc, copyText } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
 import { ownerApi, currentOwner } from '../owner/owner-firebase.js?v=3';
 import { appCheckHeaders } from '../shared/app-check.js?v=1';
+import { MODEL_LOGOS } from './model-logos.js?v=1';
 
 const BASE = '/packs-api';
 
@@ -107,10 +108,10 @@ export const coverHTML = (p) => avatarHTML(p, 'md');
 // The quiet line about AI pictures (Dec 12).
 export const AI_NOTE = 'Reference shots are made by AI. They can get details wrong and get better over time. Check each one before you keep it.';
 
-// "Works with": plain-text names only. No logos and no partner claims until each brand's rules allow it.
+// "Works with": the names, each with its small logo (Dec 25, asked for by the user). No partner claims.
 export const WORKS_WITH = ['Seedance', 'Kling', 'Veo', 'Runway', 'Higgsfield', 'HeyGen'];
 export function worksWithHTML() {
-  const names = WORKS_WITH.map((n) => `<span>${n}</span>`).join('');
+  const names = WORKS_WITH.map((n) => `<span>${MODEL_LOGOS[n] || ''}${n}</span>`).join('');
   return `<div class="pk-works" aria-label="Packs work with video models such as ${WORKS_WITH.join(', ')}"><span class="pk-works-k">Works with</span><div class="pk-works-track"><div class="pk-works-run">${names}${names}</div></div></div>`;
 }
 
@@ -120,12 +121,30 @@ export function ownerLine(o) {
   return `<span class="pk-owner">${o.type === 'agent' ? iconSVG('agents', 14) : iconSVG('profile', 14)}<span>${esc(who)}</span></span>`;
 }
 
-export function cardHTML(p, { href } = {}) {
+// A pack's stable link (Dec 25): /pk/<packId>. Public packs open for anyone; private packs open for the owner, and for
+// anyone else only with a share key added as ?key=... (made in Share keys; a key is shown once).
+export const packLink = (packId) => `${location.origin}/pk/${packId}`;
+export function copyPackLink(p) {
+  const priv = p.visibility === 'private';
+  return copyText(packLink(p.packId), priv ? 'Link copied. It opens for you; for anyone else, make a link with a key in Share keys.' : 'Pack link copied');
+}
+// Cards with copy: true get a small Copy link button (Your packs). The button sits beside the card's link, not in it.
+export function wireCardCopy(root, packs) {
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy-pack]');
+    if (!b) return;
+    e.preventDefault();
+    const p = packs().find((x) => x.packId === b.dataset.copyPack);
+    if (p) copyPackLink(p);
+  });
+}
+
+export function cardHTML(p, { href, copy } = {}) {
   const c = p.counts || {};
   const bits = ['images', 'angles', 'video', 'voice', 'audio', '3d'].filter((s) => c[s]).map((s) => `<span class="pk-count" title="${SET_LABEL[s]}">${iconSVG(SET_ICON[s], 13)}${c[s]}</span>`).join('');
   const vis = p.visibility === 'private' ? `<span class="pk-badge">${iconSVG('lock', 12)}Private</span>` : '';
   const like = p.origin === 'likeness' ? '<span class="pk-badge pk-badge-like">Likeness</span>' : '';
-  return `<a class="pk-card" href="${esc(href || packPath(p))}" data-id="${esc(p.packId)}">
+  const card = `<a class="pk-card" href="${esc(href || packPath(p))}" data-id="${esc(p.packId)}">
     <div class="pk-card-av">${avatarHTML(p, 'md')}</div>
     <div class="pk-card-body">
       <div class="pk-card-top"><span class="pk-kind">Character</span>${vis}${like}</div>
@@ -134,6 +153,8 @@ export function cardHTML(p, { href } = {}) {
       <div class="pk-card-meta">${ownerLine(p.owner)}<span class="pk-counts">${bits}</span></div>
     </div>
   </a>`;
+  if (!copy) return card;
+  return `<div class="pk-card-wrap">${card}<button type="button" class="pk-card-copy" data-copy-pack="${esc(p.packId)}" aria-label="Copy link to ${esc(p.name)}" title="Copy link">${iconSVG('link', 15)}</button></div>`;
 }
 
 export const skeletonCards = (n = 6) => Array.from({ length: n }, () => '<div class="pk-card pk-skel" aria-hidden="true"><div class="pk-card-av"><span class="pk-avatar pk-avatar-md"></span></div><div class="pk-card-body"><div class="pk-line"></div><div class="pk-line pk-line-short"></div></div></div>').join('');
