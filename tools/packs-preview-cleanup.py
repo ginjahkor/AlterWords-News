@@ -26,9 +26,10 @@ functions/.env.ginjah-x, then redeploy packsApi, packsWorker and ownerApi, and a
 import json, subprocess, sys, urllib.request, urllib.parse, os
 
 YES = '--yes' in sys.argv
-# Packs to keep untouched (with everything that mentions them). Dec 27: Jerry, the user's private pack,
-# which was made on the demo account during the preview. Pass more with --keep=pkA,pkB.
-KEEP_PACKS = ['pke99d49a8467eea7a']
+# Packs to keep untouched (with everything that mentions them). Pass with --keep=pkA,pkB.
+# Dec 27 (late): Jerry (pke99d49a8467eea7a) was kept at first, then the owner confirmed it is not theirs: it was demo
+# test data and is deleted (tools/jerry-survey.py --yes). Nothing is kept by default now.
+KEEP_PACKS = []
 for a in sys.argv:
     if a.startswith('--keep='):
         KEEP_PACKS += [x for x in a[7:].split(',') if x]
@@ -62,9 +63,11 @@ def call(url, data=None, method=None):
 
 
 def list_docs(parent):
+    # showMissing: also list parent docs that have no fields but still hold subcollections (pack_reads/{packId}/log
+    # rows survived the Dec 27 cleanup this way: 92 rows under 5 'missing' parents).
     out, tok = [], ''
     while True:
-        j = call(parent + '?pageSize=300' + ('&pageToken=' + tok if tok else ''))
+        j = call(parent + '?pageSize=300&showMissing=true' + ('&pageToken=' + tok if tok else ''))
         out += j.get('documents', [])
         tok = j.get('nextPageToken')
         if not tok:
