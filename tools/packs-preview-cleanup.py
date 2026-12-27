@@ -26,6 +26,16 @@ functions/.env.ginjah-x, then redeploy packsApi, packsWorker and ownerApi, and a
 import json, subprocess, sys, urllib.request, urllib.parse, os
 
 YES = '--yes' in sys.argv
+# Packs to keep untouched (with everything that mentions them). Dec 27: Jerry, the user's private pack,
+# which was made on the demo account during the preview. Pass more with --keep=pkA,pkB.
+KEEP_PACKS = ['pke99d49a8467eea7a']
+for a in sys.argv:
+    if a.startswith('--keep='):
+        KEEP_PACKS += [x for x in a[7:].split(',') if x]
+
+
+def kept(text):
+    return any(p in text for p in KEEP_PACKS)
 PROJECT = 'ginjah-x'
 DEMO_EMAIL = 'demo@alterwords.test'
 DEMO_UID = 'RjYBsHObapOsgOw1mOg6ghrCZDD2'
@@ -79,11 +89,17 @@ for c in top:
     docs = list_docs(BASE + '/' + c)
     if c.startswith('pack'):
         for d in docs:
+            if kept(d['name']) or kept(json.dumps(d)):
+                print('KEPT (pack on the keep list):', d['name'].split('/documents/')[1])
+                continue
             walk(d['name'], plan)
     else:
         old = {d['name'] for d in before.get(c, [])}
         for d in docs:
             if d['name'] not in old and (DEMO_UID in json.dumps(d) or DEMO_EMAIL in json.dumps(d)):
+                if kept(json.dumps(d)):
+                    print('KEPT (mentions a kept pack):', d['name'].split('/documents/')[1])
+                    continue
                 walk(d['name'], plan)
             elif d['name'] in old and DEMO_UID in json.dumps(d):
                 print('WARNING: a document that existed before the preview mentions the demo uid; NOT deleted:', d['name'])
@@ -91,7 +107,7 @@ for c in top:
 objs, tok = [], ''
 while True:
     j = call(f'https://storage.googleapis.com/storage/v1/b/{BUCKET}/o?prefix=pack-files/&maxResults=1000&fields=items(name),nextPageToken' + ('&pageToken=' + tok if tok else ''))
-    objs += [i['name'] for i in j.get('items', [])]
+    objs += [i['name'] for i in j.get('items', []) if not kept(i['name'])]
     tok = j.get('nextPageToken')
     if not tok:
         break
