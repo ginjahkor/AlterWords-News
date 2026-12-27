@@ -123,3 +123,6 @@ The push is normal (no force) on top of `a2925a4`. Check that GitHub shows the o
 ## 9. Still deferred
 
 App Check, the newsletter, the badge step for owners, and switching the content security policy from report-only to enforcing. (Placeholder images are done: there are none any more.)
+
+## Issue tracker
+After every release or fix run, update docs/ISSUES.json (move issues, tick checklists, add what you found) and run `python3 tools/build-issue-tracker.py`.

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AltarWord issues</title>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.bar select,.bar input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink)}
+.tbtn.on{background:var(--ink);color:var(--ground)}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}
+.col{flex:0 0 260px;scroll-snap-align:start;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px;min-height:120px}
+.col h3{font-family:var(--sans);font-size:14px;margin:2px 4px 10px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--muted);font-family:var(--mono);font-size:12px}
+.col.over{outline:2px dashed var(--muted)}
+.iss{background:var(--ground);border:1px solid var(--rule);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
+.iss .id{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.iss b{display:block;font-size:14px;line-height:1.3;margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid var(--rule);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.chip.p-Urgent,.chip.p-High{color:var(--ink);border-color:var(--ink)}
+.tablewrap td input[type=checkbox]{width:18px;height:18px}
+.tablewrap td{vertical-align:top}
+.tablewrap tr{cursor:pointer}
+dialog{border:1px solid var(--rule);border-radius:16px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+dialog input,dialog select,dialog textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--ground);color:var(--ink)}
+dialog textarea{min-height:90px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cl{list-style:none;padding:0;margin:6px 0}
+.cl li{display:flex;gap:8px;align-items:center;margin:4px 0}
+.cl li input[type=text]{flex:1}
+.cl li button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+.dlg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.dlg-btns .del{margin-right:auto}
+.hidden{display:none}
+</style>
+</head>
+<body><div class="wrap">
+<h1>AltarWord issue tracker</h1>
+<p class="kicker">Issues, Packs v1 release and what comes next</p>
+<p class="updated">Saved __SAVED__</p>
+<p class="lede">Packs v1 is live; __OPEN__ issues are still open, and the ones that need you are tagged High or Urgent.</p>
+<ul>
+<li>Your changes save in this browser. Use Export to keep a copy, or to hand it to the next run.</li>
+<li>Future runs update the project's own list and send you a fresh page.</li>
+</ul>
+
+<div class="bar">
+  <button type="button" class="tbtn on" id="vBoard">Board</button>
+  <button type="button" class="tbtn" id="vTable">Table</button>
+  <select id="fArea" aria-label="Area"><option value="">All areas</option></select>
+  <select id="fRel" aria-label="Release"><option value="">All releases</option></select>
+  <input id="fText" placeholder="Search" aria-label="Search">
+  <button type="button" class="tbtn" id="bAdd">New issue</button>
+</div>
+
+<div id="board" class="board"></div>
+<div id="table" class="tablewrap hidden"><table>
+<thead><tr><th></th><th>ID</th><th>Title</th><th>Status</th><th>Priority</th><th>Area</th><th>Checklist</th></tr></thead>
+<tbody id="tbody"></tbody></table></div>
+
+<div class="bar">
+  <button type="button" class="tbtn" id="bExport">Export JSON</button>
+  <button type="button" class="tbtn" id="bImport">Import JSON</button>
+  <button type="button" class="tbtn" id="bReset">Reset to saved list</button>
+  <input type="file" id="file" accept="application/json,.json" class="hidden">
+</div>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+  <p class="kicker" id="dId"></p>
+  <label for="dTitle">Title</label><input id="dTitle" required>
+  <div class="row2">
+    <div><label for="dStatus">Status</label><select id="dStatus"></select></div>
+    <div><label for="dPrio">Priority</label><select id="dPrio"></select></div>
+  </div>
+  <div class="row2">
+    <div><label for="dArea">Area</label><input id="dArea" list="areas"></div>
+    <div><label for="dRel">Release</label><input id="dRel" list="rels"></div>
+  </div>
+  <datalist id="areas"></datalist><datalist id="rels"></datalist>
+  <label for="dNotes">Notes</label><textarea id="dNotes"></textarea>
+  <label>Checklist</label><ul class="cl" id="dCl"></ul>
+  <button type="button" class="tbtn" id="dAddCl">Add item</button>
+  <div class="dlg-btns">
+    <button type="button" class="tbtn del" id="dDel">Delete</button>
+    <button type="button" class="tbtn" id="dCancel">Cancel</button>
+    <button type="submit" class="tbtn on" id="dSave">Save</button>
+  </div>
+</form></dialog>
+
+<div class="sources"><b>Sources and where to verify</b><ul><li>docs/ISSUES.json on the AltarWord repo (branch main), the list this page is built from</li><li>docs/BACKLOG.md and the Packs release notes, Dec 27, 2026</li></ul></div>
+</div>
+<script id="seed" type="application/json">__DATA__</script>
+<script>
+(()=>{
+const SEED=JSON.parse(document.getElementById('seed').textContent);
+const K='altarword-issues:v1';
+const $=id=>document.getElementById(id);
+let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!D||!D.issues||(D.seedUpdated!==SEED.updated&&!D.edited)){D=JSON.parse(JSON.stringify(SEED));D.seedUpdated=SEED.updated}
+const save=(edited=true)=>{if(edited)D.edited=true;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}render()};
+let view='board',cur=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pr=p=>Math.max(0,D.priorities.indexOf(p));
+const uniq=k=>[...new Set(D.issues.map(i=>i[k]).filter(Boolean))].sort();
+function fillSel(sel,vals,first){const v=sel.value;sel.innerHTML=(first?'<option value="">'+first+'</option>':'')+vals.map(x=>'<option>'+esc(x)+'</option>').join('');sel.value=v}
+function shown(){const a=$('fArea').value,r=$('fRel').value,t=$('fText').value.toLowerCase();return D.issues.filter(i=>(!a||i.area===a)&&(!r||i.release===r)&&(!t||(i.id+' '+i.title+' '+i.notes).toLowerCase().includes(t))).sort((x,y)=>pr(x.priority)-pr(y.priority))}
+const cl=i=>i.checklist&&i.checklist.length?i.checklist.filter(c=>c.done).length+'/'+i.checklist.length:'';
+function render(){
+ fillSel($('fArea'),uniq('area'),'All areas');fillSel($('fRel'),uniq('release'),'All releases');
+ $('areas').innerHTML=[...new Set([...D.areas,...uniq('area')])].map(x=>'<option value="'+esc(x)+'">').join('');
+ $('rels').innerHTML=uniq('release').map(x=>'<option value="'+esc(x)+'">').join('');
+ const list=shown();
+ $('board').innerHTML=D.statuses.map(s=>{const its=list.filter(i=>i.status===s);return '<div class="col" data-s="'+esc(s)+'"><h3>'+esc(s)+'<span>'+its.length+'</span></h3>'+its.map(i=>'<div class="iss" draggable="true" data-id="'+esc(i.id)+'"><span class="id">'+esc(i.id)+'</span><b>'+esc(i.title)+'</b><div class="chips"><span class="chip p-'+esc(i.priority)+'">'+esc(i.priority)+'</span><span class="chip">'+esc(i.area)+'</span>'+(cl(i)?'<span class="chip">&#10003; '+cl(i)+'</span>':'')+'</div></div>').join('')+'</div>'}).join('');
+ $('tbody').innerHTML=list.map(i=>'<tr data-id="'+esc(i.id)+'"><td><input type="checkbox" aria-label="Done" '+(i.status==='Done'?'checked':'')+'></td><td><span class="chip">'+esc(i.id)+'</span></td><td>'+esc(i.title)+'</td><td>'+esc(i.status)+'</td><td>'+esc(i.priority)+'</td><td>'+esc(i.area)+'</td><td>'+cl(i)+'</td></tr>').join('');
+ $('board').classList.toggle('hidden',view!=='board');$('table').classList.toggle('hidden',view!=='table');
+ $('vBoard').classList.toggle('on',view==='board');$('vTable').classList.toggle('on',view==='table');
+}
+const find=id=>D.issues.find(i=>i.id===id);
+function clRow(c){const li=document.createElement('li');li.innerHTML='<input type="checkbox"><input type="text"><button type="button" aria-label="Remove">&times;</button>';li.children[0].checked=!!c.done;li.children[1].value=c.text||'';li.children[2].onclick=()=>li.remove();return li}
+function open(i){cur=i;$('dId').textContent=i?i.id:'New issue';$('dTitle').value=i?i.title:'';fillSel($('dStatus'),D.statuses);fillSel($('dPrio'),D.priorities);$('dStatus').value=i?i.status:'To do';$('dPrio').value=i?i.priority:'Medium';$('dArea').value=i?i.area:'';$('dRel').value=i?i.release||'':'';$('dNotes').value=i?i.notes||'':'';$('dCl').replaceChildren(...((i&&i.checklist)||[]).map(clRow));$('dDel').classList.toggle('hidden',!i);$('dlg').showModal()}
+$('frm').addEventListener('submit',()=>{const v={title:$('dTitle').value.trim(),status:$('dStatus').value,priority:$('dPrio').value,area:$('dArea').value.trim()||'Site',release:$('dRel').value.trim(),notes:$('dNotes').value,checklist:[...$('dCl').children].map(li=>({text:li.children[1].value.trim(),done:li.children[0].checked})).filter(c=>c.text)};if(!v.title)return;if(cur)Object.assign(cur,v);else{const n=Math.max(0,...D.issues.map(i=>parseInt(String(i.id).split('-')[1])||0))+1;D.issues.push(Object.assign({id:'AW-'+n},v))}save()});
+$('dAddCl').onclick=()=>{const li=clRow({text:'',done:false});$('dCl').append(li);li.children[1].focus()};
+$('dCancel').onclick=()=>$('dlg').close();
+$('dDel').onclick=()=>{if(cur&&confirm('Delete '+cur.id+'?')){D.issues=D.issues.filter(i=>i!==cur);$('dlg').close();save()}};
+$('board').addEventListener('click',e=>{const c=e.target.closest('.iss');if(c)open(find(c.dataset.id))});
+$('tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const i=find(tr.dataset.id);if(e.target.type==='checkbox'){i.status=e.target.checked?'Done':'To do';save();return}open(i)});
+$('board').addEventListener('dragstart',e=>{const c=e.target.closest('.iss');if(c)e.dataTransfer.setData('text/plain',c.dataset.id)});
+$('board').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();c.classList.add('over')}});
+$('board').addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c)c.classList.remove('over')});
+$('board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c)return;e.preventDefault();const i=find(e.dataTransfer.getData('text/plain'));if(i){i.status=c.dataset.s;save()}});
+['fArea','fRel'].forEach(id=>$(id).onchange=render);$('fText').oninput=render;
+$('vBoard').onclick=()=>{view='board';render()};$('vTable').onclick=()=>{view='table';render()};$('bAdd').onclick=()=>open(null);
+$('bExport').onclick=()=>{const o=Object.assign({},D);delete o.edited;delete o.seedUpdated;o.updated=new Date().toISOString();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='ISSUES.json';a.click()};
+$('bImport').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.issues))throw 0;D=Object.assign({statuses:SEED.statuses,priorities:SEED.priorities,areas:SEED.areas},o);save()}catch(e){alert('That file is not an issue list.')}});$('file').value=''};
+$('bReset').onclick=()=>{if(confirm('Drop your changes in this browser and go back to the saved list?')){D=JSON.parse(JSON.stringify(SEED));D.seedUpdated=SEED.updated;save(false)}};
+render();
+})();
+</script>
+</body></html>

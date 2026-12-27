@@ -1,5 +1,9 @@
 # AltarWord backlog
 
+> **Issue tracker:** docs/ISSUES.json is the live issue list (statuses Backlog, To do, In progress, Review, Done). Every run that changes the project must update it and rebuild the page with `python3 tools/build-issue-tracker.py`. This file keeps the history and longer notes.
+
+> **Dec 27, 2026: Packs v1 released** (cleanup, full suite, Firebase deploy, Vercel, push). The two "before version 1" lists below are history now; what is still open lives in ISSUES.json.
+
 Later work the owner has asked for. Notes only: nothing here is built yet.
 
 ## Products
