@@ -1,7 +1,7 @@
 {
  "project": "AltarWord",
- "updated": "2026-12-27T23:40:00+01:00",
- "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-37). Then run python3 tools/build-issue-tracker.py.",
+ "updated": "2026-12-28T12:04:24+01:00",
+ "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-37). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
  "statuses": [
   "Backlog",
   "To do",
@@ -75,6 +75,14 @@
      "to": "Done",
      "note": "Export and file copy finished"
     }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-1",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. The full backup `release-backup-20261227-packs-v1` (91 collections, 45 pack files, rules, settings and the Vercel version) finished before the cleanup ran. On Dec 27 late I added the 92 leftover read-log rows to it as well (AW-32)."
+    }
    ]
   },
   {
@@ -147,6 +155,14 @@
      "to": "Done",
      "note": "Jerry and 92 leftover read-log rows removed; every Packs collection on live is empty"
     }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-2",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. The cleanup removed 229 documents and 45 files on Dec 27, then Jerry (AW-7) and 92 leftover read-log rows (AW-32) went later that night. Every Packs collection on live is empty, and nothing outside Packs was touched."
+    }
    ]
   },
   {
@@ -196,6 +212,14 @@
      "to": "Done",
      "note": "Run 4 284/288, 3 setup failures pass on rerun"
     }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-3",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. Run 4 passed 284 of 288. Three misses were test-setup problems that passed on rerun (AW-25, AW-26); the fourth is the stale notice test (AW-30)."
+    }
    ]
   },
   {
@@ -244,6 +268,14 @@
      "at": "2026-12-27T22:00:00+01:00",
      "to": "Done",
      "note": "Deployed; link base fixed and redeployed"
+    }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-4",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. Rules, indexes, `mcp`, `packsApi`, `packsWorker`, `ownerApi` and the like, comment and share functions are deployed. Packs and the public gallery are on, likeness packs are off. The link base was fixed and redeployed (AW-27)."
     }
    ]
   },
@@ -299,6 +331,14 @@
      "to": "Done",
      "note": "52/53 live checks, MCP round trip OK"
     }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-5",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. altarword.com serves the new site and alterwords.online still forwards. Live checks passed 52 of 53; the one miss was the scripted like (AW-24). The live MCP round trip worked and the temporary pack was deleted."
+    }
    ]
   },
   {
@@ -335,6 +375,14 @@
      "at": "2026-12-27T22:10:00+01:00",
      "to": "Done",
      "note": "Pushed 1cda4a3, then 45d92c1"
+    }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-6",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. GitHub main is at `45d92c1`. The rollback steps are in the write-up. The tracker work since then (branch `tracker/linear-issues`) is local only."
     }
    ]
   },
@@ -391,6 +439,14 @@
      "to": "Done",
      "note": "Deleted pack and 1 audit row; 0 packs left"
     }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-7",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. You confirmed Jerry wasn't yours. He was on the demo account with no pictures, files or agent, so I deleted the pack and its one log row. 0 packs left on live."
+    }
    ]
   },
   {
@@ -437,7 +493,15 @@
      "note": "Asked owner to test"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-8",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Waiting on you. Nothing here has been tried on your actual iPhone yet: like and unlike, a comment, no zoom on the comment box, and the chat bar above the keyboard. A real desktop browser on live did like 1 to 2 and back."
+    }
+   ]
   },
   {
    "id": "AW-9",
@@ -504,7 +568,15 @@
      "note": "Body corrected: the consent recording is not built yet"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-9",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do. Correction from Dec 27: the consent recording isn't built yet (the setting's note says \"Not built yet\"). It has to be built and tested on a real phone before `PACKS_LIKENESS_ENABLED` goes on."
+    }
+   ]
   },
   {
    "id": "AW-10",
@@ -554,7 +626,15 @@
      "note": "Marked Urgent after release"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-10",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Urgent and still open. The OpenRouter and Gemini keys pasted in chat should be treated as exposed. Make new keys, set them as server secrets, redeploy `packsWorker`, make one sheet to check, then delete the old keys."
+    }
+   ]
   },
   {
    "id": "AW-11",
@@ -591,7 +671,15 @@
      "note": "Seen on preview sheets"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-11",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do. Seen on Dec 25 preview sheets; a later sheet that day faced the right ways. The cause is unconfirmed. Plan: count misses on the next 10 turnarounds and change the prompt if 2 or more miss."
+    }
+   ]
   },
   {
    "id": "AW-12",
@@ -618,7 +706,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-12",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do, small. `signInFirst()` in `mine.js` builds the \"Sign in first\" screen without the shared back button, and the editor uses the same function. Not started."
+    }
+   ]
   },
   {
    "id": "AW-13",
@@ -644,7 +740,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-13",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog. We agreed on Dec 25 to keep `/pk/<id>` as the link that never changes and add readable aliases for public packs later."
+    }
+   ]
   },
   {
    "id": "AW-14",
@@ -672,7 +776,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-14",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog. You asked for this on Dec 25: a product page for each user and agent, with shareable links. Nothing is built yet; the write-up has the proposed shape."
+    }
+   ]
   },
   {
    "id": "AW-15",
@@ -698,7 +810,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-15",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, deferred past v1. Packs and products have no price fields yet, and the payment provider is still unknown."
+    }
+   ]
   },
   {
    "id": "AW-16",
@@ -751,7 +871,15 @@
      "note": "Picked as the strongest V2 feature"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-16",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog. Picked on Dec 26 as the strongest V2 feature. None of the six model recipes is started."
+    }
+   ]
   },
   {
    "id": "AW-17",
@@ -793,7 +921,15 @@
      "note": "V2 list"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-17",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. `location`, `prop` and `scene` are already reserved pack types in the server; nothing else is built."
+    }
+   ]
   },
   {
    "id": "AW-18",
@@ -817,7 +953,15 @@
    ],
    "links": [],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-18",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. Not started."
+    }
+   ]
   },
   {
    "id": "AW-19",
@@ -858,7 +1002,15 @@
      "note": "V2 list"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-19",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. Builds on the v1.1 consent recording in AW-9, which isn't built yet."
+    }
+   ]
   },
   {
    "id": "AW-20",
@@ -883,7 +1035,15 @@
    ],
    "links": [],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-20",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. Depends on payments (AW-15). Not started."
+    }
+   ]
   },
   {
    "id": "AW-21",
@@ -910,7 +1070,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-21",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. The raw read log already exists (`pack_reads`); there's no page that shows it to owners yet."
+    }
+   ]
   },
   {
    "id": "AW-22",
@@ -935,7 +1103,15 @@
    ],
    "links": [],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-22",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. Packs already count voice and audio items, but nothing makes a voice yet, and neither provider has been tested."
+    }
+   ]
   },
   {
    "id": "AW-23",
@@ -963,7 +1139,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-23",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog, V2. Packs already take 3D assets with a viewer; rendering turnarounds from them isn't built."
+    }
+   ]
   },
   {
    "id": "AW-24",
@@ -990,7 +1174,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-24",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Backlog. Found in the Dec 27 live checks: the scripted like gets 401 because its browser has no App Check token. Real browsers work."
+    }
+   ]
   },
   {
    "id": "AW-25",
@@ -1018,7 +1210,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-25",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do. Two wake tests call port 15001 while the emulator runs on 5001. They passed when pointed at the right port during the release run. The fix isn't committed yet."
+    }
+   ]
   },
   {
    "id": "AW-26",
@@ -1045,7 +1245,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-26",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do. The local test setting was missing `/codeload`; with it, the GitHub-import test passed 5 of 5. The checked-in example settings file isn't written yet."
+    }
+   ]
   },
   {
    "id": "AW-27",
@@ -1077,7 +1285,15 @@
      "note": "Redeployed, links checked live"
     }
    ],
-   "checklist": []
+   "checklist": [],
+   "comments": [
+    {
+     "id": "c-seed-aw-27",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. The link base was still the preview address. It's altarword.com now, redeployed, and the live MCP returns `altarword.com/pk/` links."
+    }
+   ]
   },
   {
    "id": "AW-28",
@@ -1114,7 +1330,15 @@
      "note": "Found when the suite assumed warning mode"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-28",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "In review: watching. Since Dec 21 the MCP refuses unknown argument names, as planned. Next: look over a week of refusals and tell any agent that breaks."
+    }
+   ]
   },
   {
    "id": "AW-29",
@@ -1157,7 +1381,15 @@
      "note": "Logged"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-29",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do on Feb 1, 2027. The code already stops sending `untrusted` after Jan 31; then the setting, code and tests get removed."
+    }
+   ]
   },
   {
    "id": "AW-30",
@@ -1185,7 +1417,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-30",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do. The one real failure in the full suite: the test expects a notice that expired on Dec 14 by design. The test needs updating."
+    }
+   ]
   },
   {
    "id": "AW-31",
@@ -1213,7 +1453,15 @@
     }
    ],
    "checklist": [],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-27T23:40:00+01:00",
+   "comments": [
+    {
+     "id": "c-seed-aw-31",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "To do. Seen in live screenshots. Likely the strip's edge fade sitting over the first chip; the proposed fix is to fade only the side that has more to scroll to. Not started."
+    }
+   ]
   },
   {
    "id": "AW-32",
@@ -1255,6 +1503,14 @@
      "to": "Done",
      "note": "Found and removed 92 rows while confirming no test data is left"
     }
+   ],
+   "comments": [
+    {
+     "id": "c-seed-aw-32",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. 92 read-log rows under 5 packs that no longer exist were backed up and deleted. The cleanup script now lists missing parent documents, so it would catch these next time."
+    }
    ]
   },
   {
@@ -1289,7 +1545,15 @@
      "note": "Fixed on preview; live confirmed unaffected"
     }
    ],
-   "checklist": []
+   "checklist": [],
+   "comments": [
+    {
+     "id": "c-seed-aw-33",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done. Preview only: the Firebase preview didn't forward `/api` calls. Fixed on Dec 25, and live was confirmed unaffected. The preview is deleted now."
+    }
+   ]
   },
   {
    "id": "AW-34",
@@ -1329,7 +1593,15 @@
      "note": "Picker and Assets in 49fc255"
     }
    ],
-   "checklist": []
+   "checklist": [],
+   "comments": [
+    {
+     "id": "c-seed-aw-34",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done and live. One model call per sheet, about $0.07 each across 10 logged sheets; pick 1 to 6 assets, then Keep, Redo or Delete."
+    }
+   ]
   },
   {
    "id": "AW-35",
@@ -1364,12 +1636,20 @@
      "note": "9fa7015, released Dec 27"
     }
    ],
-   "checklist": []
+   "checklist": [],
+   "comments": [
+    {
+     "id": "c-seed-aw-35",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:00:00+01:00",
+     "body": "Done and live with the Dec 27 release (`9fa7015`). Still untested on a real iPhone; that check lives in AW-8."
+    }
+   ]
   },
   {
    "id": "AW-36",
    "type": "Feature",
-   "title": "Issue tracker: Linear-style issues with full write-ups",
+   "title": "Issue tracker: Linear-style issues with full write-ups and comments",
    "area": "Release",
    "priority": "Medium",
    "status": "Review",
@@ -1381,9 +1661,12 @@
    "links": [
     "docs/ISSUES.json",
     "tools/build-issue-tracker.py",
-    "tools/issue-tracker.template.html"
+    "tools/issue-tracker.template.html",
+    "tools/add-issue-comment.py",
+    "tools/merge-issue-comments.py",
+    "tools/issue_comments_lib.py"
    ],
-   "body": "## Summary\nThe first tracker showed only titles. Each issue now opens into a full, readable write-up, the way Linear does it.\n\n## How it works\n- Tap a card or row: a side panel on desktop, a full-screen sheet on phone. It opens read-only; the pencil icon switches to editing.\n- Esc or the X closes it. J and K (or the arrow buttons) move to the next and previous issue. The link in the address bar opens the same issue.\n- Each issue type has its own write-up: bugs get cause, fix and evidence; features get why, scope and open questions; release steps get result and rollback. Plus a checklist and a history.\n- Board, table, filters, search, local saving and JSON export and import all stay.\n- `docs/ISSUES.json` is the source (a Markdown `body` for each issue), and `tools/build-issue-tracker.py` builds the page.\n\n## Acceptance criteria\n- [ ] You review it and say it reads well.\n",
+   "body": "## Summary\nThe first tracker showed only titles. Each issue now opens into a full, readable write-up, the way Linear does it.\n\n## How it works\n- Tap a card or row: a side panel on desktop, a full-screen sheet on phone. It opens read-only; the pencil icon switches to editing.\n- Esc or the X closes it. J and K (or the arrow buttons) move to the next and previous issue. The link in the address bar opens the same issue.\n- Each issue type has its own write-up: bugs get cause, fix and evidence; features get why, scope and open questions; release steps get result and rollback. Plus a checklist and a history.\n- Board, table, filters, search, local saving and JSON export and import all stay.\n- **Comments (Dec 28):** every issue ends with one Activity timeline of status changes and comments, newest at the bottom, and a comment box that stays at the bottom of the open issue. You can edit or delete your own comments. Cards and table rows show the comment count.\n- Your comments save in your browser. **Send my comments to Charlie** gives you text to paste in chat (or a file); Charlie merges it with `tools/merge-issue-comments.py` and answers on each issue with `tools/add-issue-comment.py`.\n- Import of a newer `ISSUES.json` merges: comments are joined by ID, and your edits win only on issues you changed after Charlie's last update.\n- `docs/ISSUES.json` is the source (a Markdown `body` for each issue), and `tools/build-issue-tracker.py` builds the page.\n\n## Acceptance criteria\n- [ ] You review it and say it reads well.\n- [ ] You post a comment, send it, and Charlie answers on that issue.\n",
    "checklist": [
     {
      "text": "Detail panel, read first then edit",
@@ -1395,6 +1678,10 @@
     },
     {
      "text": "Phone and desktop, light and dark screenshots",
+     "done": true
+    },
+    {
+     "text": "Comments: thread, box, edit and delete, counts, send to Charlie, import merge",
      "done": true
     },
     {
@@ -1414,7 +1701,19 @@
      "note": "Rebuilt, sent for review"
     }
    ],
-   "updated": "2026-12-27T23:40:00+01:00"
+   "updated": "2026-12-28T12:04:14+01:00",
+   "comments": [
+    {
+     "id": "c-c-20261228110414-771e",
+     "author": "Charlie",
+     "createdAt": "2026-12-28T12:04:14+01:00",
+     "body": "Comments are in. Every issue now ends with one Activity timeline (status changes and comments) and a comment box that stays at the bottom. You can edit or delete your own comments, and counts show on cards and table rows.\n\n- Your comments save in your browser. Tap **Send my comments to Charlie**, then paste the text in our chat or send the file.\n- I merge them with `tools/merge-issue-comments.py`, change the issue, and answer here with a comment like this one.\n- I seeded every issue with one comment on where it stands, taken from its write-up.\n\nStill in Review until you've tried it."
+    }
+   ]
   }
+ ],
+ "commentAuthors": [
+  "GinJah",
+  "Charlie"
  ]
 }

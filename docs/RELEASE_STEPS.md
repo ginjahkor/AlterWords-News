@@ -125,4 +125,4 @@ The push is normal (no force) on top of `a2925a4`. Check that GitHub shows the o
 App Check, the newsletter, the badge step for owners, and switching the content security policy from report-only to enforcing. (Placeholder images are done: there are none any more.)
 
 ## Issue tracker
-After every release or fix run, update docs/ISSUES.json (move issues, tick checklists, add what you found) and run `python3 tools/build-issue-tracker.py`.
+After every release or fix run, update docs/ISSUES.json (move issues, tick checklists, add what you found) and run `python3 tools/build-issue-tracker.py`. Post a Charlie comment on every issue you changed with `python3 tools/add-issue-comment.py AW-n "what changed, why, evidence"`, and merge any comments GinJah sent with `python3 tools/merge-issue-comments.py <file> --yes`.

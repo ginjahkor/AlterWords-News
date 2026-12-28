@@ -117,6 +117,65 @@ td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
 .edbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;position:sticky;bottom:0;background:var(--ground);padding:10px 0 max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
 .edbar .del{margin-right:auto;color:var(--pink)}
 .kbd{font-size:12px;color:var(--muted)}
+/* comments */
+.cc{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted);white-space:nowrap}
+.cc svg{width:13px;height:13px}
+.card .meta .right{margin-left:auto;display:inline-flex;gap:8px;align-items:center}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:600}
+.tl2{list-style:none;margin:0;padding:0;position:relative}
+.tl2:before{content:"";position:absolute;left:13.5px;top:10px;bottom:10px;width:1px;background:var(--rule)}
+.tl2>li{position:relative}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:5px 0 5px 7px;font-size:13px;color:var(--muted)}
+.ev .st{flex:none;margin-top:3px;background:var(--ground);border-radius:50%;box-shadow:0 0 0 3px var(--ground)}
+.ev b{color:var(--ink);font-weight:500}
+.ev time{white-space:nowrap}
+.cm{display:flex;gap:10px;padding:7px 0}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;position:relative;z-index:1;box-shadow:0 0 0 3px var(--ground)}
+.av-c{background:var(--btn);color:var(--btn-ink)}
+.av-g{background:var(--accent);color:#fff}
+.cbox{flex:1;min-width:0;background:var(--raise);border:1px solid var(--rule);border-radius:12px;padding:8px 12px 10px}
+.cm.new .cbox{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.chead{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;min-height:28px}
+.chead b{font-weight:600}
+.chead time,.chead .edt{color:var(--muted)}
+.chead .edt{font-size:12px}
+.cact{margin-left:auto;display:flex;gap:2px}
+.cact button{border:0;background:transparent;color:var(--muted);border-radius:7px;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;padding:0}
+.cact button:hover{background:var(--hover);color:var(--ink)}
+.cact svg{width:15px;height:15px}
+.cbody{margin-top:2px;font-size:15px;line-height:1.55}
+.cbody>:last-child{margin-bottom:0}
+.cedit textarea{display:block;width:100%;min-height:96px;font-size:16px;margin-top:6px;resize:vertical;line-height:1.45}
+.cedit .row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.nocm{font-size:13px;color:var(--muted);margin:6px 0 0 40px}
+.composer{flex:none;border-top:1px solid var(--rule);background:var(--ground);padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+.composer .crow{display:flex;gap:10px;align-items:flex-end}
+.composer .cin{flex:1;min-width:0;display:flex;gap:6px;align-items:flex-end;background:var(--raise);border:1px solid var(--rule);border-radius:14px;padding:4px 4px 4px 12px}
+.composer .cin:focus-within{border-color:var(--rule2)}
+.composer textarea{flex:1;min-width:0;border:0;background:transparent;padding:7px 0;resize:none;font-size:16px;line-height:1.4;max-height:168px;outline:none;border-radius:0}
+.composer .send{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;cursor:pointer}
+.composer .send:disabled{opacity:.35;cursor:default}
+.composer .send svg{width:18px;height:18px}
+.composer .chint{font-size:12px;color:var(--muted);margin:5px 0 0 38px}
+.dlg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:14px}
+.dlg .box{background:var(--ground);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);width:min(680px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;gap:10px;padding:16px;min-width:0}
+.dlg h3{margin:0;font-family:Newsreader,Georgia,serif;font-size:22px;font-weight:600}
+.dlg p{margin:0;font-size:14px;color:var(--muted)}
+.dlg textarea{width:100%;flex:1;min-height:200px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;line-height:1.45;resize:none}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dlg .row .sp{flex:1}
+.dlg label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.dlg label.chk input{width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--btn);color:var(--btn-ink);padding:8px 14px;border-radius:10px;font-size:14px;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+@media (max-width:760px){
+  .composer{padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+  .composer .av{display:none}
+  .composer .chint{display:none}
+  .cm .av{width:24px;height:24px;font-size:12px}
+  .tl2:before{left:11.5px}
+  .ev{padding-left:5px}
+  .nocm{margin-left:0}
+}
 @media (max-width:760px){
   h1{font-size:25px}
   .panel{width:100vw;border-left:0}
@@ -149,17 +208,19 @@ td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
   <select id="fRel" aria-label="Release"><option value="">All releases</option></select>
   <select id="fPrio" aria-label="Priority"><option value="">All priorities</option></select>
   <input type="search" id="fText" placeholder="Search titles and write-ups" aria-label="Search">
+  <button class="btn hidden" id="bSendTop" title="Send my comments to Charlie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Send comments <span class="badge" id="sendCount">0</span></button>
   <button class="btn primary" id="bAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New</button>
 </div>
 <div id="board" class="board"></div>
-<div id="table" class="tablewrap hidden"><table><thead><tr><th></th><th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Area</th><th>Release</th><th>Checklist</th><th>Updated</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div id="table" class="tablewrap hidden"><table><thead><tr><th></th><th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Area</th><th>Release</th><th>Checklist</th><th>Comments</th><th>Updated</th></tr></thead><tbody id="tbody"></tbody></table></div>
 <div class="foot">
+  <button class="btn primary" id="bSend">Send my comments to Charlie</button>
   <button class="btn" id="bExport">Export JSON</button>
   <button class="btn" id="bImport">Import JSON</button>
   <button class="btn" id="bReset">Reset to the saved list</button>
-  <input type="file" id="file" accept="application/json,.json" class="hidden">
+  <input type="file" id="file" accept="application/json,.json,.txt,text/plain" class="hidden">
 </div>
-<p class="sub" style="margin-top:10px">Changes save in this browser. Export to keep a copy or hand it to the next run. The project's own list is docs/ISSUES.json.</p>
+<p class="sub" style="margin-top:10px">Your comments and edits save in this browser. Charlie can't see them until you send them: tap "Send my comments to Charlie", then paste the text or send the file in chat. Import takes a newer ISSUES.json and merges it in without losing your comments or edits. The project's own list is docs/ISSUES.json.</p>
 </div>
 
 <div id="scrim" class="scrim"></div>
@@ -173,16 +234,32 @@ td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
     <button class="btn icon" id="pClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="pb" id="pBody"></div>
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="crow"><div class="av av-g" aria-hidden="true">G</div><div class="cin"><textarea id="cText" rows="1" placeholder="Leave a comment..." aria-label="Write a comment"></textarea><button class="send" id="cSend" type="submit" disabled aria-label="Post comment" title="Post comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
+    <div class="chint">Enter to post, Shift+Enter for a new line. Markdown works: **bold**, - lists, `code`.</div>
+  </form>
 </aside>
+<div id="sendDlg" class="dlg hidden" role="dialog" aria-modal="true" aria-labelledby="sendH">
+  <div class="box">
+    <h3 id="sendH">Send your comments to Charlie</h3>
+    <p id="sendSum"></p>
+    <label class="chk"><input type="checkbox" id="sendAll"> Include every comment of mine, not only new ones</label>
+    <textarea id="sendText" readonly aria-label="Your comments as text"></textarea>
+    <p>Copy it and paste it in our chat, or download the file and send that. Charlie merges it with <code>tools/merge-issue-comments.py</code> and answers on each issue.</p>
+    <div class="row"><button class="btn primary" id="sendCopy">Copy</button><button class="btn hidden" id="sendShare">Share</button><button class="btn" id="sendDl">Download file</button><span class="sp"></span><button class="btn" id="sendClose">Close</button></div>
+  </div>
+</div>
 
 <script id="seed" type="application/json">__DATA__</script>
 <script>
 (function(){
 const SEED = JSON.parse(document.getElementById('seed').textContent);
-const KEY = 'aw-issues-v2';
+const KEY = 'aw-issues-v3', OLDKEY = 'aw-issues-v2', CKEY = 'aw-issue-comments-v1', ME = 'GinJah';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let data, view = 'board', openId = null, editing = false, statusFilter = '';
+let data, view = 'board', openId = null, editing = false, statusFilter = '', edited = {}, removed = {}, mine = { items: {}, deleted: [] }, editingComment = null;
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
 
 // theme
 const savedTheme = localStorage.getItem('aw-theme');
@@ -190,21 +267,97 @@ const sysDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').
 document.documentElement.dataset.theme = savedTheme || (sysDark ? 'dark' : 'light');
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('aw-theme', t); };
 
-// load
-function load(){
-  let stored = null;
-  try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (stored && stored.base === SEED.updated) { data = stored.data; return; }
-  data = JSON.parse(JSON.stringify(SEED));
-  if (stored && stored.data) {
-    const b = $('#banner');
-    b.innerHTML = 'This page has a newer list from the project. Your earlier browser edits are kept aside. <button class="btn" id="useMine">Use my edits</button> <button class="btn" id="dismiss">Keep the new list</button>';
-    b.classList.remove('hidden');
-    $('#useMine').onclick = () => { data = stored.data; save(); b.classList.add('hidden'); render(); };
-    $('#dismiss').onclick = () => { save(); b.classList.add('hidden'); };
-  }
+// load. Three things live in this browser: the issue list (data), which issues you changed (edited/removed, with times),
+// and your own comments (mine: added or edited ones, plus ids you deleted). Comments are kept apart so no newer list can lose them.
+const FIELDS = ['title', 'status', 'priority', 'type', 'area', 'release', 'labels', 'body', 'links', 'checklist'];
+const sameFields = (a, b) => FIELDS.every((f) => JSON.stringify(a[f] == null ? null : a[f]) === JSON.stringify(b[f] == null ? null : b[f]));
+const stamp = (c) => new Date(c.editedAt || c.createdAt).getTime() || 0;
+function unionComments(a, b){
+  const m = new Map();
+  [...(a || []), ...(b || [])].forEach((c) => { const o = m.get(c.id); if (!o || stamp(c) > stamp(o)) m.set(c.id, c); });
+  return [...m.values()].sort((x, y) => new Date(x.createdAt) - new Date(y.createdAt));
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify({ base: SEED.updated, data })); }
+function unionHistory(a, b){
+  const m = new Map();
+  [...(a || []), ...(b || [])].forEach((h) => m.set(h.at + '|' + h.to, h));
+  return [...m.values()].sort((x, y) => new Date(x.at) - new Date(y.at));
+}
+// Merge an incoming list (newer page or imported ISSUES.json) into what this browser has.
+// Per issue: your copy wins only if you changed it after the incoming copy was last updated. Comments and history are always unioned.
+function mergeLists(local, inc){
+  const out = clone(inc), loc = new Map((local.issues || []).map((i) => [i.id, i]));
+  let kept = 0;
+  out.issues = out.issues.filter((ii) => !(removed[ii.id] && new Date(removed[ii.id]) >= new Date(ii.updated || 0))).map((ii) => {
+    const li = loc.get(ii.id);
+    if (!li) return ii;
+    const mineWins = edited[ii.id] && new Date(edited[ii.id]) >= new Date(ii.updated || 0) && !sameFields(li, ii);
+    if (mineWins) kept++;
+    const res = clone(mineWins ? li : ii);
+    res.comments = unionComments(li.comments, ii.comments);
+    res.history = unionHistory(li.history, ii.history);
+    return res;
+  });
+  const ids = new Set(out.issues.map((i) => i.id));
+  (local.issues || []).forEach((li) => { if (!ids.has(li.id) && edited[li.id] && !inc.issues.some((x) => x.id === li.id)) { out.issues.push(li); kept++; } });
+  return { list: out, kept };
+}
+function loadMine(){
+  try { const m = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (m && m.items) mine = { items: m.items, deleted: m.deleted || [] }; } catch (e) {}
+  // Drop what Charlie already merged: same id and same text in this page's own list.
+  const seedC = new Map(); SEED.issues.forEach((i) => (i.comments || []).forEach((c) => seedC.set(c.id, c)));
+  Object.values(mine.items).forEach((c) => { const s = seedC.get(c.id); if (s && s.body === c.body) delete mine.items[c.id]; });
+  mine.deleted = mine.deleted.filter((id) => seedC.has(id));
+  saveMine();
+}
+function saveMine(){ localStorage.setItem(CKEY, JSON.stringify(mine)); }
+function load(){
+  loadMine();
+  let stored = null, legacy = null;
+  try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!stored) { try { legacy = JSON.parse(localStorage.getItem(OLDKEY) || 'null'); } catch (e) {} }
+  if (stored && stored.base === SEED.updated) { data = stored.data; edited = stored.edited || {}; removed = stored.removed || {}; return; }
+  if (stored && stored.data) { edited = stored.edited || {}; removed = stored.removed || {}; }
+  else if (legacy && legacy.data) {
+    // Lists saved before comments existed: count an issue as yours if it differs from this page's list.
+    stored = legacy;
+    const seedBy = new Map(SEED.issues.map((i) => [i.id, i]));
+    legacy.data.issues.forEach((li) => { const s = seedBy.get(li.id); if (!s || !sameFields(li, s)) edited[li.id] = li.updated || new Date(0).toISOString(); });
+  }
+  if (!stored || !stored.data) { data = clone(SEED); return; }
+  const r = mergeLists(stored.data, SEED);
+  data = r.list; save();
+  if (r.kept) banner('This page has a newer list from Charlie. Your comments and your changes to ' + r.kept + (r.kept === 1 ? ' issue' : ' issues') + ' are kept.');
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify({ base: SEED.updated, data, edited, removed })); }
+function markEdited(id){ edited[id] = nowIso(); }
+function banner(text){ const b = $('#banner'); b.innerHTML = esc(text) + ' <button class="btn" id="dismiss">OK</button>'; b.classList.remove('hidden'); $('#dismiss').onclick = () => b.classList.add('hidden'); }
+let toastT; function toast(t){ let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), 2200); }
+
+// comments shown for an issue: the list's comments, then your local ones on top (newer edit wins), minus the ones you deleted
+function commentsOf(i){
+  const m = new Map((i.comments || []).map((c) => [c.id, c]));
+  Object.values(mine.items).forEach((c) => { if (c.issueId !== i.id) return; const o = m.get(c.id); if (!o || stamp(c) >= stamp(o)) m.set(c.id, c); });
+  mine.deleted.forEach((id) => m.delete(id));
+  return [...m.values()].sort((x, y) => new Date(x.createdAt) - new Date(y.createdAt));
+}
+const seedCommentMap = () => { const m = new Map(); SEED.issues.forEach((i) => (i.comments || []).forEach((c) => m.set(c.id, c))); return m; };
+function pending(all){
+  const seedC = seedCommentMap();
+  const comments = [];
+  data.issues.forEach((i) => commentsOf(i).forEach((c) => { if (c.author !== ME) return; const s = seedC.get(c.id); if (all || !s || s.body !== c.body) comments.push({ issueId: i.id, issueTitle: i.title, id: c.id, author: c.author, createdAt: c.createdAt, editedAt: c.editedAt, body: c.body, state: !s ? 'new' : (s.body !== c.body ? 'edited' : 'sent before') }); }));
+  const deleted = mine.deleted.filter((id) => { const s = seedC.get(id); return s && s.author === ME; });
+  const seedBy = new Map(SEED.issues.map((i) => [i.id, i]));
+  const issueEdits = [];
+  data.issues.forEach((i) => {
+    const s = seedBy.get(i.id);
+    if (!s) { issueEdits.push({ issueId: i.id, title: i.title, new: true, issue: Object.assign(clone(i), { comments: [] }) }); return; }
+    const changes = {};
+    FIELDS.forEach((f) => { if (JSON.stringify(i[f] == null ? null : i[f]) !== JSON.stringify(s[f] == null ? null : s[f])) changes[f] = { from: s[f], to: i[f] }; });
+    if (Object.keys(changes).length) issueEdits.push({ issueId: i.id, title: i.title, changes });
+  });
+  SEED.issues.forEach((s) => { if (!data.issues.some((i) => i.id === s.id)) issueEdits.push({ issueId: s.id, title: s.title, deletedIssue: true }); });
+  return { comments, deleted, issueEdits };
+}
 const nowIso = () => { const d = new Date(); const o = -d.getTimezoneOffset(); const p = (n) => String(Math.floor(Math.abs(n))).padStart(2, '0'); return new Date(d.getTime() + o*60000).toISOString().slice(0,19) + (o >= 0 ? '+' : '-') + p(o/60) + ':' + p(o%60); };
 const fmt = (iso, withTime) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return iso; return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }) + (withTime ? ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''); };
 
@@ -258,7 +411,7 @@ function fill(sel, vals){ const s = $(sel); vals.forEach((v) => { const o = docu
 function filtered(){
   const t = $('#fText').value.trim().toLowerCase(), ty = $('#fType').value, a = $('#fArea').value, r = $('#fRel').value, p = $('#fPrio').value;
   return data.issues.filter((i) => (!ty || i.type === ty) && (!a || i.area === a) && (!r || i.release === r) && (!p || i.priority === p) && (!statusFilter || i.status === statusFilter) &&
-    (!t || (i.id + ' ' + i.title + ' ' + (i.body || '') + ' ' + (i.labels || []).join(' ')).toLowerCase().includes(t)));
+    (!t || (i.id + ' ' + i.title + ' ' + (i.body || '') + ' ' + (i.labels || []).join(' ') + ' ' + commentsOf(i).map((c) => c.body).join(' ')).toLowerCase().includes(t)));
 }
 const prOrder = { Urgent: 0, High: 1, Medium: 2, Low: 3 };
 const sortI = (a, b) => (prOrder[a.priority] - prOrder[b.priority]) || (parseInt(a.id.split('-')[1]) - parseInt(b.id.split('-')[1]));
@@ -269,9 +422,11 @@ function renderStats(){
   s.innerHTML = data.statuses.map((st) => `<button class="stat" data-s="${esc(st)}" aria-pressed="${statusFilter === st}">${stIcon(st)}${esc(st)} <b>${data.issues.filter((i) => i.status === st).length}</b></button>`).join('') + `<span class="stat" style="cursor:default">Total <b>${data.issues.length}</b></span>`;
   s.querySelectorAll('button.stat').forEach((b) => b.onclick = () => { statusFilter = statusFilter === b.dataset.s ? '' : b.dataset.s; render(); });
 }
+const CMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+const ccHTML = (i) => { const n = commentsOf(i).length; return n ? `<span class="cc" title="${n} comment${n === 1 ? '' : 's'}" aria-label="${n} comment${n === 1 ? '' : 's'}">${CMI}${n}</span>` : ''; };
 function cardHTML(i){
   const p = clProg(i);
-  return `<button class="card" draggable="true" data-id="${esc(i.id)}"><span class="meta">${prIcon(i.priority)}<span class="mono">${esc(i.id)}</span>${p ? `<span class="prog" style="margin-left:auto">&#9745; ${p}</span>` : ''}</span><span class="t">${esc(i.title)}</span><span class="ex">${esc(excerpt(i.body))}</span><span class="chips"><span class="chip type-${esc(i.type)}">${esc(i.type)}</span><span class="chip">${esc(i.area)}</span><span class="chip">${esc(i.release)}</span></span></button>`;
+  return `<button class="card" draggable="true" data-id="${esc(i.id)}"><span class="meta">${prIcon(i.priority)}<span class="mono">${esc(i.id)}</span><span class="right">${p ? `<span class="prog">&#9745; ${p}</span>` : ''}${ccHTML(i)}</span></span><span class="t">${esc(i.title)}</span><span class="ex">${esc(excerpt(i.body))}</span><span class="chips"><span class="chip type-${esc(i.type)}">${esc(i.type)}</span><span class="chip">${esc(i.area)}</span><span class="chip">${esc(i.release)}</span></span></button>`;
 }
 function render(){
   renderStats();
@@ -282,10 +437,13 @@ function render(){
   b.querySelectorAll('.col').forEach((col) => {
     col.ondragover = (e) => { e.preventDefault(); col.classList.add('over'); };
     col.ondragleave = () => col.classList.remove('over');
-    col.ondrop = (e) => { e.preventDefault(); col.classList.remove('over'); const i = byId(e.dataTransfer.getData('text/plain')); if (i && i.status !== col.dataset.s) { setStatus(i, col.dataset.s, 'Moved on the board'); save(); render(); } };
+    col.ondrop = (e) => { e.preventDefault(); col.classList.remove('over'); const i = byId(e.dataTransfer.getData('text/plain')); if (i && i.status !== col.dataset.s) { setStatus(i, col.dataset.s, 'Moved on the board'); markEdited(i.id); save(); render(); } };
   });
   const statusRank = Object.fromEntries(data.statuses.map((s, n) => [s, n]));
-  $('#tbody').innerHTML = list.slice().sort((a, b2) => (statusRank[a.status] - statusRank[b2.status]) || sortI(a, b2)).map((i) => `<tr class="trow" tabindex="0" data-id="${esc(i.id)}"><td title="${esc(i.status)}">${stIcon(i.status)}</td><td class="mono">${esc(i.id)}</td><td class="title">${esc(i.title)}</td><td><span class="chip type-${esc(i.type)}">${esc(i.type)}</span></td><td>${prIcon(i.priority)} ${esc(i.priority)}</td><td>${esc(i.area)}</td><td>${esc(i.release)}</td><td class="prog">${clProg(i)}</td><td class="prog">${fmt(i.updated)}</td></tr>`).join('');
+  $('#tbody').innerHTML = list.slice().sort((a, b2) => (statusRank[a.status] - statusRank[b2.status]) || sortI(a, b2)).map((i) => `<tr class="trow" tabindex="0" data-id="${esc(i.id)}"><td title="${esc(i.status)}">${stIcon(i.status)}</td><td class="mono">${esc(i.id)}</td><td class="title">${esc(i.title)}</td><td><span class="chip type-${esc(i.type)}">${esc(i.type)}</span></td><td>${prIcon(i.priority)} ${esc(i.priority)}</td><td>${esc(i.area)}</td><td>${esc(i.release)}</td><td class="prog">${clProg(i)}</td><td>${ccHTML(i)}</td><td class="prog">${fmt(i.updated)}</td></tr>`).join('');
+  const pc = pending(false), n = pc.comments.length + pc.deleted.length;
+  $('#sendCount').textContent = n; $('#bSendTop').classList.toggle('hidden', !n);
+  $('#bSend').textContent = 'Send my comments to Charlie' + (n ? ' (' + n + ')' : '');
   document.querySelectorAll('.trow').forEach((r) => { r.onclick = () => openIssue(r.dataset.id); r.onkeydown = (e) => { if (e.key === 'Enter') openIssue(r.dataset.id); }; });
 }
 const byId = (id) => data.issues.find((i) => i.id === id);
@@ -293,6 +451,7 @@ function setStatus(i, to, note){ if (i.status === to) return; i.history = i.hist
 
 // detail
 function openIssue(id, edit){
+  if (openId !== id) { editingComment = null; $('#cText').value = ''; sizeBox(); }
   openId = id; editing = !!edit;
   $('#panel').classList.add('open'); $('#scrim').classList.add('open'); $('#panel').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -301,19 +460,73 @@ function openIssue(id, edit){
 }
 function closePanel(){
   if (editing && !confirm('Close without saving your edits?')) return;
+  if ($('#cText').value.trim() && !confirm('Close and throw away the comment you started?')) return;
+  $('#cText').value = ''; sizeBox(); editingComment = null;
   editing = false; openId = null;
   $('#panel').classList.remove('open'); $('#scrim').classList.remove('open'); $('#panel').setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
+  const pn = $('#panel'); pn.style.top = pn.style.height = pn.style.bottom = '';
   history.replaceState(null, '', location.pathname + location.search);
 }
 function step(d){
-  if (editing) return;
+  if (editing || editingComment || $('#cText').value.trim()) return;
   const ids = view === 'table' ? [...document.querySelectorAll('.trow')].map((r) => r.dataset.id) : [...document.querySelectorAll('.card')].map((c) => c.dataset.id);
   const n = ids.indexOf(openId); if (n < 0 || !ids.length) return;
   openIssue(ids[(n + d + ids.length) % ids.length]);
 }
-function drawPanel(){
+function timelineHTML(i){
+  const items = (i.history || []).map((h) => ({ k: 'h', at: h.at, h })).concat(commentsOf(i).map((c) => ({ k: 'c', at: c.createdAt, c })));
+  items.sort((a, b) => (new Date(a.at) - new Date(b.at)) || (a.k === 'h' ? -1 : 1));
+  const seedC = seedCommentMap();
+  const li = items.map((x) => {
+    if (x.k === 'h') return `<li class="ev">${stIcon(x.h.to)}<span>Moved to <b>${esc(x.h.to)}</b>${x.h.note ? ' &middot; ' + esc(x.h.note) : ''} &middot; <time datetime="${esc(x.h.at)}">${fmt(x.h.at, true)}</time></span></li>`;
+    const c = x.c, own = c.author === ME, unsent = own && (!seedC.has(c.id) || seedC.get(c.id).body !== c.body);
+    const acts = own ? `<span class="cact"><button type="button" data-cedit="${esc(c.id)}" aria-label="Edit comment" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button type="button" data-cdel="${esc(c.id)}" aria-label="Delete comment" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></span>` : '';
+    const body = editingComment === c.id
+      ? `<div class="cedit"><textarea id="ceText" aria-label="Edit your comment">${esc(c.body)}</textarea><div class="row"><button type="button" class="btn" id="ceCancel">Cancel</button><button type="button" class="btn primary" id="ceSave">Save</button></div></div>`
+      : `<div class="md cbody">${md(c.body)}</div>`;
+    return `<li class="cm${unsent ? ' new' : ''}" id="cm-${esc(c.id)}"><div class="av ${own ? 'av-g' : 'av-c'}" aria-hidden="true">${esc((c.author || '?')[0])}</div><div class="cbox"><div class="chead"><b>${esc(c.author)}</b><time datetime="${esc(c.createdAt)}" title="${esc(new Date(c.createdAt).toLocaleString())}">${fmt(c.createdAt, true)}</time>${c.editedAt ? '<span class="edt">(edited)</span>' : ''}${unsent ? '<span class="edt" title="Not sent to Charlie yet">&middot; not sent</span>' : ''}${editingComment === c.id ? '' : acts}</div>${body}</div></li>`;
+  }).join('');
+  const n = commentsOf(i).length;
+  return `<div class="sect" id="activity"><h4>Activity <span class="prog">${n} comment${n === 1 ? '' : 's'}</span></h4><ul class="tl2">${li}</ul>${n ? '' : '<p class="nocm">No comments yet. Write yours below.</p>'}</div>`;
+}
+function bindComments(i){
+  const pb = $('#pBody');
+  pb.querySelectorAll('[data-cedit]').forEach((b) => b.onclick = () => { editingComment = b.dataset.cedit; drawPanel(true); const t = $('#ceText'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } });
+  pb.querySelectorAll('[data-cdel]').forEach((b) => b.onclick = () => { if (confirm('Delete this comment?')) deleteComment(b.dataset.cdel); });
+  const t = $('#ceText');
+  if (t) {
+    const doSave = () => { const v = t.value.trim(); if (!v) { if (confirm('Empty comment. Delete it?')) deleteComment(editingComment); return; } editComment(editingComment, v); };
+    $('#ceSave').onclick = doSave;
+    $('#ceCancel').onclick = () => { editingComment = null; drawPanel(true); };
+    t.onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doSave(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); editingComment = null; drawPanel(true); } };
+  }
+}
+function findComment(id){ for (const i of data.issues) { const c = commentsOf(i).find((x) => x.id === id); if (c) return Object.assign({ issueId: i.id }, c); } return null; }
+function addComment(body){
+  const i = byId(openId); if (!i || !body.trim()) return;
+  const id = 'c-g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  mine.items[id] = { id, issueId: i.id, author: ME, createdAt: nowIso(), body: body.trim() };
+  saveMine(); drawPanel(true); render();
+  const el = document.getElementById('cm-' + id); if (el) el.scrollIntoView({ block: 'end' });
+}
+function editComment(id, body){
+  const c = findComment(id); if (!c || c.author !== ME) return;
+  mine.items[id] = Object.assign({}, c, { body, editedAt: nowIso() });
+  saveMine(); editingComment = null; drawPanel(true); render();
+}
+function deleteComment(id){
+  const c = findComment(id); if (!c || c.author !== ME) return;
+  delete mine.items[id];
+  const inList = data.issues.some((i) => (i.comments || []).some((x) => x.id === id)) || SEED.issues.some((i) => (i.comments || []).some((x) => x.id === id));
+  if (inList && !mine.deleted.includes(id)) mine.deleted.push(id);
+  saveMine(); editingComment = null; drawPanel(true); render(); toast('Comment deleted');
+}
+function sizeBox(){ const t = $('#cText'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 168) + 'px'; $('#cSend').disabled = !t.value.trim(); }
+function drawPanel(keepScroll){
   const i = byId(openId); if (!i) return closePanel();
+  const pbScroll = $('#pBody').scrollTop;
+  $('#composer').classList.toggle('hidden', editing);
   $('#crumb').innerHTML = `${stIcon(i.status)}<span class="mono">${esc(i.id)}</span><span>&middot;</span><span>${esc(i.area)}</span>`;
   $('#pEdit').classList.toggle('hidden', editing);
   $('#pPrev').classList.toggle('hidden', editing); $('#pNext').classList.toggle('hidden', editing);
@@ -331,10 +544,10 @@ function drawPanel(){
   if (!editing) {
     const cl = (i.checklist || []).length ? `<div class="sect"><h4>Checklist <span class="prog">${clProg(i)}</span></h4><ul class="cl">${i.checklist.map((c, n) => `<li class="${c.done ? 'done' : ''}"><input type="checkbox" data-n="${n}" ${c.done ? 'checked' : ''} aria-label="${esc(c.text)}"><span>${esc(c.text)}</span></li>`).join('')}</ul></div>` : '';
     const links = (i.links || []).length ? `<div class="sect"><h4>Commits, files and links</h4><div class="links">${i.links.map((l) => /^https?:/.test(l) ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>` : `<span><code>${esc(l)}</code></span>`).join('')}</div></div>` : '';
-    const hist = (i.history || []).length ? `<div class="sect"><h4>Activity</h4><ul class="tl">${i.history.slice().reverse().map((h) => `<li>${stIcon(h.to)}<time>${fmt(h.at, true)}</time><strong>${esc(h.to)}</strong>${h.note ? ' &middot; ' + esc(h.note) : ''}</li>`).join('')}</ul></div>` : '';
-    $('#pBody').innerHTML = `<div class="main"><h2 class="dtitle" id="pTitle">${esc(i.title)}</h2><div class="md">${md(i.body) || '<p class="sub">No write-up yet. Tap the pencil to add one.</p>'}</div>${cl}${links}${hist}</div>${side}`;
-    $('#pBody').querySelectorAll('.cl input').forEach((cb) => cb.onchange = () => { i.checklist[+cb.dataset.n].done = cb.checked; i.updated = nowIso(); save(); drawPanel(); render(); });
-    $('#pBody').scrollTop = 0;
+    $('#pBody').innerHTML = `<div class="main"><h2 class="dtitle" id="pTitle">${esc(i.title)}</h2><div class="md">${md(i.body) || '<p class="sub">No write-up yet. Tap the pencil to add one.</p>'}</div>${cl}${links}${timelineHTML(i)}</div>${side}`;
+    $('#pBody').querySelectorAll('.cl input').forEach((cb) => cb.onchange = () => { i.checklist[+cb.dataset.n].done = cb.checked; i.updated = nowIso(); markEdited(i.id); save(); drawPanel(true); render(); });
+    bindComments(i);
+    $('#pBody').scrollTop = keepScroll ? pbScroll : 0;
     return;
   }
   const opt = (vals, cur) => vals.map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
@@ -357,7 +570,7 @@ function drawPanel(){
   $('#eAddCl').onclick = () => { $('#eCl').insertAdjacentHTML('beforeend', clRow({ text: '', done: false })); bindCl(); };
   bindCl();
   $('#eCancel').onclick = () => { editing = false; drawPanel(); };
-  $('#eDel').onclick = () => { if (confirm('Delete ' + i.id + '?')) { data.issues = data.issues.filter((x) => x !== i); save(); editing = false; closePanel(); render(); } };
+  $('#eDel').onclick = () => { if (confirm('Delete ' + i.id + '?')) { data.issues = data.issues.filter((x) => x !== i); removed[i.id] = nowIso(); delete edited[i.id]; save(); editing = false; closePanel(); render(); } };
   $('#edForm').onsubmit = (e) => {
     e.preventDefault();
     const st = $('#eStatus').value;
@@ -365,7 +578,7 @@ function drawPanel(){
     Object.assign(i, { title: $('#eTitle').value.trim() || i.title, priority: $('#ePrio').value, type: $('#eType').value, area: $('#eArea').value, release: $('#eRel').value.trim(),
       labels: $('#eLabels').value.split(',').map((s) => s.trim()).filter(Boolean), body: $('#eBody').value, links: $('#eLinks').value.split('\n').map((s) => s.trim()).filter(Boolean),
       checklist: [...document.querySelectorAll('#eCl .clrow')].map((r) => ({ text: r.querySelector('input[type=text]').value.trim(), done: r.querySelector('input[type=checkbox]').checked })).filter((c) => c.text), updated: nowIso() });
-    save(); editing = false; drawPanel(); render();
+    markEdited(i.id); save(); editing = false; drawPanel(); render();
   };
   $('#eTitle').focus();
 }
@@ -375,7 +588,18 @@ function bindCl(){ document.querySelectorAll('#eCl .rm').forEach((b) => b.onclic
 $('#pClose').onclick = closePanel; $('#scrim').onclick = closePanel;
 $('#pEdit').onclick = () => { editing = true; drawPanel(); };
 $('#pPrev').onclick = () => step(-1); $('#pNext').onclick = () => step(1);
+$('#cText').oninput = sizeBox;
+$('#cText').onkeydown = (e) => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || (!e.shiftKey && !coarse && !e.isComposing))) { e.preventDefault(); $('#composer').requestSubmit ? $('#composer').requestSubmit() : $('#composer').onsubmit(e); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.target.blur(); }
+};
+$('#composer').onsubmit = (e) => { e.preventDefault(); const v = $('#cText').value; if (!v.trim()) return; $('#cText').value = ''; sizeBox(); addComment(v); };
+if (coarse) $('#cText').setAttribute('enterkeyhint', 'enter');
+// keep the panel (and the comment box) above the phone keyboard
+if (window.visualViewport) { const fit = () => { const p = $('#panel'); if (!openId) { p.style.height = ''; p.style.top = ''; return; } p.style.top = visualViewport.offsetTop + 'px'; p.style.height = visualViewport.height + 'px'; p.style.bottom = 'auto'; }; visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
 document.addEventListener('keydown', (e) => {
+  if (!$('#sendDlg').classList.contains('hidden')) { if (e.key === 'Escape') $('#sendDlg').classList.add('hidden'); return; }
+  if (e.target && e.target.closest && e.target.closest('.composer,.cedit')) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '');
   if (e.key === 'Escape' && openId) { if (editing) { if (confirm('Discard your edits?')) { editing = false; drawPanel(); } } else closePanel(); return; }
   if (!openId || typing || editing) return;
@@ -396,10 +620,65 @@ $('#bAdd').onclick = () => {
     body: '## Summary\n\n## Why it matters\n\n## How it works\n\n## Open questions\n\n## Acceptance criteria\n- [ ] \n', history: [{ at: t, to: 'To do', note: 'Created' }] };
   data.issues.push(i); save(); render(); openIssue(i.id, true);
 };
-$('#bExport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); a.download = 'ISSUES.json'; a.click(); };
+const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+$('#bExport').onclick = () => { const out = clone(data); out.issues.forEach((i) => { i.comments = commentsOf(i).map((c) => { const x = Object.assign({}, c); delete x.issueId; return x; }); }); download('ISSUES.json', JSON.stringify(out, null, 1), 'application/json'); };
 $('#bImport').onclick = () => $('#file').click();
-$('#file').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.issues)) throw 0; data = Object.assign(JSON.parse(JSON.stringify(SEED)), j); save(); render(); } catch (err) { alert('That file is not an issue list.'); } e.target.value = ''; };
-$('#bReset').onclick = () => { if (confirm('Throw away browser edits and go back to the saved list?')) { data = JSON.parse(JSON.stringify(SEED)); save(); render(); } };
+function extractJson(text){ try { return JSON.parse(text); } catch (e) {} const m = text.match(/-----BEGIN ALTARWORD COMMENTS-----\s*(\{[\s\S]*\})\s*-----END ALTARWORD COMMENTS-----/); if (m) return JSON.parse(m[1]); throw new Error('not json'); }
+$('#file').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = extractJson(await f.text());
+    if (j && j.kind === 'altarword-issue-comments') {
+      // your own comments export, e.g. from another browser: bring them in as yours
+      let n = 0;
+      (j.comments || []).forEach((c) => { if (c.author !== ME || !byId(c.issueId)) return; const o = findComment(c.id); if (!o || stamp(c) > stamp(o)) { mine.items[c.id] = { id: c.id, issueId: c.issueId, author: ME, createdAt: c.createdAt, editedAt: c.editedAt, body: c.body }; n++; } });
+      (j.deleted || []).forEach((id) => { if (!mine.deleted.includes(id)) mine.deleted.push(id); delete mine.items[id]; });
+      saveMine(); render(); if (openId) drawPanel(true); toast('Brought in ' + n + ' comment' + (n === 1 ? '' : 's'));
+    } else if (j && Array.isArray(j.issues)) {
+      const before = data.issues.reduce((s, i) => s + commentsOf(i).length, 0);
+      const r = mergeLists(data, Object.assign(clone(SEED), j));
+      data = r.list; save(); render(); if (openId) drawPanel(true);
+      const after = data.issues.reduce((s, i) => s + commentsOf(i).length, 0);
+      toast('Merged ' + j.issues.length + ' issues. ' + (after - before) + ' new comments. Your comments and ' + r.kept + ' edited issues kept.');
+    } else throw 0;
+  } catch (err) { alert('That file is not an issue list or a comments export.'); }
+  e.target.value = '';
+};
+$('#bReset').onclick = () => { if (confirm('Throw away your issue edits and go back to the saved list? Your comments are kept.')) { data = clone(SEED); edited = {}; removed = {}; save(); render(); } };
+
+// send comments to Charlie
+function exportText(all){
+  const p = pending(all), when = new Date();
+  const payload = { kind: 'altarword-issue-comments', version: 1, from: ME, exportedAt: nowIso(), pageList: SEED.updated, comments: p.comments, deleted: p.deleted, issueEdits: p.issueEdits };
+  const counts = { new: p.comments.filter((c) => c.state === 'new').length, edited: p.comments.filter((c) => c.state === 'edited').length };
+  const lines = ['Comments for Charlie from the AltarWord issue tracker', 'Exported ' + when.toLocaleString() + '. ' + counts.new + ' new, ' + counts.edited + ' edited' + (all ? ', ' + (p.comments.length - counts.new - counts.edited) + ' sent before' : '') + ', ' + p.deleted.length + ' deleted, ' + p.issueEdits.length + ' issue edits.', ''];
+  const byIssue = {}; p.comments.forEach((c) => (byIssue[c.issueId] = byIssue[c.issueId] || []).push(c));
+  Object.keys(byIssue).forEach((id) => { lines.push(id + ' \u00b7 ' + byIssue[id][0].issueTitle); byIssue[id].forEach((c) => { lines.push(ME + ', ' + fmt(c.createdAt, true) + (c.state !== 'new' ? ' (' + c.state + ')' : '') + ':'); lines.push(c.body); lines.push(''); }); });
+  if (p.deleted.length) { lines.push('Deleted comments: ' + p.deleted.join(', ')); lines.push(''); }
+  p.issueEdits.forEach((e) => lines.push('Edited ' + e.issueId + ' \u00b7 ' + e.title + ': ' + (e.new ? 'new issue' : e.deletedIssue ? 'deleted' : Object.keys(e.changes).join(', '))));
+  if (p.issueEdits.length) lines.push('');
+  lines.push('-----BEGIN ALTARWORD COMMENTS-----', JSON.stringify(payload), '-----END ALTARWORD COMMENTS-----');
+  return { text: lines.join('\n'), payload, n: p.comments.length + p.deleted.length + p.issueEdits.length };
+}
+function fillSend(){
+  const r = exportText($('#sendAll').checked);
+  $('#sendText').value = r.text;
+  $('#sendSum').textContent = r.n ? (r.payload.comments.length + ' comment' + (r.payload.comments.length === 1 ? '' : 's') + ', ' + r.payload.deleted.length + ' deleted, ' + r.payload.issueEdits.length + ' issue edits ready to send.') : 'Nothing new to send. Tick the box to send all your comments again.';
+  return r;
+}
+const openSend = () => { fillSend(); $('#sendDlg').classList.remove('hidden'); $('#sendCopy').focus(); };
+$('#bSend').onclick = openSend; $('#bSendTop').onclick = openSend;
+$('#sendAll').onchange = fillSend;
+$('#sendClose').onclick = () => $('#sendDlg').classList.add('hidden');
+$('#sendDlg').onclick = (e) => { if (e.target.id === 'sendDlg') $('#sendDlg').classList.add('hidden'); };
+$('#sendCopy').onclick = async () => {
+  const t = $('#sendText').value; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+  if (!ok) { const ta = $('#sendText'); ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0, t.length); try { ok = document.execCommand('copy'); } catch (e) {} ta.setAttribute('readonly', ''); }
+  toast(ok ? 'Copied. Paste it in our chat.' : 'Select the text and copy it.');
+};
+if (navigator.share) { $('#sendShare').classList.remove('hidden'); $('#sendShare').onclick = () => navigator.share({ title: 'AltarWord comments for Charlie', text: $('#sendText').value }).catch(() => {}); }
+$('#sendDl').onclick = () => { const r = fillSend(); const d = new Date(), p = (n) => String(n).padStart(2, '0'); download('altarword-comments-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.json', JSON.stringify(r.payload, null, 1), 'application/json'); };
 
 load();
 fill('#fType', data.types || ['Bug', 'Feature', 'Task', 'Test', 'Release']);

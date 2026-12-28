@@ -1,6 +1,6 @@
 # AltarWord backlog
 
-> **Issue tracker:** docs/ISSUES.json is the live issue list (statuses Backlog, To do, In progress, Review, Done). Every run that changes the project must update it and rebuild the page with `python3 tools/build-issue-tracker.py`. This file keeps the history and longer notes.
+> **Issue tracker:** docs/ISSUES.json is the live issue list (statuses Backlog, To do, In progress, Review, Done). Every run that changes the project must update it and rebuild the page with `python3 tools/build-issue-tracker.py`. **Every run that changes an issue must also post a Charlie comment on it** (what changed, why, evidence): `python3 tools/add-issue-comment.py AW-n "..."`. When GinJah sends comments from the tracker ("Send my comments to Charlie"), save the pasted text or file and run `python3 tools/merge-issue-comments.py <file>` (dry run), then `--yes`; act on each comment and answer it with a Charlie comment. This file keeps the history and longer notes.
 
 > **Dec 27, 2026: Packs v1 released** (cleanup, full suite, Firebase deploy, Vercel, push). The two "before version 1" lists below are history now; what is still open lives in ISSUES.json.
 
