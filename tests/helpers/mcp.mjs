@@ -6,11 +6,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { PROJECT } from './emulator.mjs';
 import { FN_AF } from './owners.mjs';
+import { FIRESTORE_ORIGIN, FIRESTORE_HOST } from './ports.mjs';
 
 export const MCP_URL = `${FN_AF}/mcp`;
-const FS = `http://127.0.0.1:8085/v1/projects/${PROJECT}/databases/(default)/documents`;
+const FS = `${FIRESTORE_ORIGIN}/v1/projects/${PROJECT}/databases/(default)/documents`;
 
-process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
+process.env.FIRESTORE_EMULATOR_HOST = FIRESTORE_HOST;
 process.env.GCLOUD_PROJECT = PROJECT;
 const FUNCTIONS = path.resolve(new URL('../../functions', import.meta.url).pathname);
 export const fnRequire = createRequire(path.join(FUNCTIONS, 'index.js'));

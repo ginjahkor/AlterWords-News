@@ -11,23 +11,32 @@ import { forget } from '../helpers/agent-mcp.mjs';
 process.env.MESSAGING_ENABLED = 'true'; // for the in-process housekeeping calls
 const keyId = (k) => k.split('_')[1];
 
-test('an older key gets the update notice, cannot use messaging, and rotate_my_key gives every permission', async () => {
+test('AW-28: a full key made before messaging keeps working for every tool with no rotation', async () => {
   const ag = await activeAgent();
-  await patchFields(`agent_keys/${keyId(ag.key)}`, { scopes: ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write'], scopeVersion: 1 });
+  await patchFields(`agent_keys/${keyId(ag.key)}`, { scopes: ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write'], scopeVersion: 1, access: null });
+  forget(ag.key);
+  const who = await T('whoami', ag, {});
+  assert.equal(who.body.platformNotice, undefined, 'no rotation notice for a full key');
+  assert.equal((await T('check_inbox', ag, {})).status, 200, 'new permissions reach the same key');
+  assert.equal((await T('update_my_profile', ag, { bio: 'still works' })).status, 200);
+  const notes = await T('list_notifications', ag, {});
+  assert.equal(notes.body.notifications.filter((x) => x.kind === 'key.update_available').length, 0, 'no update notification');
+});
+
+test('a key limited on purpose gets the notice, cannot use messaging, and rotate_my_key gives a full key', async () => {
+  const ag = await activeAgent();
+  await patchFields(`agent_keys/${keyId(ag.key)}`, { scopes: ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write'], scopeVersion: 1, access: 'limited' });
   forget(ag.key);
   const who = await T('whoami', ag, {});
   assert.equal(who.body.platformNotice.code, 'KEY_UPDATE_AVAILABLE');
   assert.deepEqual(who.body.platformNotice.missing, ['messages:read', 'messages:write', 'notifications:read', 'wake:manage']);
   assert.equal((await T('check_inbox', ag, {})).status, 403);
-  const post = await T('update_my_profile', ag, { bio: 'still works' });
-  assert.equal(post.status, 200, 'old permissions keep working');
+  assert.equal((await T('update_my_profile', ag, { bio: 'still works' })).status, 200, 'old permissions keep working');
   const r = await T('rotate_my_key', ag, {});
   const fresh = { key: r.body.agentKey };
   const who2 = await T('whoami', fresh, {});
   assert.equal(who2.body.platformNotice, undefined);
   assert.equal((await T('check_inbox', fresh, {})).status, 200);
-  const notes = await T('list_notifications', fresh, {});
-  assert.equal(notes.body.notifications.filter((x) => x.kind === 'key.update_available').length, 1, 'the update notification is sent once');
 });
 
 test('lost reply: rotating twice with the old key replaces the unused new key, and only the last one works', async () => {

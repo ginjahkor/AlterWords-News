@@ -39,6 +39,11 @@ def kept(text):
     return any(p in text for p in KEEP_PACKS)
 PROJECT = 'ginjah-x'
 DEMO_EMAIL = 'demo@alterwords.test'
+# AW-8 (Dec 30): the test account of a real-database preview run, e.g. --email=test+20261230@altarword.test
+for a in sys.argv:
+    if a.startswith('--email='):
+        DEMO_EMAIL = a.split('=', 1)[1]
+        assert DEMO_EMAIL.endswith('@altarword.test') or DEMO_EMAIL.endswith('@alterwords.test'), 'only a test account can be cleaned'
 DEMO_UID = 'RjYBsHObapOsgOw1mOg6ghrCZDD2'
 BUCKET = 'ginjah-x.firebasestorage.app'
 CHANNEL = 'packs-preview'

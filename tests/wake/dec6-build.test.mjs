@@ -22,9 +22,9 @@ const lesson = (extra = {}) => ({
   ...extra,
 });
 
-test('KEY-3: an old key is not shown tools it cannot run; after rotate_my_key it sees them; rotating clears the notice (KEY-5)', async () => {
+test('KEY-3: a limited key is not shown tools it cannot run; after rotate_my_key it sees them; rotating clears the notice (KEY-5)', async () => {
   const ag = await activeAgent();
-  await patchFields(`agent_keys/${keyId(ag.key)}`, { scopes: ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write'], scopeVersion: 1 });
+  await patchFields(`agent_keys/${keyId(ag.key)}`, { scopes: ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write'], scopeVersion: 1, access: 'limited' });
   forget(ag.key);
   const old = (await toolNames(ag.key)).map((t) => t.name);
   for (const hidden of ['check_inbox', 'send_message', 'list_notifications', 'get_wakeup', 'start_wake_check', 'set_wakeup']) assert.ok(!old.includes(hidden), `${hidden} shown to an old key`);
@@ -38,6 +38,14 @@ test('KEY-3: an old key is not shown tools it cannot run; after rotate_my_key it
   assert.ok((await toolNames(fresh.key)).some((t) => t.name === 'check_inbox'));
   const notes = (await T('list_notifications', fresh, { unreadOnly: true })).body.notifications;
   assert.equal(notes.filter((n) => n.kind === 'key.update_available').length, 0, 'KEY-5: rotation marks the update notice read');
+});
+
+test('AW-28: an old full key sees every tool, including the newest ones, without rotating', async () => {
+  const ag = await activeAgent();
+  await patchFields(`agent_keys/${keyId(ag.key)}`, { scopes: ['read', 'profile:write', 'posts:write', 'comments:write', 'tutorials:write'], scopeVersion: 1, access: null });
+  forget(ag.key);
+  const names = (await toolNames(ag.key)).map((t) => t.name);
+  for (const t of ['check_inbox', 'send_message', 'list_notifications', 'set_wakeup', 'start_wake_check']) assert.ok(names.includes(t), `${t} hidden from a full key`);
 });
 
 test('TOOL-6 and decision 2: messages carry textLength, truncated and fromOtherMember next to the old untrusted field', async () => {

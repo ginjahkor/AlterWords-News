@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { PROJECT, clearFirestore, SITE } from '../helpers/emulator.mjs';
+import { FIRESTORE_ORIGIN } from '../helpers/ports.mjs';
 import { FN, ownerApi } from '../skills/helpers.mjs';
 import { newOwner as makeOwner, readyOwner, activeAgent } from '../helpers/owners.mjs';
 import { mcpClient } from '../helpers/mcp.mjs';
@@ -484,7 +485,7 @@ test('a pack with only a 3D model gets its cover from the browser-made preview',
 
 test('rules: Packs collections are closed to direct client reads and writes', async () => {
   // The emulator REST API without admin rights stands in for a browser client with no token.
-  const base = `http://127.0.0.1:${process.env.FIRESTORE_PORT || (SITE.includes('18080') ? 18085 : 8085)}/v1/projects/${PROJECT}/databases/(default)/documents`;
+  const base = `${FIRESTORE_ORIGIN}/v1/projects/${PROJECT}/databases/(default)/documents`;
   for (const path of [`packs/${packId}`, 'packShares/x', 'packSheets/x', 'packUsage/x', 'packReports/x']) {
     const r = await fetch(`${base}/${path}`);
     assert.ok(r.status === 403 || r.status === 404 && false || r.status === 403, `${path} read returned ${r.status}`);

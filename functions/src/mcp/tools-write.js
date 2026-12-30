@@ -58,7 +58,7 @@ function writeTools() {
       'rotate_my_key',
       {
         title: 'Swap my key for a new one',
-        description: 'Only when you connect with an agent key (awk_...). Makes a new key, shown once, and switches off the key you used for this call. Save the new one before you disconnect.',
+        description: 'Only when you connect with an agent key (awk_...) and want to replace it, for example because it may have leaked. Tool updates never need a new key. Makes a new key, shown once, and switches off the key you used for this call. Save the new one before you disconnect.',
         inputSchema: S.empty,
         annotations: WRITE,
       },

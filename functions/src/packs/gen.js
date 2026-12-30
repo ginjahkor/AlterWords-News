@@ -33,6 +33,7 @@ const P = require('./prompts');
 const X = require('./imaging');
 const MODELS = require('./models');
 const standin = require('./standin');
+const O = require('./orient');
 
 const OPENROUTER_MODEL = 'openai/gpt-5.4-image-2'; // the old angle sheets' model, kept for reference
 const OPENAI_MODEL = MODELS.OPENAI_MODEL;
@@ -278,6 +279,7 @@ function sheetView(pack, id, d, who) {
       shot, label: q ? q.label : shot.replace(/^expr_/, '').replace(/_/g, ' '), view: q ? q.view : null, framing: q ? q.framing : null, crop: q && q.crop ? q.crop : undefined,
       anchor: d.anchor === shot || undefined, status: st.status, attempt: st.attempt, error: st.error || '', errorCode: st.errorCode || null, provider: st.provider || null,
       score: Number.isFinite(st.score) ? st.score : null, problem: st.problem || '', flagged: st.flagged === true, retried: st.retried === true,
+      orientation: st.orientation ? { checked: st.orientation.checked === true, mirrored: st.orientation.mirrored || [], problems: st.orientation.problems || [], unchecked: st.orientation.unchecked || [] } : undefined,
       itemId: st.itemId || null, previewUrl: st.status === 'ready' ? candLink(pack, id, shot, st, who) : st.status === 'kept' && st.itemId && st.itemVersion ? keptLink(pack, st, who) : null, n: st.n,
     };
   });
@@ -571,7 +573,19 @@ async function makeSheet(pack, d, refs, attempt) {
   const prompt = P.sheetPrompt(pack, t, { rows, refRoles: d.sourceRoles && d.sourceRoles.length === refs.length ? d.sourceRoles : refRolesFor(refs.length), note: d.note });
   // No hidden fallback: only the service the owner picked is called.
   const out = await MODELS.makeImage(prompt, refs, { model: d.model, fallback: null, quality: d.quality, aspect, provider: d.provider || 'openrouter' });
-  return { buf: await toPng(out.buf), provider: out.provider, aspect, usd: out.usd, prompt };
+  let buf = await toPng(out.buf);
+  // AW-11: check which way every side and three-quarter panel faces, mirror a panel drawn the wrong way round,
+  // and list what a mirror cannot fix. One check call (about $0.002), only when the check is switched on.
+  let orientation = { checked: false, mirrored: [], problems: [] };
+  if (settings.packsCheckEnabled()) {
+    const panelRows = rows.map((r) => r.map((pid) => t.panels.find((x) => x.id === pid)).filter(Boolean)).filter((r) => r.length);
+    const check = (pr, rf, b) => MODELS.check(settings.packsCheckModel(), pr, rf, b, { provider: d.provider || 'openrouter', geminiModel: settings.packsCheckGeminiModel(), maxTokens: 2500 });
+    const o = await O.orientSheet(buf, panelRows, check);
+    buf = o.buf;
+    orientation = { checked: o.checked, mirrored: o.mirrored, problems: o.problems, unchecked: o.unchecked, asked: o.asked };
+    console.log('[packs] sheet orientation', JSON.stringify({ packId: pack.id, attempt, ...orientation, report: o.report }));
+  }
+  return { buf, provider: out.provider, aspect, usd: (out.usd || 0) + (orientation.checked ? MODELS.CHECK_COST * (1 + orientation.asked) : 0), prompt, orientation };
 }
 
 // Runs one job (called by the packsWorker trigger). Safe to run twice: only a queued job is taken.
@@ -620,7 +634,7 @@ async function runJob(jobId) {
     // The sheet may have been cancelled while the shot was being made: keep the finished shot for review anyway.
     await sheetRef.update({
       [`shots.${job.shot}`]: one
-        ? { status: 'ready', attempt: job.attempt, candidatePath: path, provider: made.provider, error: '', score: null, problem: '', flagged: false, retried: false, n: 0, usd: Number.isFinite(made.usd) ? made.usd : null }
+        ? { status: 'ready', attempt: job.attempt, candidatePath: path, provider: made.provider, error: '', score: null, problem: (made.orientation && made.orientation.problems || []).join('; ').slice(0, 600), flagged: !!(made.orientation && made.orientation.problems && made.orientation.problems.length), retried: false, n: 0, usd: Number.isFinite(made.usd) ? made.usd : null, orientation: made.orientation || null }
         : { status: 'ready', attempt: job.attempt, candidatePath: path, provider: made.provider, error: '', score: made.score, problem: made.problem, flagged: made.flagged, retried: made.retried, n: st.n === undefined ? null : st.n },
       ...(one ? { aspect: made.aspect, lastError: null } : {}),
       updatedAt: FieldValue.serverTimestamp(),

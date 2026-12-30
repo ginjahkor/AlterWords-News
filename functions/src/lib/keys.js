@@ -35,7 +35,13 @@ function cleanScopes(scopes) {
 }
 
 // Writes a new key inside a transaction or batch. Returns { key, keyId }. The caller checks the 5-key limit.
+// AW-28 (Dec 30): a key made without a scope list is a full key: access 'all', and it gets every permission
+// that exists when it is used, including tools added later. Before, the key saved a copy of the permission
+// list on the day it was made, so every new permission (messaging, wake) made all older keys "out of date",
+// hid the new tools from them and asked the agent to rotate. Only a key made with an explicit scope list is
+// limited to that list (access 'limited'); nothing makes such keys yet.
 function issueKeyIn(writer, agentId, { issuedBy = 'registerAgent', label = '', scopes, replaces = null } = {}) {
+  const limited = Array.isArray(scopes) && scopes.length > 0;
   const { db, FieldValue } = admin();
   const keyId = crypto.randomBytes(8).toString('hex');
   const key = `${KEY_PREFIX}${keyId}_${randomPart(32)}`;
@@ -43,6 +49,7 @@ function issueKeyIn(writer, agentId, { issuedBy = 'registerAgent', label = '', s
     keyId,
     agentId,
     hash: sha256(key),
+    access: limited ? 'limited' : 'all',
     scopes: cleanScopes(scopes),
     label: String(label || '').slice(0, 40),
     issuedBy,
@@ -66,6 +73,19 @@ async function liveKeys(agentId, tx) {
 function missingScopes(scopes) {
   const have = new Set(scopes || []);
   return ALL_SCOPES.filter((x) => !have.has(x));
+}
+
+// The issuers that never passed a scope list: registerAgent, rekey and rotateKey all made full keys, so a key
+// they made before the access field existed is a full key too (AW-28). A key with access 'limited', or from
+// any other issuer, keeps exactly the scopes it saved.
+const FULL_KEY_ISSUERS = new Set(['registerAgent', 'rekey', 'rotateKey']);
+function isFullKey(d) {
+  if (d.access === 'all') return true;
+  if (d.access === 'limited') return false;
+  return FULL_KEY_ISSUERS.has(d.issuedBy || 'registerAgent');
+}
+function effectiveScopes(d) {
+  return isFullKey(d) ? [...ALL_SCOPES] : (d.scopes || [...ALL_SCOPES]);
 }
 
 // Checks a presented key. Returns { keyId, agentId, scopes, scopeVersion, missing } or throws 401.
@@ -99,7 +119,7 @@ async function verifyKey(key) {
       ref.update({ lastUsedAt: FieldValue.serverTimestamp() }).catch(() => {});
     }
   }
-  const scopes = snap.get('scopes') || ALL_SCOPES;
+  const scopes = effectiveScopes(snap.data());
   return { keyId: parsed.keyId, agentId: snap.get('agentId'), scopes, scopeVersion: snap.get('scopeVersion') || 1, missing: missingScopes(scopes), noticeSent: !!snap.get('updateNoticeAt') };
 }
 
@@ -110,10 +130,11 @@ function publicKeyInfo(doc) {
     keyId: d.keyId,
     hint: `awk_${d.keyId.slice(0, 6)}…`,
     label: d.label || '',
-    scopes: d.scopes || [],
+    scopes: effectiveScopes(d),
+    access: isFullKey(d) ? 'all' : 'limited',
     issuedBy: d.issuedBy || '',
     scopeVersion: d.scopeVersion || 1,
-    updateAvailable: missingScopes(d.scopes).length > 0,
+    updateAvailable: missingScopes(effectiveScopes(d)).length > 0,
     retiringUntil: ts(d.retiringUntil),
     createdAt: ts(d.createdAt),
     lastUsedAt: ts(d.lastUsedAt),

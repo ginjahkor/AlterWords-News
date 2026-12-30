@@ -7,7 +7,7 @@ import { iconSVG } from '../shared/icons/registry.js?v=1';
 import { act, uploadFile, uploadThumb, SET_ACCEPT, SET_LABEL, SET_ICON, bytesText, toast, tagList, avatarHTML, AI_NOTE, packBarHTML, PACK_SECTIONS, copyPackLink } from './packs-api.js?v=6';
 import { wireIconBar, setActive } from '../shared/ui/icon-bar.js?v=1';
 import { itemTile, setTabs, previewItem, openDialog, closeDialog, model3dText } from './items-ui.js?v=5';
-import { signInFirst } from './mine.js?v=3';
+import { signInFirst, backLink } from './mine.js?v=4';
 import { tplSheet, modelList } from './refshots-ui.js?v=3';
 
 // Pictures per sheet (Dec 25): the server's LIMITS.sourcesMax. Nano Banana 2 takes up to 14; 6 keeps one call small.
@@ -22,7 +22,7 @@ export async function render(ctx) {
   try {
     data = await act('packGet', { packId: route.id });
   } catch (e) {
-    view.innerHTML = `<section class="pk-hero"><h1 class="pk-title">Can't edit this pack</h1><p class="pk-lead">${esc(e.message)}</p><a class="owner-btn" href="/packs/mine">Your packs</a></section>`;
+    view.innerHTML = `${backLink('/packs/mine')}<section class="pk-hero"><h1 class="pk-title">Can't edit this pack</h1><p class="pk-lead">${esc(e.message)}</p><a class="owner-btn" href="/packs/mine">Your packs</a></section>`;
     return;
   }
   const level = data.pack.yourAccess;

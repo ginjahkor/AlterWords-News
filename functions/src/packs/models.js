@@ -157,11 +157,11 @@ function classify(e, provider = 'gemini') {
 }
 
 // Asks the check model about one finished panel. Returns the parsed JSON, or null when it could not answer.
-async function check(model, prompt, refs, panelBuf, { provider = 'openrouter', geminiModel = 'gemini-3.5-flash-lite' } = {}) {
+async function check(model, prompt, refs, panelBuf, { provider = 'openrouter', geminiModel = 'gemini-3.5-flash-lite', maxTokens = 300 } = {}) {
   if (provider === 'gemini' && process.env.GEMINI_API_KEY) {
     try {
       const parts = [{ text: prompt }, ...refs.map((r) => ({ inlineData: { mimeType: r.mime, data: r.buf.toString('base64') } })), { inlineData: { mimeType: 'image/png', data: panelBuf.toString('base64') } }];
-      const j = await gemini(geminiModel, { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 300 } }, 60000);
+      const j = await gemini(geminiModel, { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: maxTokens } }, 60000);
       const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p) => p.text || '').join('');
       const m = /\{[\s\S]*\}/.exec(text);
       if (m) return JSON.parse(m[0]);
@@ -169,7 +169,7 @@ async function check(model, prompt, refs, panelBuf, { provider = 'openrouter', g
   }
   const content = [{ type: 'text', text: prompt }, ...refs.map((r) => ({ type: 'image_url', image_url: { url: dataUrl(r) } })), { type: 'image_url', image_url: { url: dataUrl({ buf: panelBuf, mime: 'image/png' }) } }];
   try {
-    const j = await openRouter({ model, messages: [{ role: 'user', content }], response_format: { type: 'json_object' }, max_tokens: 200, temperature: 0 }, 60000);
+    const j = await openRouter({ model, messages: [{ role: 'user', content }], response_format: { type: 'json_object' }, max_tokens: Math.max(200, maxTokens), temperature: 0 }, 60000);
     const text = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '');
     const m = /\{[\s\S]*\}/.exec(text);
     return m ? JSON.parse(m[0]) : null;

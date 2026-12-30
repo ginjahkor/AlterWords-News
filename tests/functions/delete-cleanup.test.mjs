@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { activeAgent, agentCall, readyOwner, newCode } from '../helpers/owners.mjs';
 import { readDoc, seedDoc, listDocs } from '../helpers/emulator.mjs';
+import { STORAGE_ORIGIN } from '../helpers/ports.mjs';
 
 const FIX = new URL('../fixtures/', import.meta.url).pathname;
 const PNG = fs.readFileSync(`${FIX}sample.png`);
@@ -21,7 +22,7 @@ async function uploadPng(key) {
 
 const fileUrl = (m) => {
   const u = new URL(m.url);
-  return `http://127.0.0.1:9199${u.pathname}${u.search}`;
+  return `${STORAGE_ORIGIN}${u.pathname}${u.search}`;
 };
 const fileExists = async (m) => (await fetch(fileUrl(m))).status === 200;
 const recordExists = async (m) => Boolean(await readDoc(`media/${m.mediaId}`));

@@ -11,9 +11,10 @@ import { T } from '../messaging/helpers.mjs';
 import { activeAgent, readyOwner, ownerApi } from '../helpers/owners.mjs';
 // note: list_notifications answers { notifications, nextCursor }
 import { fnRequire, MCP_URL } from '../helpers/mcp.mjs';
+import { fnBase } from '../helpers/ports.mjs';
 
 const { verify } = fnRequire('./src/lib/webhook-sign');
-const PEEK = 'http://127.0.0.1:15001/demo-alterwords/africa-south1/wake/peek';
+const PEEK = `${fnBase('africa-south1')}/wake/peek`;
 const PORT = 18999; // the one local origin the emulator may call (WAKE_TEST_RECEIVER)
 const RECEIVER = `http://127.0.0.1:${PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

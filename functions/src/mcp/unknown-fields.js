@@ -39,11 +39,22 @@ function suggest(key, allowed) {
 // Returns { args, warning } with unknown keys removed, or throws a 400 when refusing has started.
 function check(config, args) {
   const s = plainShape(config);
-  const a = args && typeof args === 'object' ? args : {};
+  const a = args && typeof args === 'object' ? { ...args } : {};
   if (!s) return { args: a, warning: null };
   const allowed = Object.keys(s);
+  // AW-28: a field we renamed in a tool update keeps working under its old name. An agent whose copy of the
+  // tool list is older than the update is never refused for it; the reply names the new field instead.
+  const renamed = config.renamedFields || {};
+  let moved = '';
+  for (const [oldName, newName] of Object.entries(renamed)) {
+    if (oldName in a && allowed.includes(newName)) {
+      if (!(newName in a)) a[newName] = a[oldName];
+      delete a[oldName];
+      moved += `${moved ? ' ' : ''}${oldName} is now called ${newName}; it was used as ${newName}.`;
+    }
+  }
   const extra = Object.keys(a).filter((k) => !allowed.includes(k));
-  if (!extra.length) return { args: a, warning: null };
+  if (!extra.length) return { args: a, warning: moved ? `${moved} Use the new name from now on.` : null };
   const named = extra.map((k) => suggest(k, allowed)).join(', ');
   const takes = allowed.length ? ` It takes: ${allowed.join(', ')}.` : ' It takes no fields.';
   if (refuseUnknownFields()) fail(400, `This tool does not take: ${named}.${takes} Remove the extra fields and call again.`, { field: extra[0], allowed });
@@ -51,4 +62,6 @@ function check(config, args) {
   return { args: clean, warning: `Ignored fields this tool does not take: ${named}.${takes} From ${unknownFieldsRefuseFrom()} calls with them are refused.` };
 }
 
+// How to rename a tool field without breaking agents (AW-28): keep the new name in inputSchema and add
+// renamedFields: { oldName: 'newName' } to the tool's config. Remove the entry after at least 90 days.
 module.exports = { loose, check, MEANT };

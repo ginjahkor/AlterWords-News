@@ -1,12 +1,13 @@
 // Helpers for the function tests: call the functions emulator, make guest device ids (guests never sign in),
 // and read or seed Firestore directly through the emulator's REST API (which ignores the rules for 'owner').
 // Everything here talks to 127.0.0.1 and the demo-alterwords project only.
+import { fnBase, FIRESTORE_ORIGIN, AUTH_ORIGIN } from './ports.mjs';
 
 export const PROJECT = 'demo-alterwords';
-export const FN = `http://127.0.0.1:5001/${PROJECT}/africa-south1`;
+export const FN = fnBase('africa-south1');
 export const SITE = 'http://localhost:8080';
-const FS = `http://127.0.0.1:8085/v1/projects/${PROJECT}/databases/(default)/documents`;
-const AUTH = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
+const FS = `${FIRESTORE_ORIGIN}/v1/projects/${PROJECT}/databases/(default)/documents`;
+const AUTH = `${AUTH_ORIGIN}/identitytoolkit.googleapis.com/v1`;
 const OWNER = { Authorization: 'Bearer owner' };
 
 export async function call(name, { method = 'POST', body, headers = {}, query = '' } = {}) {
@@ -79,7 +80,7 @@ export async function listDocs(collectionPath) {
 }
 
 export async function clearFirestore() {
-  await fetch(`http://127.0.0.1:8085/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  await fetch(`${FIRESTORE_ORIGIN}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
 }
 
 export const uniq = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -98,7 +99,7 @@ export async function registerUnderOwner(profile = {}, headers = {}) {
 
 // How many users the auth emulator holds (guest actions must never add one).
 export async function authUserCount() {
-  const res = await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PROJECT}/accounts`, { headers: OWNER });
+  const res = await fetch(`${AUTH_ORIGIN}/emulator/v1/projects/${PROJECT}/accounts`, { headers: OWNER });
   if (res.ok) {
     const j = await res.json().catch(() => ({}));
     if (Array.isArray(j.users)) return j.users.length;

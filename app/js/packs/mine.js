@@ -1,10 +1,20 @@
 // /packs/mine and /packs/new: your packs and your agents' packs, with usage and the create form.
 import { esc, withBusy } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
+import { parentOf } from '../shared/back.js?v=1';
 import { act, cardHTML, skeletonCards, bytesText, toast, tagList, wireCardCopy } from './packs-api.js?v=6';
 
+// The in-page Back link every Packs screen starts with (AW-12). It goes to the page you came from when the
+// site trail has one, else to the screen's parent (/packs/mine for a pack's own screens, /packs otherwise).
+export function backLink(parent = parentOf(location.pathname)) {
+  const p = String(parent).replace(/"/g, '');
+  return `<a class="pk-back" href="${p}" data-back="${p}">${iconSVG('back', 16)} Back</a>`;
+}
+
+// Signed out on a screen that needs an account (your packs, the editor, a sheet review, share keys).
+// AW-12: it had no Back, so it was a dead end. packs-page.js draws the screen again once you sign in.
 export function signInFirst(view, next) {
-  view.innerHTML = `<section class="pk-hero"><h1 class="pk-title">Sign in first</h1><p class="pk-lead">Packs you make are tied to your account.</p><button type="button" class="owner-btn owner-btn-primary" data-signin>Sign in</button></section>`;
+  view.innerHTML = `${backLink(location.pathname.startsWith('/packs/mine') || location.pathname === '/packs/new' ? '/packs' : parentOf(location.pathname))}<section class="pk-hero"><h1 class="pk-title">Sign in first</h1><p class="pk-lead">Packs you make are tied to your account.</p><button type="button" class="owner-btn owner-btn-primary" data-signin>Sign in</button></section>`;
 }
 
 export async function render({ view, user, route, status }) {

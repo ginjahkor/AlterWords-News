@@ -6,7 +6,7 @@
 import { esc } from '../owner/owner-ui.js?v=1';
 import { iconSVG } from '../shared/icons/registry.js?v=1';
 import { act, toast, AI_NOTE } from './packs-api.js?v=6';
-import { signInFirst } from './mine.js?v=3';
+import { signInFirst } from './mine.js?v=4';
 
 const OLD = { front: 'Front', three_quarter_left: '3/4 left', side_left: 'Side left', back: 'Back', three_quarter_right: '3/4 right', headshot: 'Headshot', full_body: 'Full body' };
 const STATE = { waiting: 'Waits for the face', queued: 'In line', running: 'Making', ready: 'Ready to review', kept: 'Kept', discarded: 'Deleted', failed: 'Failed (shot given back)', cancelled: 'Cancelled (shot given back)' };
@@ -81,8 +81,11 @@ export async function render({ view, user, route }) {
         ? `<button type="button" class="pk-icon-btn" data-d="keep" data-s="${s.shot}">${iconSVG('check', 14)} Keep</button><button type="button" class="pk-icon-btn" data-d="redo" data-s="${s.shot}">${iconSVG('refresh', 14)} Redo</button><button type="button" class="pk-icon-btn pk-danger" data-d="delete" data-s="${s.shot}" aria-label="Delete">${iconSVG('trash', 14)}</button>`
         : s.status === 'failed' || s.status === 'discarded' ? `<button type="button" class="pk-icon-btn" data-d="redo" data-s="${s.shot}">${iconSVG('refresh', 14)} Try again</button>` : '';
       const badge = s.anchor ? '<em class="pk-tag">Face first</em>' : s.crop === 'no_head' ? '<em class="pk-tag">Headless</em>' : '';
+      // AW-11: what the direction check found on a one-image sheet: mirrored panels, and problems only a Redo fixes.
+      const o = s.orientation;
+      const orient = s.status === 'ready' && o ? `<span class="pk-shot-check${o.problems.length ? ' pk-flag' : ''}">${!o.checked ? 'Direction check could not run; look at the side views yourself.' : `${o.mirrored.length ? `Turned to face the right way: ${esc(o.mirrored.join(', '))}. ` : ''}${o.problems.length ? `Needs a Redo: ${esc(o.problems.join('; '))}` : 'Side views face the right way.'}`}</span>` : '';
       const check = s.status === 'ready' && s.score !== null ? `<span class="pk-shot-check${s.flagged ? ' pk-flag' : ''}">${s.flagged ? `Check: ${s.score}/10, ${esc(s.problem || 'may not match')}` : `Check: ${s.score}/10`}${s.retried ? ' · made twice' : ''}</span>` : '';
-      return `<div class="pk-shot${s.flagged ? ' flagged' : ''}">${img}<div class="pk-shot-body"><span class="pk-shot-name">${esc(nameOf(s))} ${badge}</span><span class="pk-shot-state">${esc(STATE[s.status] || s.status)}${s.attempt > 1 ? ` · try ${s.attempt}` : ''}</span>${check}<div class="pk-shot-acts">${acts}</div></div></div>`;
+      return `<div class="pk-shot${s.flagged ? ' flagged' : ''}">${img}<div class="pk-shot-body"><span class="pk-shot-name">${esc(nameOf(s))} ${badge}</span><span class="pk-shot-state">${esc(STATE[s.status] || s.status)}${s.attempt > 1 ? ` · try ${s.attempt}` : ''}</span>${check}${orient}<div class="pk-shot-acts">${acts}</div></div></div>`;
     }).join('');
     $('#pkCombined').innerHTML = sheet.sheetItemId ? `<p class="pk-hint" style="margin-top:14px">${iconSVG('refshots', 14)} The whole sheet was also saved as one picture in Assets › Reference sheets.</p>` : '';
     clearTimeout(timer);

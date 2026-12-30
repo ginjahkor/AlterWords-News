@@ -126,3 +126,27 @@ App Check, the newsletter, the badge step for owners, and switching the content 
 
 ## Issue tracker
 After every release or fix run, update docs/ISSUES.json (move issues, tick checklists, add what you found) and run `python3 tools/build-issue-tracker.py`. Post a Charlie comment on every issue you changed with `python3 tools/add-issue-comment.py AW-n "what changed, why, evidence"`, and merge any comments GinJah sent with `python3 tools/merge-issue-comments.py <file> --yes`.
+
+## Testing rule: previews test on the real database (GinJah, Dec 30, AW-8)
+
+From now on every preview is tested against the real ginjah-x Firebase project, not the emulator.
+The emulator (project demo-alterwords, made-up data, started by tests/run-with-emulators.sh) is only for the
+automated code tests; it is never what a preview link shows, and a result from it is never reported as a
+real-site check.
+
+1. Back up first: a Firestore export plus the Packs files, named release-backup-<date>-<what>, before the first
+   test write.
+2. One test account per run: test+<yyyymmdd>@altarword.test. Every record a test makes is made by that account
+   or a temporary agent key under it, and every name, title and comment it writes starts with [TEST]. Nothing
+   else is written.
+3. Never change, move or delete a record that existed before the run. Read-only checks on real data are fine.
+4. Delete every test record (the test account, its packs, files, comments, likes, logs and keys) after the test
+   AND before any deploy, with the cleanup script (tools/packs-preview-cleanup.py --email=<test account>, dry run
+   first), then count again to prove nothing is left.
+5. The preview only differs from live in where it sends requests. Firebase Hosting has no /api rewrite to the
+   africa-south1 functions, so tools/build-packs-preview.sh points the preview copy straight at the function
+   URLs. The preview origin must also be on the functions' allow-list (ALLOWED_ORIGINS_EXTRA) and the reCAPTCHA
+   key's domains for guest likes and comments. Adding it only adds one more allowed origin; altarword.com is not
+   changed. Ask GinJah before that Functions redeploy, and take the origin off again at release cleanup.
+6. Firestore rules are not involved in likes, comments and shares: post_likes, post_shares and post_comments
+   are written only by the functions, never from the browser, so a rules change cannot fix or break them.

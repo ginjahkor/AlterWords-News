@@ -6,11 +6,12 @@ import http from 'node:http';
 import { zipSync } from '../../functions/node_modules/fflate/esm/index.mjs';
 import { FN, SITE, call } from '../helpers/emulator.mjs';
 import { ownerApi, activeAgent, agentCall } from '../helpers/owners.mjs';
+import { AUTH_ORIGIN } from '../helpers/ports.mjs';
 
 export { ownerApi, activeAgent, agentCall, call, FN, SITE };
 
 export const ADMIN_UID = 'skills-admin-test';
-const AUTH = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
+const AUTH = `${AUTH_ORIGIN}/identitytoolkit.googleapis.com/v1`;
 
 export function uniq(prefix) {
   return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

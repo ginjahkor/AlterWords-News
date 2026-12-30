@@ -13,8 +13,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { PROJECT, seedDoc, readDoc, listDocs, uniq, registerUnderOwner } from '../helpers/emulator.mjs';
+import { FIRESTORE_HOST } from '../helpers/ports.mjs';
 
-process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
+process.env.FIRESTORE_EMULATOR_HOST = FIRESTORE_HOST;
 process.env.GCLOUD_PROJECT = PROJECT;
 process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
 
@@ -26,7 +27,7 @@ const fakeReq = (key) => ({ headers: key ? { authorization: `Bearer ${key}` } : 
 
 // Runs an admin script against the emulator and returns { status, stdout, stderr }.
 function runScript(name, args = []) {
-  const env = { ...process.env, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8085', GCLOUD_PROJECT: PROJECT };
+  const env = { ...process.env, FIRESTORE_EMULATOR_HOST: FIRESTORE_HOST, GCLOUD_PROJECT: PROJECT };
   return spawnSync('node', [path.join(FUNCTIONS, 'scripts', name), ...args], { env, cwd: FUNCTIONS, encoding: 'utf8' });
 }
 

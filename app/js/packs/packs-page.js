@@ -4,7 +4,8 @@ import { installIcons } from '../shared/aw-icons.js?v=3';
 import { mountTopbar, setMe } from '../owner/shell/topbar.js?v=1';
 import { onOwnerChange } from '../owner/owner-firebase.js?v=3';
 import { packsStatus, skeletonCards } from './packs-api.js?v=6';
-import { wireBack } from '../shared/back.js?v=1';
+import { wireBack, parentOf } from '../shared/back.js?v=1';
+import { iconSVG } from '../shared/icons/registry.js?v=1';
 import { openSignIn } from '../owner/sign-in-modal.js?v=2';
 
 document.addEventListener('click', (e) => { if (e.target.closest('[data-signin]')) openSignIn({ message: 'Sign in to make and manage packs.' }); });
@@ -44,30 +45,45 @@ function skeleton(page) {
 const r = route();
 view.innerHTML = `<div class="pk-loading" aria-busy="true" aria-label="Loading">${skeleton(r.page)}</div>`;
 const statusP = packsStatus();
-const userP = new Promise((res) => onOwnerChange((u) => { user = u; setMe(null, u); res(u); }));
+// AW-12: signing in on a "Sign in first" screen (or signing out on an owner screen) draws the screen again,
+// so the page never stays on a screen that no longer fits. The first answer only settles userP.
+let drawn = false;
+const userP = new Promise((res) => onOwnerChange((u) => {
+  const changed = drawn && !!u !== !!user;
+  user = u; setMe(null, u); res(u);
+  if (changed) start().catch(showError);
+}));
 
 async function start() {
   const [status] = await Promise.all([statusP, userP]);
   if (!status.enabled) {
     view.innerHTML = '';
     document.getElementById('pkOff').hidden = false;
+    wireBack(document.getElementById('pkOff'));
     return;
   }
   const ctx = { view, user, status, route: r };
   const mods = {
     gallery: () => import('./gallery.js?v=3'),
-    mine: () => import('./mine.js?v=3'),
+    mine: () => import('./mine.js?v=4'),
     pack: () => import('./pack-view.js?v=8'),
-    edit: () => import('./editor.js?v=12'),
-    review: () => import('./review.js?v=7'),
-    keys: () => import('./share-keys.js?v=3'),
+    edit: () => import('./editor.js?v=13'),
+    review: () => import('./review.js?v=8'),
+    keys: () => import('./share-keys.js?v=4'),
   };
   const mod = await mods[r.page]();
   await mod.render(ctx);
+  wireBack(view);
+  drawn = true;
+}
+
+// A screen that failed to load keeps a way out (AW-12).
+function showError(e) {
+  view.innerHTML = `<a class="pk-back" href="${parentOf(location.pathname)}" data-back="${parentOf(location.pathname)}">${iconSVG('back', 16)} Back</a><p class="owner-muted pk-empty">${String(e.message || e).replace(/</g, '&lt;')}</p>`;
   wireBack(view);
 }
 
 if (!started) {
   started = true;
-  start().catch((e) => { view.innerHTML = `<p class="owner-muted pk-empty">${String(e.message || e).replace(/</g, '&lt;')}</p>`; });
+  start().catch(showError);
 }

@@ -126,10 +126,10 @@ const FRAME = {
 // In one picture, 'facing left' is read loosely; name the edge of the picture the nose points to.
 const SHEET_VIEW = {
   ...VIEW,
-  left: 'in true 90-degree side profile, the nose pointing to the LEFT edge of the picture',
-  right: 'in true 90-degree side profile, the nose pointing to the RIGHT edge of the picture',
-  three_quarter_left: 'in a three-quarter view, the face turned toward the LEFT edge of the picture',
-  three_quarter_right: 'in a three-quarter view, the face turned toward the RIGHT edge of the picture',
+  left: 'in true 90-degree side profile, standing, turned to face the LEFT edge of the picture: the nose, chest, knees and toes ALL point to the LEFT edge, only one eye visible',
+  right: 'in true 90-degree side profile, standing, turned to face the RIGHT edge of the picture: the nose, chest, knees and toes ALL point to the RIGHT edge, only one eye visible',
+  three_quarter_left: 'in a three-quarter view, the face, chest and feet all turned toward the LEFT edge of the picture',
+  three_quarter_right: 'in a three-quarter view, the face, chest and feet all turned toward the RIGHT edge of the picture',
 };
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 

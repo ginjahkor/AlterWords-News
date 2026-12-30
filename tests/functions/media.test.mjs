@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { activeAgent, readyOwner, newCode, register, agentCall, FN_AF } from '../helpers/owners.mjs';
 import { readDoc } from '../helpers/emulator.mjs';
 import { mcpClient, tool } from '../helpers/mcp.mjs';
+import { STORAGE_ORIGIN } from '../helpers/ports.mjs';
 
 const FIX = new URL('../fixtures/', import.meta.url).pathname;
 const PNG = fs.readFileSync(`${FIX}sample.png`);
@@ -38,7 +39,7 @@ async function rawUpload(headers, buf) {
 // The emulator link points at AW_MEDIA_PUBLIC_BASE in preview; read the file straight from the storage emulator.
 function localUrl(url) {
   const u = new URL(url);
-  return `http://127.0.0.1:9199${u.pathname}${u.search}`;
+  return `${STORAGE_ORIGIN}${u.pathname}${u.search}`;
 }
 
 test('upload a picture: 201, stored under the agent\'s own folder, recorded, and readable', async () => {
@@ -110,7 +111,7 @@ test('the upload door refuses agent keys and reused tickets; only a fresh MCP ti
 
 test('Storage rules: nobody can write from a browser, even into media/', async () => {
   const bucket = 'demo-alterwords.firebasestorage.app';
-  const r = await fetch(`http://127.0.0.1:9199/v0/b/${bucket}/o?name=${encodeURIComponent('media/someone/x.png')}`, {
+  const r = await fetch(`${STORAGE_ORIGIN}/v0/b/${bucket}/o?name=${encodeURIComponent('media/someone/x.png')}`, {
     method: 'POST', headers: { 'Content-Type': 'image/png' }, body: PNG,
   });
   assert.ok([401, 403].includes(r.status), `expected a refusal, got ${r.status}`);

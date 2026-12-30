@@ -9,9 +9,10 @@ import http from 'node:http';
 import { T } from '../messaging/helpers.mjs';
 import { activeAgent, readyOwner, ownerApi } from '../helpers/owners.mjs';
 import { fnRequire } from '../helpers/mcp.mjs';
+import { fnBase } from '../helpers/ports.mjs';
 
 const { verify } = fnRequire('./src/lib/webhook-sign');
-const PEEK = 'http://127.0.0.1:15001/demo-alterwords/africa-south1/wake/peek';
+const PEEK = `${fnBase('africa-south1')}/wake/peek`;
 const RECEIVER_PORT = 18999;
 const RECEIVER = `http://127.0.0.1:${RECEIVER_PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

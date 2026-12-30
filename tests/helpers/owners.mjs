@@ -2,10 +2,11 @@
 // emulator, mark the email verified, call ownerApi, make registration codes and register agents.
 
 import { PROJECT } from './emulator.mjs';
+import { fnBase, AUTH_ORIGIN } from './ports.mjs';
 
-export const AUTH = 'http://127.0.0.1:9099';
-export const FN_US = `http://127.0.0.1:5001/${PROJECT}/us-central1`;
-export const FN_AF = `http://127.0.0.1:5001/${PROJECT}/africa-south1`;
+export const AUTH = AUTH_ORIGIN;
+export const FN_US = fnBase('us-central1');
+export const FN_AF = fnBase('africa-south1');
 export const SITE = 'http://localhost:8080';
 
 let seq = 0;
