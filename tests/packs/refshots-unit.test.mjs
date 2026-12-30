@@ -258,7 +258,7 @@ test('one image per sheet (Dec 24): every template gets one prompt with its layo
   const tt = T.validate(T.BUILT_IN.find((t) => t.id === 'turnaround_7')).template;
   const rt = X.rowsFor(tt.layout.grid, T.ordered(tt, null).map((q) => q.id), () => null);
   assert.match(P.sheetPrompt(pack, tt, { rows: rt }), /2 rows: 4 panels, then 3 panels/);
-  assert.match(P.sheetPrompt(pack, tt, { rows: rt }), /nose pointing to the LEFT edge/, 'side views name the edge of the picture');
+  assert.match(P.sheetPrompt(pack, tt, { rows: rt }), /nose, chest, knees and toes ALL point to the LEFT edge/, "side views name the edge of the picture (AW-11 wording)");
 });
 
 test('one image per sheet: the stand-in sheet (tests only) is one composed picture in the template layout', async () => {

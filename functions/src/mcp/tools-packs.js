@@ -85,7 +85,7 @@ function packsTools() {
       write('get_pack_upload_link', async (a, c) => {
         await S.mustAccess(a.packId, who(c), 'edit');
         const t = await T.issue({ agentId: c.agentId, ownerUid: c.ownerUid || null, packId: a.packId });
-        return { uploadUrl: `${F.publicBase()}/packs-api/upload?packId=${a.packId}`, ...t, headers: { Authorization: `Bearer ${t.ticket}`, 'X-File-Name': 'name.ext' }, query: 'set, label, tags (comma separated), durationSec', maxBytes: 30 * 1024 * 1024 };
+        return { uploadUrl: `${F.apiBase()}/upload?packId=${a.packId}`, ...t, headers: { Authorization: `Bearer ${t.ticket}`, 'X-File-Name': 'name.ext' }, query: 'set, label, tags (comma separated), durationSec', maxBytes: 30 * 1024 * 1024 };
       })],
     ['update_pack_item', { title: 'Update a pack item', description: `REQUIRED: packId, itemId and at least one of label, tags, notes, model3d (3D items), set (move a picture between images and angles, the Reference shots set). Only fields you send change.`, inputSchema: { packId, itemId, label: z.string().max(LIMITS.label).optional(), tags: tagList.optional(), notes: z.string().max(LIMITS.notes).optional(), model3d: model3d.optional(), set: z.enum(SETS).optional() }, annotations: IDEM },
       write('update_pack_item', (a, c) => I.update(who(c), a))],

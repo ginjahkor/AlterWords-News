@@ -24,6 +24,11 @@ def pairs(p):
             k, v = l.split('=', 1); d[k] = v
     return d
 o = pairs(over)
+# Pack file links and upload URLs go straight to the packsApi function in the emulator: the test runs have no
+# site server in front to forward /packs-api (that was why "links: one, a set, by tag, all" failed, Dec 30).
+import json, os
+fp = json.load(open(os.path.join(os.path.dirname(over), '..', 'firebase.json')))['emulators']['functions']['port']
+o.setdefault('AW_PACKS_API_BASE', f'http://127.0.0.1:{fp}/demo-alterwords/africa-south1/packsApi')
 kept = [l.rstrip('\n') for l in open(base) if not (l.strip() and not l.strip().startswith('#') and l.split('=', 1)[0].strip() in o)]
 open(out, 'w').write('\n'.join(kept + [f'{k}={v}' for k, v in o.items()]) + '\n')
 PY

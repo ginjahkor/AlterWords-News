@@ -142,6 +142,13 @@ function publicBase() {
   const raw = String(process.env.AW_PACKS_PUBLIC_BASE || process.env.PUBLIC_BASE_URL || 'https://altarword.com').replace(/\/+$/, '');
   return raw;
 }
-const linkUrl = (token) => `${publicBase()}/packs-api/file?t=${encodeURIComponent(token)}`;
+// Where file links and upload URLs point. Live: the site's /packs-api path (Vercel forwards it to packsApi).
+// AW_PACKS_API_BASE overrides it with a full packsApi address, for runs with no site server in front
+// (the emulator tests set the functions emulator URL; AW Dec 30 fix for the "links" test).
+function apiBase() {
+  const over = String(process.env.AW_PACKS_API_BASE || '').trim().replace(/\/+$/, '');
+  return over || `${publicBase()}/packs-api`;
+}
+const linkUrl = (token) => `${apiBase()}/file?t=${encodeURIComponent(token)}`;
 
-module.exports = { filePath, saveFile, readFile, removeFile, removePrefix, sniff, imageSize, ext, signLink, readLink, linkUrl, clampMinutes, publicBase, head };
+module.exports = { filePath, saveFile, readFile, removeFile, removePrefix, sniff, imageSize, ext, signLink, readLink, linkUrl, clampMinutes, publicBase, apiBase, head };
