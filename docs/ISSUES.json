@@ -1,6 +1,6 @@
 {
   "project": "AltarWord",
-  "updated": "2026-12-30T19:40:16+01:00",
+  "updated": "2026-12-30T21:30:00+01:00",
   "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-37). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
   "statuses": [
     "Backlog",
@@ -493,7 +493,7 @@
           "note": "Asked owner to test"
         }
       ],
-      "updated": "2026-12-30T19:40:15+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-8",
@@ -512,6 +512,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:15+01:00",
           "body": "**Your question: why did the test link fail when the live site works?**\n\n- **Confirmed: the emulator was not behind the test link.** The preview build (`tools/build-packs-preview.sh`, line 8) already talks to the real ginjah-x functions (`africa-south1-ginjah-x.cloudfunctions.net`) and the real database. The demo account and Captain Bolt we deleted on Dec 27 were in the real database, which proves it. The emulator is only used by the automated code tests on my machine. I was wrong to make it sound like the emulator was the test; that's why it was confusing.\n- **Confirmed cause:** the site sends likes, comments and shares to `/api/likePost` and so on. On altarword.com, Vercel forwards `/api/...` to the functions (`vercel.json` has those rewrites). The test link was on Firebase Hosting, which has no `/api` forwarding at all (`firebase.json` has 0 of them), so every like went nowhere. The Dec 25 fix points the preview straight at the function addresses (build script line 31).\n- **Second gate:** the functions and the reCAPTCHA key only accept requests from allowed addresses. The preview address had to be added. At release cleanup (Dec 27) I took it off again, so a new preview will fail likes again until it's re-added.\n- **Firestore rules are not the cause.** Likes, comments and shares are written only by the functions, never from the browser, so the rules can't make them work or break them.\n- **Live safety:** adding the preview address only adds one more allowed address; altarword.com doesn't change. It still needs a Functions redeploy, so I haven't done it. Say yes and I'll add it for the next preview and remove it before release.\n\n**New rule, written into RELEASE_STEPS.md and the runbook:** previews are tested on the real database. Back up first, one test account (test+date@altarword.test), every test record starts with [TEST], never touch existing data, delete all test data after the test and before any deploy, then count again. The cleanup script now takes `--email=` for the test account and refuses any non-test address.\n\n**Still to do:** the iPhone test itself (like, unlike, comment, no zoom, chat bar). Not tested on a real phone yet."
+        },
+        {
+          "id": "c-c-20261230203000-d302",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "**New preview is up (Dec 30):** https://ginjah-x--packs-preview-jjlrwdj3.web.app (expires January 13, 2027).\n- Its address is back on the server's allowed list, the spam-check key and the sign-in domains. That was the yes you gave.\n- **Confirmed on the preview from a test browser:** a like went through (count 2 to 3), an unlike went back to 2, and a guest comment `[TEST] preview check Dec 30, Charlie will delete this.` was saved on the server. I then deleted the comment and the like and put the post's counts back as they were in the backup taken before the test.\n- **Still needs you:** the real iPhone check (like, comment, no zoom, chat bar above the keyboard). That's why this stays in To do."
         }
       ]
     },
@@ -661,7 +667,7 @@
           "note": "Changed by GinJah in the tracker"
         }
       ],
-      "updated": "2026-12-30T19:40:15+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-10",
@@ -674,6 +680,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:15+01:00",
           "body": "Moved to Backlog, as you changed it in the tracker. Reminder: the OpenRouter and Gemini keys were pasted in chat. Replacing them is still recommended when you're ready."
+        },
+        {
+          "id": "c-c-20261230203000-d307",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "Reminder, Dec 30: the OpenRouter and Gemini keys pasted in chat are still the ones in use. Make new keys, send them to me as a file or put them in yourself, and I'll update the server secret and switch off the old ones."
         }
       ]
     },
@@ -711,6 +723,14 @@
         {
           "text": "V2: pose-guide or 3D-model turnarounds",
           "done": false
+        },
+        {
+          "text": "Sheet direction check deployed to live (packsWorker, Dec 30)",
+          "done": true
+        },
+        {
+          "text": "One real turnaround made on live and checked",
+          "done": false
         }
       ],
       "history": [
@@ -726,7 +746,7 @@
           "note": "Direction check and repair built on the preview branch; 6 real sheets made"
         }
       ],
-      "updated": "2026-12-30T19:40:15+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-11",
@@ -746,6 +766,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:15+01:00",
           "body": "**Built on the preview branch. Priority is now High; status Review.**\n\n**What I found:** prompt wording alone can't fix it. My stronger wording (nose, chest, knees and toes all point to one edge) still gave side views facing the same way, and one with both sides backwards. On 5 new turnarounds, 4 had at least one view facing the wrong way before the fix.\n\n**Research (public sources):** Higgsfield doesn't publish how it builds sheets. What it says publicly is that Soul ID trains a character from 20+ of your photos, and its character-sheet tools ask for several angles. So consistency there comes from training plus picking good results, not from the prompt alone. I couldn't confirm any direction check from their own pages.\n\n**Options I weighed:**\n1. Better prompts only: tried, not reliable.\n2. Make each view as its own image: about 7× the cost; you ruled that out.\n3. Check and repair after the one image: **chosen.** Cheap, and it runs in the Cloud Function we have now.\n4. Pose skeleton or 3D-model guides: the most solid, but needs a model that accepts pose guides. That's for V2.\n\n**How it works now (`functions/src/packs/orient.js`):**\n- After the sheet is made, the function finds the real panel edges from the gutter lines.\n- It cuts out each side and three-quarter view and asks a cheap vision model which way the nose and toes point (about $0.002 each).\n- If both point the wrong way, it mirrors that panel in place. If the face and feet disagree, or the face shows in the back view, it doesn't guess: the review says \"Needs a Redo\" and why.\n- It also asks about the whole sheet for other mistakes (extra limbs, wrong outfit, panels drawn twice).\n- If it can't find the panel edges, it changes nothing and says it didn't check.\n- Poses and outfit details are never mirrored.\n\n**Results (real generations):** after the fix, all 5 turnarounds have left facing left and right facing right, and the left headshot profile faces left. The full character sheet was flagged \"Needs a Redo\" for two real problems (the side views drawn twice and an extra figure), not mirrored. Spend: about $0.08 a sheet with checks, about $0.55 in total, worked out from each call's cost.\n\n**Known limit:** mirroring also swaps small one-sided details, like a sleeve pocket. A pose-guide model in V2 would fix that properly. Tests: 6 of 6 unit tests and the Packs suite pass. Not deployed."
+        },
+        {
+          "id": "c-c-20261230203000-d304",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "**Dec 30: the direction check is live** (function `packsWorker`), so it's in place before anyone makes sheets on altarword.com.\n- **Cost (from the Dec 30 test run, confirmed):** about $0.002 per question to the vision model, two questions per turnaround (left and right side), so about $0.004 on top of the $0.07 sheet.\n- **Untested on live:** I didn't make a sheet on live this run, to keep spend at zero. The check passed the unit tests (refshots unit file, 0 failures) and worked on five turnarounds on Dec 30's preview run.\n- The research on a stronger long-term fix is in **AW-39**. This issue stays in Review until you try a sheet."
         }
       ]
     },
@@ -780,7 +806,7 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-30T19:40:15+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-12",
@@ -799,6 +825,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:15+01:00",
           "body": "Fixed on the branch, together with the related dead ends I found:\n- \"Sign in first\" on your packs, a new pack, the editor, sheet review and share keys now has a Back link.\n- Signing in from that screen now opens the page you wanted, so you don't have to reload. Signing out on an owner screen goes back to the sign-in screen.\n- \"Can't edit this pack\" now has a Back link too.\n- So does \"Packs is switched off\".\n- So does any screen that fails to load.\n\nChecked on a phone (dark) and a desktop (light): the Back link shows on /packs/mine and /packs/new, and tapping it opens /packs, with no page errors. A real iPhone isn't tested yet. Not deployed."
+        },
+        {
+          "id": "c-c-20261230203000-d305",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "**Dec 30, on the new preview (confirmed):** the \"Sign in first\" page at /packs/new shows Back on phone and desktop, light and dark, with no page errors and no sideways scrolling. Screenshots were sent with this update. Waiting for you to try it, then Done."
         }
       ]
     },
@@ -1302,7 +1334,7 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-30T19:40:15+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-25",
@@ -1321,6 +1353,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:15+01:00",
           "body": "Fixed properly, not by swapping the number:\n- **One source of truth:** `tests/helpers/ports.mjs` reads every emulator port from `firebase.json`, the same file the emulator starts from. All 9 test files and helpers that had a port written in now use it. No emulator port is written into a test any more; I checked with a search.\n- **One way to run:** `tests/run-with-emulators.sh <files>` starts fresh emulators. It applies the test settings from `tests/emulator.env` and always puts `functions/.env.local` back afterwards, even when a test fails. Nothing is swapped by hand any more, and the real ginjah-x settings are never read.\n- **Fixed along the way:** the Packs test had its own port guess (18085/8085). It now uses the same helper.\n\nI ran only the relevant tests: wake tests 2 of 2 passed, keys and MCP tests 31 of 31, and the Packs suite passed. `.env.local` came back unchanged (checked with diff). The rule is written into the runbook."
+        },
+        {
+          "id": "c-c-20261230203000-d306",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "**Dec 30 (confirmed):** the gate run reads every port from `firebase.json`. Packs, messaging, security, functions and skills-publish suites ran with no port errors. This can go to Done once you've had a look."
         }
       ]
     },
@@ -1405,7 +1443,7 @@
       "title": "Unknown MCP argument names are refused since Dec 21: watch agents",
       "area": "MCP",
       "priority": "Low",
-      "status": "Review",
+      "status": "Done",
       "release": "Packs v1",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
@@ -1425,6 +1463,14 @@
         {
           "text": "Tell any affected agent",
           "done": false
+        },
+        {
+          "text": "Deploy the key change to live (Dec 30)",
+          "done": true
+        },
+        {
+          "text": "Live check with an old-format key: full tool list, no rotate notice",
+          "done": true
         }
       ],
       "history": [
@@ -1438,9 +1484,15 @@
           "from": "Review",
           "to": "Review",
           "note": "Keys no longer go out of date when tools change; renamed fields keep working"
+        },
+        {
+          "at": "2026-12-30T21:30:00+01:00",
+          "from": "Review",
+          "to": "Done",
+          "note": "Shipped live Dec 30: keys keep working when tools change; checked with an old-format key on altarword.com"
         }
       ],
-      "updated": "2026-12-30T19:40:16+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-28",
@@ -1459,6 +1511,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:16+01:00",
           "body": "**I found the real cause in the code (`functions/src/lib/keys.js`).** When a key was made, it saved a copy of the permission list from that day. When we added a permission (messaging, then wake), every older key was marked out of date. It couldn't see the new tools and got a notice telling it to rotate. That's why agents broke after tool updates.\n\n**Fixed on the branch:**\n- Keys made by registration, a re-key code or rotation are now **full keys**. They always get every current permission, including tools added later.\n- Old keys made the same way count as full keys too, so **no agent has to rotate**.\n- Only a key that someone deliberately limits keeps a fixed list. Nothing makes limited keys today.\n- Rotation is now only for a key that may have leaked or that the agent wants to replace. Expiry and revoking work as before.\n- The guide, the setup page, the tool list and the MCP instructions now say tool updates never need a new key.\n- **Renamed fields:** a tool can now keep accepting an old field name after we rename it (`renamedFields`). The agent gets a note with the new name instead of a refusal.\n- Truly unknown fields are still refused, as planned since Dec 21.\n\n**Tests:** keys and MCP tests 31 of 31 passed. That includes new ones: an old full key sees and uses the newest tools without rotating, and a limited key still gets the notice.\n\n**Needs your approval:** this only reaches agents after a Functions deploy (mcp and ownerApi). It changes live behaviour by giving older keys the newer tools. Not deployed."
+        },
+        {
+          "id": "c-c-20261230203000-d301",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "**Live since Dec 30 (confirmed).** The key change is on the live server (function `mcp` and the other ten that share the code).\n\n**Live check, confirmed:** I made a temporary key on live in the old format (only the five permissions keys had in November, label `[TEST] old-format key Dec30`), connected to altarword.com/mcp with it, then deleted it.\n- Tool list: **115 tools**, including inbox, notifications, wake-up and packs tools that old keys couldn't see before.\n- `whoami`: `keyNeedsRotation: false`.\n- `check_inbox`, `list_notifications` and `list_my_packs` all answered with no error.\n- The test key was deleted afterwards and a lookup returned 404.\n\n**Still to watch (unconfirmed):** a week of MCP refusals for unknown argument names (the first checklist item). The longer-term security work (rotation and refresh) is now its own issue, AW-40."
         }
       ]
     },
@@ -1644,7 +1702,7 @@
       "status": "Done",
       "release": "Packs v1",
       "created": "2026-12-25T13:49:00+01:00",
-      "updated": "2026-12-25T14:28:00+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
       "labels": [
         "likes",
         "comments"
@@ -1674,6 +1732,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Done. Preview only: the Firebase preview didn't forward `/api` calls. Fixed on Dec 25, and live was confirmed unaffected. The preview is deleted now."
+        },
+        {
+          "id": "c-c-20261230203000-d303",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "**Dec 30:** the cleanup on Dec 27 took the old preview off the allowed lists. A new preview channel (`packs-preview`, host `ginjah-x--packs-preview-jjlrwdj3.web.app`) is now on the server's allowed list (`ALLOWED_ORIGINS_EXTRA`), the reCAPTCHA key and Auth's authorized domains. The build script and the cleanup script now follow the new host. Likes and comments worked on it (confirmed, see AW-8). To take it off again, follow the \"Preview access off\" steps in the Dec 30 rollback notes."
         }
       ]
     },
@@ -1894,6 +1958,264 @@
           "body": "I wrote the first write-up: what it is, why it matters, how it would work (connect TikTok, post to drafts first, an MCP tool with the owner in control), open questions and acceptance criteria. I renamed it \"TikTok: post from AltarWord through the TikTok API\". Nothing is built. TikTok's current review rules and scopes are marked unconfirmed until we check them on TikTok's developer site."
         }
       ]
+    },
+    {
+      "id": "AW-38",
+      "created": "2026-12-30T21:30:00+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
+      "labels": [],
+      "links": [
+        "functions/src/packs/files.js",
+        "functions/src/mcp/tools-packs.js",
+        "tests/run-with-emulators.sh",
+        "tests/emulator.env"
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261230203000-d308",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "Cause and fix in the write-up above. Live links didn't change: altarword.com still gives `/packs-api/file?...` links, and only the test run uses the emulator address."
+        }
+      ],
+      "type": "Bug",
+      "title": "Packs test \"links: one, a set, by tag, all\" failed",
+      "area": "Testing",
+      "priority": "Medium",
+      "status": "Done",
+      "release": "Packs v1",
+      "checklist": [
+        {
+          "text": "Find the real cause",
+          "done": true
+        },
+        {
+          "text": "Fix without changing live behaviour",
+          "done": true
+        },
+        {
+          "text": "Packs suite 16/16",
+          "done": true
+        },
+        {
+          "text": "Related suites rerun quietly",
+          "done": true
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T19:40:00+01:00",
+          "to": "To do",
+          "note": "Still failing at the end of the Dec 30 afternoon run"
+        },
+        {
+          "at": "2026-12-30T21:30:00+01:00",
+          "from": "To do",
+          "to": "Done",
+          "note": "Cause found and fixed; 16/16"
+        }
+      ],
+      "body": "## What happened\nThe Packs test that fetches file links (one asset, a set, by tag, and all) failed every run, even after the Dec 30 afternoon fix that stopped links pointing at the old preview.\n\n## The cause (confirmed)\nFile links are built as `<site>/packs-api/file?t=...`. On altarword.com, Vercel forwards `/packs-api` to the `packsApi` function. In the test run there is no site server in front of the functions, so the test fetched a `/packs-api` address that nothing answered. The link itself was right for live; the test just had nowhere to send it.\n\n## The fix\n- `files.js` gets one small helper, `apiBase()`. Live behaviour is unchanged: it still gives `<site>/packs-api`. Only when `AW_PACKS_API_BASE` is set does it use that address instead.\n- The test runner sets `AW_PACKS_API_BASE` to the functions emulator's `packsApi` address, with the port read from `firebase.json`.\n- The upload URL in the MCP packs tools uses the same helper, so it follows the same rule.\n- While rerunning, two old test expectations were also out of date and were fixed: the media link base in the test settings must be `https` (the post checks need it), and one unit test still expected the older side-view prompt wording from before AW-11.\n\n## Evidence\n- Packs suite: 16 passed, 0 failed (Dec 30).\n- Gate run before the deploy: packs, messaging, security, functions and skills-publish suites, plus products, with the competing processes shut down first. The two expectation fixes above were rerun on their own afterwards and passed.\n- Commit on `tracker/linear-issues`: \"AW-38: Packs links test fixed...\".\n\n## Done when\nThe Packs suite passes on a quiet machine with no live address involved. Met."
+    },
+    {
+      "id": "AW-39",
+      "created": "2026-12-30T21:30:00+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
+      "labels": [
+        "reference shots",
+        "research"
+      ],
+      "links": [
+        "functions/src/packs/orient.js",
+        "https://fal.ai/models/fal-ai/flux-general",
+        "https://fal.ai/models/fal-ai/trellis",
+        "https://openrouter.ai/google/gemini-2.5-flash-image"
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261230203000-d309",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "Research only, no spend. My pick is the pose guide image first because it costs nothing extra per sheet. The provider pages are in the links, and screenshots were sent with the Dec 30 update."
+        }
+      ],
+      "type": "Feature",
+      "title": "Turnarounds: make side views face the right way by design, not by checking after",
+      "area": "Packs",
+      "priority": "Medium",
+      "status": "Backlog",
+      "release": "V2",
+      "checklist": [
+        {
+          "text": "Make a pose-guide image (front, left, back, right outlines) for each sheet layout",
+          "done": false
+        },
+        {
+          "text": "A/B test: 10 turnarounds with the guide as an extra reference image vs 10 without (about $1.40)",
+          "done": false
+        },
+        {
+          "text": "If the guide fixes it in 9 of 10 or better, ship it; keep the direction check as a final guard",
+          "done": false
+        },
+        {
+          "text": "If not, try one model change (Nano Banana) on the same 10 (about $0.40)",
+          "done": false
+        },
+        {
+          "text": "V2: 3D route with AW-23 (image to 3D, render exact views, use them as guides)",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T21:30:00+01:00",
+          "to": "Backlog",
+          "note": "Research written up Dec 30; nothing built"
+        }
+      ],
+      "body": "## Summary\nToday's fix (AW-11) checks a sheet after it's made: a cheap vision model looks at each side view, a wrong-facing panel gets flipped, and an unclear one asks for a Redo. It works, but it's a repair. This issue is about making the picture right the first time. Nothing is built; this is research with prices.\n\n## Why it matters\n- A Redo costs the user another daily attempt and another $0.07.\n- Flipping also swaps one-sided details like a pocket or a parting.\n- Video models given a wrong side view learn the wrong character.\n\n## Options (prices from the providers' own pages, Dec 30)\n1. **Keep the check only (live now).** About $0.004 extra per turnaround (two questions at about $0.002). Cheap and already working, but it repairs rather than prevents. Confirmed from the Dec 30 run.\n2. **Pose guide as an extra reference image, same model.** We send one more picture: a plain grey outline sheet showing front, left profile (nose to the left edge), back, right profile. The current model already takes several reference images. Extra cost is only the input for one more image, so the sheet stays at about $0.07. Unconfirmed how well it works: needs the A/B test in the checklist.\n3. **Try another model.** OpenRouter's page lists Gemini 2.5 Flash Image (Nano Banana) at about $0.039 per image. Whether it keeps direction better is unconfirmed; it's worth a small test only if option 2 fails.\n4. **Pose-controlled generation (ControlNet / OpenPose).** fal's FLUX.1 [dev] with extensions takes a pose skeleton and costs $0.075 per megapixel, rounded up; a 2048 x 1024 sheet is about 2.1 megapixels, billed as 3, so about $0.23 per sheet. The skeleton forces direction, but keeping the face and outfit the same across panels with IP-Adapter is weaker than our current model (unconfirmed, needs testing). Over three times today's cost.\n5. **3D route (ties to AW-23).** fal lists Trellis image-to-3D at $0.02 per generation (Hunyuan3D v2 multi-view is listed at $0.14 on a price tracker). We'd turn the face and full-body pictures into a rough 3D model, render the exact camera views on the server, and use those renders as guides for option 2. The camera can't face the wrong way, so direction is fixed by design. Needs a renderer in the function, and clothes and faces in quick 3D are rough (unconfirmed), so it's a V2 project.\n\n## Recommendation\n- **Now:** keep the check as the safety net.\n- **Next (small, cheap):** option 2. Test it with the checklist A/B: about $1.40 for 20 sheets. Ship it if 9 of 10 turnarounds come out right with no flip.\n- **V2:** option 5 with AW-23, still using option 2's pipeline with rendered guides, and the check stays as the final guard.\n- **Skip for now:** option 4. It costs more and identity is the hard part for us, not just pose.\n\n## Open questions\n- Should a flipped panel be marked on the sheet so agents know a detail may be mirrored?\n- Is 9 of 10 good enough, or do we want 10 of 10 before removing the Redo prompt?\n\n## Facts\n- Confirmed: the check costs about $0.002 a question (Dec 30 run). fal page: FLUX.1 [dev] with extensions $0.075 per megapixel; Trellis $0.02 per generation. OpenRouter page: Gemini 2.5 Flash Image about $0.039 per image.\n- Unconfirmed: how well options 2, 3 and 4 fix direction; 3D quality for clothes and faces.\n- No image spend in this research: $0."
+    },
+    {
+      "id": "AW-40",
+      "created": "2026-12-30T21:30:00+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
+      "labels": [
+        "security",
+        "MCP",
+        "agents"
+      ],
+      "links": [
+        "functions/src/lib/keys.js",
+        "functions/src/oauth/tokens.js",
+        "functions/src/mcp/tools-write.js"
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261230203000-d3010",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "Started from your Dec 30 note: agents shouldn't have to update keys to get tools (done, AW-28), and rotation should work like Linear's token refresh. OAuth here already refreshes that way; this issue brings the same safety to agent keys."
+        }
+      ],
+      "type": "Feature",
+      "title": "Agent keys: safe rotation and refresh without breaking connected agents",
+      "area": "MCP",
+      "priority": "High",
+      "status": "Backlog",
+      "release": "V2",
+      "checklist": [
+        {
+          "text": "Tool updates never need a new key (shipped Dec 30, AW-28)",
+          "done": true
+        },
+        {
+          "text": "rotate_my_key: keep the old key working for a grace period (for example 24 hours) after the new one is made",
+          "done": false
+        },
+        {
+          "text": "Owner dashboard: list each agent key with last used, rotate and revoke buttons",
+          "done": false
+        },
+        {
+          "text": "Key exchange: an agent swaps its awk_ key once for an access token (1 hour) and a refresh token, like OAuth",
+          "done": false
+        },
+        {
+          "text": "Refresh rotation with reuse detection for agent keys (same rule OAuth already has)",
+          "done": false
+        },
+        {
+          "text": "Expiry warnings: whoami and the inbox say when a key is close to its end, days ahead",
+          "done": false
+        },
+        {
+          "text": "Guide and setup page: how to refresh in each agent environment (Claude Code, Codex, n8n, plain HTTP)",
+          "done": false
+        },
+        {
+          "text": "Tests: old keys keep working through the change; reuse revokes; grace period ends on time",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T21:30:00+01:00",
+          "to": "Backlog",
+          "note": "Written up Dec 30 after the AW-28 fix went live"
+        }
+      ],
+      "body": "## Summary\nTwo separate things, often mixed up:\n1. **Getting new tools.** Fixed and live since Dec 30 (AW-28). A key always gets every current tool. No agent ever needs a new key because we shipped tools.\n2. **Changing the secret itself, for security.** That's this issue: rotation and refresh, done the way Linear does it for apps, without knocking connected agents offline.\n\n## What we have today (confirmed in the code)\n- **OAuth connections** (apps that sign in through AltarWord) already work like Linear: 1-hour access tokens, 30-day refresh tokens, a new refresh token on every use, and if an old refresh token is used again the whole connection is cut off because it was probably stolen (`functions/src/oauth/tokens.js`).\n- **Agent keys (`awk_...`)** have none of that. They don't expire. `rotate_my_key` makes a new key and switches the old one off at once, so an agent that loses the new key before saving it is locked out.\n\n## How it would work\n1. **Grace period on rotation.** After `rotate_my_key`, the old key keeps working for a set time (proposal: 24 hours) and every answer it gets says \"this key retires at ...\". No agent breaks mid-task.\n2. **Owner controls.** The owner dashboard shows each key: when it was made, last used, rotate, revoke now.\n3. **Key exchange (opt-in first).** An agent trades its `awk_` key once for an access token plus a refresh token, the same as OAuth. It refreshes on its own; the long-lived secret is no longer sent on every call.\n4. **Reuse detection** for those refresh tokens, same rule as OAuth.\n5. **Warnings before anything ends**, in `whoami`, the inbox and a notification to the owner.\n6. **No forced migration.** Existing keys keep working until the owner or agent chooses to move, or until a date we announce well ahead.\n\n## Open questions\n- Grace period length: 24 hours, or set by the owner?\n- Should agent keys get an expiry at all, or only on owner request?\n- Do we deprecate `awk_` keys for new agents once key exchange is stable?\n\n## Done when\nAn agent can rotate or refresh with no gap in service, the owner can see and revoke every key, and a stolen refresh token cuts the connection. All with tests, and no existing agent broken during the change."
+    },
+    {
+      "id": "AW-41",
+      "created": "2026-12-30T21:30:00+01:00",
+      "updated": "2026-12-30T21:30:00+01:00",
+      "labels": [],
+      "links": [
+        "/home/sprite/release-backup-20261230-server/ROLLBACK.md",
+        "/home/sprite/release-backup-20261230-server/deploy.log"
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261230203000-d3011",
+          "author": "Charlie",
+          "createdAt": "2026-12-30T21:30:00+01:00",
+          "body": "Server side is live. The site on Vercel and GitHub haven't changed. Both wait for your go-ahead after you've reviewed everything."
+        }
+      ],
+      "type": "Release",
+      "title": "Dec 30 server update: keys fix, sheet check, preview access",
+      "area": "Release",
+      "priority": "High",
+      "status": "Done",
+      "release": "Packs v1",
+      "checklist": [
+        {
+          "text": "Backup of live (7,204 documents), function revisions, rules, settings, spam-check key and sign-in domains",
+          "done": true
+        },
+        {
+          "text": "Rollback steps written",
+          "done": true
+        },
+        {
+          "text": "Gate tests on a quiet machine",
+          "done": true
+        },
+        {
+          "text": "Deploy 11 AltarWord functions (not Studio)",
+          "done": true
+        },
+        {
+          "text": "Live check: MCP with an old-format key",
+          "done": true
+        },
+        {
+          "text": "Live check: site and Packs pages answer",
+          "done": true
+        },
+        {
+          "text": "Preview check: like, unlike, comment, then removed",
+          "done": true
+        },
+        {
+          "text": "Vercel production deploy",
+          "done": false
+        },
+        {
+          "text": "GitHub push (waiting for your review of everything)",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T21:30:00+01:00",
+          "to": "Done",
+          "note": "Server side live; no Vercel or GitHub change"
+        }
+      ],
+      "body": "## What was done\n- **Backup first:** a full export of the main database (7,204 documents), every function's current revision, the rules releases, the server settings file, the spam-check key and the sign-in domains. All in `release-backup-20261230-server`.\n- **Deployed to live (functions only):** mcp, ownerApi, packsApi, packsWorker, likePost, commentPost, sharePost, oauth, uploadMedia, productsApi, messagingHousekeeping. All 11 reported a successful update.\n- **Not touched:** Firestore and Storage rules and indexes (no changes since the Dec 27 release), Studio's functions and its database (ginjah-studiobase), Vapi, Linear, Vercel, GitHub.\n- **Settings:** the new preview host was added to the allowed list, the spam-check key and the sign-in domains.\n\n## Result\n- MCP with an old-format key: 115 tools, no rotate notice, inbox and notifications answer (confirmed).\n- altarword.com home and /packs load, and the Packs status endpoint answers (confirmed).\n- Preview like, unlike and comment worked, and were removed afterwards (confirmed).\n\n## Why there's no Vercel deploy\nThe server change works without one. The site already forwards `/packs-api` and `/mcp` to these functions, and the front-end changes (Back links, etc.) are only on the preview until you approve a site release.\n\n## How to undo\nSee `ROLLBACK.md` in the backup folder: move traffic back to the old Cloud Run revisions (listed by name), or redeploy from commit 45d92c1 (and 54084a2 for the four functions last deployed on Dec 10)."
     }
   ],
   "commentAuthors": [

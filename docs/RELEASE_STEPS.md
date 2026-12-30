@@ -150,3 +150,10 @@ real-site check.
    changed. Ask GinJah before that Functions redeploy, and take the origin off again at release cleanup.
 6. Firestore rules are not involved in likes, comments and shares: post_likes, post_shares and post_comments
    are written only by the functions, never from the browser, so a rules change cannot fix or break them.
+
+## Dec 30, 2026: server update (AW-41)
+- Backup: /home/sprite/release-backup-20261230-server (7,204 docs, function revisions, rules releases, settings, reCAPTCHA key, auth domains). Rollback: ROLLBACK.md there.
+- Deployed (functions only, codebase alterwords-functions): mcp, ownerApi, packsApi, packsWorker, likePost, commentPost, sharePost, oauth, uploadMedia, productsApi, messagingHousekeeping. Use `functions:alterwords-functions:<name>` in --only; plain `functions:<name>` matches nothing.
+- Not deployed: rules/indexes (unchanged since 45d92c1), Studio functions, Vercel, GitHub.
+- Preview channel packs-preview re-created: ginjah-x--packs-preview-jjlrwdj3.web.app (expires 2027-01-13). Allowed in ALLOWED_ORIGINS_EXTRA, reCAPTCHA key, Auth domains. Remove all three before the channel is deleted.
+- Live checks: old-format key -> 115 tools, keyNeedsRotation false; preview like/unlike/comment worked, then removed and post counts restored from backup.
