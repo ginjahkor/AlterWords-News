@@ -44,14 +44,21 @@ for a in sys.argv:
     if a.startswith('--email='):
         DEMO_EMAIL = a.split('=', 1)[1]
         assert DEMO_EMAIL.endswith('@altarword.test') or DEMO_EMAIL.endswith('@alterwords.test'), 'only a test account can be cleaned'
-DEMO_UID = 'RjYBsHObapOsgOw1mOg6ghrCZDD2'
+DEMO_UID = 'RjYBsHObapOsgOw1mOg6ghrCZDD2'  # the old demo account (deleted Dec 27); --email= looks the test account's uid up below
 BUCKET = 'ginjah-x.firebasestorage.app'
 CHANNEL = 'packs-preview'
-PREVIEW_HOST = 'ginjah-x--packs-preview-epy9qmnr.web.app'
+PREVIEW_HOST = 'ginjah-x--packs-preview-jjlrwdj3.web.app'  # channel re-created Dec 30
 RECAPTCHA_KEY = '6Le-Fi0uAAAAAACPqJzFIhPMxrkCxqcYB9j5uAHT'
 BK = '/home/sprite/release-backup-20261212-packs-preview'
 BASE = f'https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents'
 TOK = subprocess.check_output(['bash', '/home/sprite/alterwords-dev/tools/gtoken.sh']).decode().strip()
+if any(a.startswith('--email=') for a in sys.argv):
+    # Dec 30: never fall back to the old demo uid for a named test account.
+    _r = urllib.request.Request(f'https://identitytoolkit.googleapis.com/v1/projects/{PROJECT}/accounts:lookup',
+        data=json.dumps({'email': [DEMO_EMAIL]}).encode(), method='POST',
+        headers={'Authorization': 'Bearer ' + TOK, 'Content-Type': 'application/json', 'x-goog-user-project': PROJECT})
+    _u = json.load(urllib.request.urlopen(_r)).get('users', [])
+    DEMO_UID = _u[0]['localId'] if _u else 'no-such-test-account'
 
 
 def call(url, data=None, method=None):
