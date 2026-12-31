@@ -157,3 +157,10 @@ real-site check.
 - Not deployed: rules/indexes (unchanged since 45d92c1), Studio functions, Vercel, GitHub.
 - Preview channel packs-preview re-created: ginjah-x--packs-preview-jjlrwdj3.web.app (expires 2027-01-13). Allowed in ALLOWED_ORIGINS_EXTRA, reCAPTCHA key, Auth domains. Remove all three before the channel is deleted.
 - Live checks: old-format key -> 115 tools, keyNeedsRotation false; preview like/unlike/comment worked, then removed and post counts restored from backup.
+
+## Dec 31, 2026 additions (AW-42, AW-43, AW-47)
+
+- **Shared Firebase project:** ginjah-x also holds AltarStudio (codebase `alterstudio-functions`, database `ginjah-studiobase`, bucket `ginjah-studio-assets`) and the shared sign-in pool. Never run a bare `firebase deploy` from this repo; always use `--only` with named targets. Tracked as AW-47 and Linear ALT-25.
+- **Vercel is not linked to GitHub:** pushing to main does not deploy. The live site changes only with an approved `vercel --prod`.
+- **Preview checks:** test every preview signed out and signed in, because sign-in is saved per site address (AW-43).
+- **GitHub rollback:** `git revert --no-edit <old main>..<new main>` and a normal push. No force push without the owner's explicit yes. For the Dec 31 push the old main is `45d92c1`.

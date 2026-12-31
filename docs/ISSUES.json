@@ -1,7 +1,7 @@
 {
   "project": "AltarWord",
-  "updated": "2026-12-30T21:30:00+01:00",
-  "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-37). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
+  "updated": "2026-12-31T05:50:00+01:00",
+  "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-51). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
   "statuses": [
     "Backlog",
     "To do",
@@ -625,11 +625,14 @@
       "created": "2026-12-13T12:00:00+01:00",
       "labels": [
         "secrets",
-        "needs you"
+        "needs you",
+        "shared",
+        "linear"
       ],
       "links": [
         "functions/src/handlers/packs-worker.js:9-10",
-        "functions/src/handlers/packs-worker.js:26"
+        "functions/src/handlers/packs-worker.js:26",
+        "https://linear.app/altarword/issue/ALT-29"
       ],
       "body": "## Summary\nThe OpenRouter and Gemini API keys were pasted into chat during testing. Anything pasted in chat should be treated as exposed.\n\n## Why it matters\nWith those keys, anyone can spend your OpenRouter credit and Gemini quota. They are the keys that make reference sheets.\n\n## How to do it\n1. Make a new key in OpenRouter and in Google AI Studio.\n2. Set them as server secrets: `firebase functions:secrets:set OPENROUTER_API_KEY` and `firebase functions:secrets:set GEMINI_API_KEY` (project ginjah-x).\n3. Redeploy **packsWorker**, the only function that holds them (`packs-worker.js:26`).\n4. Make one reference sheet to check it still works (about $0.07).\n5. Delete the old keys in OpenRouter and AI Studio.\n\n## What we know\n- **Confirmed:** both are Firebase secrets used by `packsWorker`.\n- **Unknown:** whether the old keys were used by anyone else. Check usage in the OpenRouter and Google dashboards.\n\n## Acceptance criteria\n- Old keys deleted, a new sheet made successfully, and no key appears in the repo, logs or screenshots.\n",
       "checklist": [
@@ -667,7 +670,7 @@
           "note": "Changed by GinJah in the tracker"
         }
       ],
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-10",
@@ -686,6 +689,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "Reminder, Dec 30: the OpenRouter and Gemini keys pasted in chat are still the ones in use. Make new keys, send them to me as a file or put them in yourself, and I'll update the server secret and switch off the old ones."
+        },
+        {
+          "id": "c-c-20261231044947-ac60",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Also logged in Linear as [ALT-29](https://linear.app/altarword/issue/ALT-29), in Backlog there too, because the secrets live in the shared ginjah-x project. Studio's code does not use them (checked Dec 31)."
         }
       ]
     },
@@ -2150,7 +2159,7 @@
     {
       "id": "AW-41",
       "created": "2026-12-30T21:30:00+01:00",
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
       "labels": [],
       "links": [
         "/home/sprite/release-backup-20261230-server/ROLLBACK.md",
@@ -2162,6 +2171,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "Server side is live. The site on Vercel and GitHub haven't changed. Both wait for your go-ahead after you've reviewed everything."
+        },
+        {
+          "id": "c-c-20261231044947-5e81",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "GitHub push ticked: done on Dec 31 (see AW-42). The Vercel production deploy is still waiting for your yes."
         }
       ],
       "type": "Release",
@@ -2205,7 +2220,7 @@
         },
         {
           "text": "GitHub push (waiting for your review of everything)",
-          "done": false
+          "done": true
         }
       ],
       "history": [
@@ -2216,6 +2231,441 @@
         }
       ],
       "body": "## What was done\n- **Backup first:** a full export of the main database (7,204 documents), every function's current revision, the rules releases, the server settings file, the spam-check key and the sign-in domains. All in `release-backup-20261230-server`.\n- **Deployed to live (functions only):** mcp, ownerApi, packsApi, packsWorker, likePost, commentPost, sharePost, oauth, uploadMedia, productsApi, messagingHousekeeping. All 11 reported a successful update.\n- **Not touched:** Firestore and Storage rules and indexes (no changes since the Dec 27 release), Studio's functions and its database (ginjah-studiobase), Vapi, Linear, Vercel, GitHub.\n- **Settings:** the new preview host was added to the allowed list, the spam-check key and the sign-in domains.\n\n## Result\n- MCP with an old-format key: 115 tools, no rotate notice, inbox and notifications answer (confirmed).\n- altarword.com home and /packs load, and the Packs status endpoint answers (confirmed).\n- Preview like, unlike and comment worked, and were removed afterwards (confirmed).\n\n## Why there's no Vercel deploy\nThe server change works without one. The site already forwards `/packs-api` and `/mcp` to these functions, and the front-end changes (Back links, etc.) are only on the preview until you approve a site release.\n\n## How to undo\nSee `ROLLBACK.md` in the backup folder: move traffic back to the old Cloud Run revisions (listed by name), or redeploy from commit 45d92c1 (and 54084a2 for the four functions last deployed on Dec 10)."
+    },
+    {
+      "id": "AW-42",
+      "type": "Release",
+      "title": "Dec 31: push everything to GitHub (branch and main)",
+      "area": "Release",
+      "priority": "High",
+      "status": "Done",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [],
+      "links": [
+        "/home/sprite/release-backup-20261231-github-push/SHAS.txt",
+        "https://github.com/ginjahkor/AlterWords-News/tree/tracker/linear-issues"
+      ],
+      "checklist": [
+        {
+          "text": "Backup (bundle + tar + SHAs)",
+          "done": true
+        },
+        {
+          "text": "Fetch + ancestor check",
+          "done": true
+        },
+        {
+          "text": "Secret scan",
+          "done": true
+        },
+        {
+          "text": "Targeted tests",
+          "done": true
+        },
+        {
+          "text": "Vercel auto-deploy check",
+          "done": true
+        },
+        {
+          "text": "Push branch",
+          "done": true
+        },
+        {
+          "text": "Fast-forward main",
+          "done": true
+        },
+        {
+          "text": "Tracker + runbook updated and pushed",
+          "done": true
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "Done",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-5ac7",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Pushed. Branch `tracker/linear-issues` at `453f6f1` (5:27 AM WAT) and main `45d92c1..453f6f1` (5:29 AM WAT), normal pushes. Secret scan clean, targeted tests 124 of 124, backup in `release-backup-20261231-github-push`. Vercel is not linked to GitHub, so nothing went live: altarword.com is still the Dec 27 site."
+        }
+      ],
+      "body": "## What was done (all confirmed)\n- **Backup first:** `/home/sprite/release-backup-20261231-github-push/` holds a git bundle of every branch (verified with `git bundle verify`), a tar of the working tree without node_modules, and `SHAS.txt` with the starting SHAs.\n- **Checks:** working tree clean; `git fetch` showed GitHub main still at `45d92c1` and every commit on it is in our branch (ancestor check passed).\n- **Secret scan** of the 7 commits (`45d92c1..453f6f1`, 54 files): no OpenRouter, Gemini, GitHub, Vercel, Stripe or private keys. The only key-shaped text is the public Firebase web config key in `app/firebase-config.json`, which is already on main and is public by design. `functions/.env.ginjah-x` holds switches only (no secrets); its one change adds the preview address. No `.env`, `.openrouter.key` or service-account file is tracked.\n- **Tests, with emulators, on a quiet machine:** packs + products folders 52 of 52 passed; functions folder + keys-rotation 72 of 72 passed. Emulators stopped afterwards; `functions/.env.local` came back unchanged (md5 checked).\n- **Does main auto-deploy to Vercel? No.** `vercel project inspect alterwords-news` says Git Repository: Not connected. GitHub shows no Vercel statuses, checks, deployments or webhooks on the last 30 main commits, and no Vercel status appeared on the branch after it was pushed.\n- **Pushed (normal push, never force):**\n  - 5:27 AM WAT: new branch `tracker/linear-issues` at `453f6f1`.\n  - 5:29 AM WAT: `main` fast-forwarded `45d92c1..453f6f1`.\n  - The tracker update for this push is a later commit on top, pushed the same way.\n- **Nothing went live:** altarword.com still serves the Dec 27 site (`packs-page.js?v=8`); Vercel production is still `dpl_8R3Rs1dwxE4eg5n9iyr5KESNgRWA` from Dec 27, 20:56 UTC.\n\n## How to undo\n- **GitHub main** (only if needed; never force): `git revert --no-edit 45d92c1..<new main>` then a normal push. The branch can simply stay.\n- **If a force reset were ever chosen instead**, it needs the owner's explicit yes: the old main is `45d92c1`, also in the bundle.\n- Vercel and Firebase did not change in this step, so nothing to undo there.\n"
+    },
+    {
+      "id": "AW-43",
+      "type": "Test",
+      "title": "Preview sign-in is per site address: test the preview signed in",
+      "area": "Testing",
+      "priority": "Medium",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [],
+      "links": [],
+      "checklist": [
+        {
+          "text": "Rule written in the runbook",
+          "done": true
+        },
+        {
+          "text": "Next preview check done signed in and signed out",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-dfd6",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Logged from the Dec 31 preview question. The runbook now says: check every preview signed in and signed out."
+        }
+      ],
+      "body": "## What happens\nSigning in is saved per site address. Being signed in on altarword.com does not sign you in on the preview link (`ginjah-x--packs-preview-jjlrwdj3.web.app`). Signed out, the preview hides signed-in-only entries such as Packs and Dashboard, so it can look older or emptier than live.\n\n## Why it matters\nThis is one likely reason the preview looked out of date on Dec 31. Release checks done signed out miss everything an owner sees.\n\n## Rule (added to the runbook)\nEvery preview check is done twice: signed out, and signed in with the test account (or the owner signing in on the preview). Screenshots say which.\n\n## Status\n- Confirmed: sign-in is stored per address (browser rule).\n- Unconfirmed: that this was the exact cause of what the owner saw.\n"
+    },
+    {
+      "id": "AW-44",
+      "type": "Bug",
+      "title": "Home page \"Owner dashboard\" link goes to /dashboard, which is a 404",
+      "area": "Site",
+      "priority": "Medium",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [],
+      "links": [
+        "app/index.html:165",
+        "vercel.json:56",
+        "firebase.json:53"
+      ],
+      "checklist": [
+        {
+          "text": "Cause found",
+          "done": true
+        },
+        {
+          "text": "Fix the link or add rewrites",
+          "done": false
+        },
+        {
+          "text": "Search all pages for other .html-less links",
+          "done": false
+        },
+        {
+          "text": "Check on live after the next site release",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-fb16",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Found while checking: the 404s happen on both sites, and the home page's \"Owner dashboard\" link points at /dashboard, so it is broken on live. Not fixed yet; needs a site release."
+        }
+      ],
+      "body": "## What happens (confirmed Dec 31, curl)\n- `/dashboard`, `/agents` and `/tutorials` (without `.html`) are **404 on both live and the preview**. They looked different only because the 404 page differs: Vercel shows a plain redirect/404, Firebase Hosting shows its own \"Page Not Found\" page.\n- Both sites have `cleanUrls: false` (`vercel.json:56`, `firebase.json:53`), so a link without `.html` only works if a rewrite exists.\n- **Real bug found:** the home page rail link \"Owner dashboard\" uses `href=\"/dashboard\"` (`app/index.html:165`), so it opens a 404 on live.\n- `app/js/shared/back.js:89` only reads `/dashboard` as a path prefix; it does not link to it.\n\n## Fix (not done; needs a site release)\nChange the link to `/dashboard.html`, or add rewrites for `/dashboard`, `/agents`, `/tutorials` in both `vercel.json` and `firebase.json`. Then check every page for other links without `.html`.\n\n## Status\nLogged only. No code changed.\n"
+    },
+    {
+      "id": "AW-45",
+      "type": "Task",
+      "title": "Vercel CLI sign-in on the workspace looked expired; deploy list now checked",
+      "area": "Release",
+      "priority": "Low",
+      "status": "Done",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [],
+      "links": [],
+      "checklist": [
+        {
+          "text": "Sign-in checked",
+          "done": true
+        },
+        {
+          "text": "Deploy list read",
+          "done": true
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "Done",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-8cd8",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Rechecked: the Vercel CLI works again and the deploy list shows production is still the Dec 27 release. Nobody deployed outside GitHub."
+        }
+      ],
+      "body": "## What happened\nOn the morning of Dec 31 the saved Vercel sign-in looked expired, so the deploy list couldn't be read. Re-checked at about 5:40 AM WAT with the current Vercel CLI (69.12.0): it signed in as **ginjahworld** using the saved refresh token. The saved token runs until 12:30 PM UTC today and refreshes itself on use.\n\n## What the deploy list shows (confirmed, read-only)\n- altarword.com production: `dpl_8R3Rs1dwxE4eg5n9iyr5KESNgRWA`, made Dec 27 20:56 UTC by ginjahworld. That is the Packs v1 release. **No one deployed to live after it**, so the \"live deployed outside GitHub\" idea from Dec 31 is ruled out.\n- Git Repository: Not connected for alterwords-news, alterstudio and altarstudio-vapi-followup (see AW-49 / Linear ALT-27).\n\n## If it expires again\nRun `npx vercel@latest whoami`. If it asks to sign in, the owner signs in once in the live view.\n"
+    },
+    {
+      "id": "AW-46",
+      "type": "Task",
+      "title": "Workspace cleanup plan (nothing deleted until approved)",
+      "area": "Release",
+      "priority": "Medium",
+      "status": "Review",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [],
+      "links": [],
+      "checklist": [
+        {
+          "text": "Inventory with sizes and dates",
+          "done": true
+        },
+        {
+          "text": "Reference check against alterwords-build",
+          "done": true
+        },
+        {
+          "text": "Plan page sent",
+          "done": true
+        },
+        {
+          "text": "Owner approval",
+          "done": false
+        },
+        {
+          "text": "Archive made and checked before any delete",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "Review",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-6f6f",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Plan page made and sent. Nothing moved or deleted; waiting for your yes."
+        }
+      ],
+      "body": "## What this is\nA plan to tidy `/home/sprite` (about 235 items). Each group is marked Keep, Archive or Delete, with its size, date, reason and whether anything in `alterwords-build` points to it. **Nothing has been moved or deleted.**\n\n## Rules\n- Every app code folder (alterwords-build, altarword-studio and any other repo) is Keep: read-only.\n- Jerry is left untouched.\n- The newest release backups with rollback steps stay: 20261227-packs-v1, 20261230-server, 20261231-github-push.\n- Sensitive files (auth and database exports, the exposed key file) are named separately with where they should go.\n\n## Waiting for\nThe owner's approval of the plan page (`altarword-workspace-cleanup-plan.html`).\n"
+    },
+    {
+      "id": "AW-47",
+      "type": "Task",
+      "title": "Shared ginjah-x: deploy guard rails between AltarWord and Studio",
+      "area": "Security",
+      "priority": "High",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [
+        "shared",
+        "linear"
+      ],
+      "links": [
+        "https://linear.app/altarword/issue/ALT-25"
+      ],
+      "checklist": [
+        {
+          "text": "Rule in AltarWord runbook",
+          "done": true
+        },
+        {
+          "text": "Rule in Studio notes (Antigravity / owner)",
+          "done": false
+        },
+        {
+          "text": "Staging decision",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-b133",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Created with Linear [ALT-25](https://linear.app/altarword/issue/ALT-25)."
+        }
+      ],
+      "body": "## Shared with Studio: Linear [ALT-25](https://linear.app/altarword/issue/ALT-25)\n\n## Confirmed (Dec 31, read-only)\n- Functions are split by codebase: AltarWord `alterwords-functions` (`functions/`), Studio `alterstudio-functions` (`studio-functions/`).\n- AltarWord rules go to the `(default)` database; Studio's to `ginjah-studiobase`.\n- Studio targets its own bucket (`ginjah-studio-assets`); AltarWord's `storage.rules` has no target (default bucket).\n- Both `.firebaserc` files default to `ginjah-x` (no staging project).\n\n## Fix\nOnly `--only` deploys from either repo; the same rule in both runbooks; back up and list functions before every deploy. Decide later on a staging project.\n"
+    },
+    {
+      "id": "AW-48",
+      "type": "Task",
+      "title": "Delete protection and point-in-time recovery are off on all four databases",
+      "area": "Security",
+      "priority": "High",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [
+        "shared",
+        "linear",
+        "needs you"
+      ],
+      "links": [
+        "https://linear.app/altarword/issue/ALT-26"
+      ],
+      "checklist": [
+        {
+          "text": "Owner approval",
+          "done": false
+        },
+        {
+          "text": "Delete protection on",
+          "done": false
+        },
+        {
+          "text": "PITR decision",
+          "done": false
+        },
+        {
+          "text": "Identify ginjah-xbase and alliance-cosmic",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-b05b",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Created with Linear [ALT-26](https://linear.app/altarword/issue/ALT-26). Changing it is a live setting, so it waits for your yes."
+        }
+      ],
+      "body": "## Shared with Studio: Linear [ALT-26](https://linear.app/altarword/issue/ALT-26)\n\n## Confirmed (Dec 31, `firebase firestore:databases:get`)\n`(default)` (AltarWord), `ginjah-studiobase` (Studio), `ginjah-xbase` and `alliance-cosmic` (owners unknown): delete protection DISABLED and point-in-time recovery DISABLED on all four.\n\n## Fix (needs the owner's yes; live setting)\nTurn on delete protection for `(default)` and `ginjah-studiobase`; decide on PITR after a cost check; find out what the other two hold.\n"
+    },
+    {
+      "id": "AW-49",
+      "type": "Task",
+      "title": "Vercel projects are not linked to GitHub; the Vapi bridge code has no repo",
+      "area": "Release",
+      "priority": "Medium",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [
+        "shared",
+        "linear"
+      ],
+      "links": [
+        "https://linear.app/altarword/issue/ALT-27"
+      ],
+      "checklist": [
+        {
+          "text": "Source location confirmed",
+          "done": false
+        },
+        {
+          "text": "Private repo for the Vapi bridge",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-4669",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Created with Linear [ALT-27](https://linear.app/altarword/issue/ALT-27)."
+        }
+      ],
+      "body": "## Shared with Studio: Linear [ALT-27](https://linear.app/altarword/issue/ALT-27)\n\n## Confirmed (Dec 31, `vercel project inspect`)\nalterwords-news, alterstudio and altarstudio-vapi-followup: Git Repository Not connected. Releases are manual CLI deploys, so a GitHub push never deploys (good for safety). The Vapi bridge source was not found in any GitHub repo.\n\n## Fix\nConfirm where the Vapi bridge source lives; if nowhere else, put it in a private repo without secrets. Keep auto-deploy off unless the owner chooses it.\n"
+    },
+    {
+      "id": "AW-50",
+      "type": "Task",
+      "title": "Shared sign-in pool: one user base and one sign-in domain list for both apps",
+      "area": "Security",
+      "priority": "Medium",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T05:50:00+01:00",
+      "updated": "2026-12-31T05:50:00+01:00",
+      "labels": [
+        "shared",
+        "linear"
+      ],
+      "links": [
+        "https://linear.app/altarword/issue/ALT-28"
+      ],
+      "checklist": [
+        {
+          "text": "Remove the preview domain at preview cleanup",
+          "done": false
+        },
+        {
+          "text": "Shared-account wording decided",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T05:50:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231044947-297a",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T05:50:00+01:00",
+          "body": "Created with Linear [ALT-28](https://linear.app/altarword/issue/ALT-28)."
+        }
+      ],
+      "body": "## Shared with Studio: Linear [ALT-28](https://linear.app/altarword/issue/ALT-28)\n\n## Confirmed\nThe Dec 30 backup (`release-backup-20261230-server/auth-config-before.json`) lists one set of sign-in domains for the whole project, Studio's and AltarWord's together, including the AltarWord preview `ginjah-x--packs-preview-jjlrwdj3.web.app`.\n\n## Unconfirmed\nToday's live list (permission denied when read on Dec 31).\n\n## Fix\nRemove each preview address when its preview ends; note any sign-in setting change on ALT-28; decide whether Studio's terms say it is the same account.\n"
     }
   ],
   "commentAuthors": [
