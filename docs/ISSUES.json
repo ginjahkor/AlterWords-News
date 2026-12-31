@@ -1,7 +1,7 @@
 {
   "project": "AltarWord",
-  "updated": "2026-12-31T05:50:00+01:00",
-  "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-51). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
+  "updated": "2026-12-31T06:10:00+01:00",
+  "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-52). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
   "statuses": [
     "Backlog",
     "To do",
@@ -2666,6 +2666,47 @@
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-28](https://linear.app/altarword/issue/ALT-28)\n\n## Confirmed\nThe Dec 30 backup (`release-backup-20261230-server/auth-config-before.json`) lists one set of sign-in domains for the whole project, Studio's and AltarWord's together, including the AltarWord preview `ginjah-x--packs-preview-jjlrwdj3.web.app`.\n\n## Unconfirmed\nToday's live list (permission denied when read on Dec 31).\n\n## Fix\nRemove each preview address when its preview ends; note any sign-in setting change on ALT-28; decide whether Studio's terms say it is the same account.\n"
+    },
+    {
+      "id": "AW-51",
+      "type": "Test",
+      "title": "Tracker page check (tracker-comments-check.py) is out of date: 79 of 129",
+      "area": "Testing",
+      "priority": "Low",
+      "status": "To do",
+      "release": "Packs v1",
+      "created": "2026-12-31T06:10:00+01:00",
+      "updated": "2026-12-31T06:10:00+01:00",
+      "labels": [],
+      "links": [
+        "/home/sprite/tracker-comments-check.py"
+      ],
+      "checklist": [
+        {
+          "text": "Update the expectations to the current tracker",
+          "done": false
+        },
+        {
+          "text": "Move the check into tools/ in the repo",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-31T06:10:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20261231045624-f9dd",
+          "author": "Charlie",
+          "createdAt": "2026-12-31T06:10:00+01:00",
+          "body": "Found while checking the tracker update. The page itself built and opens; only this old check is out of date."
+        }
+      ],
+      "body": "## What happens (confirmed Dec 31)\nThe browser check for the tracker page, `/home/sprite/tracker-comments-check.py` (written Dec 28, outside the repo), passes 79 of 129 checks. It gives the **same 79 of 129 on the Dec 30 tracker (453f6f1)** as on today's, so today's update did not cause it.\n\n## Likely cause (unconfirmed)\nThe check expects the Dec 28 numbers: for example \"card count updates to 3\" now reads 6, because AW-12 has had more comments since. The merge-tool check also lists the newer comments.\n\n## Fix\nUpdate the expectations to read the current counts from ISSUES.json instead of fixed numbers, and keep the script in `tools/` so it travels with the repo.\n"
     }
   ],
   "commentAuthors": [
