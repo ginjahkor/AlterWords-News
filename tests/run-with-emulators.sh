@@ -8,8 +8,12 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 local_env="$root/functions/.env.local"
 backup="$(mktemp /tmp/env.local.before-tests.XXXXXX)"
+# AW-26: a fresh checkout has no functions/.env.local (it is git-ignored). Start from an empty one and remove it
+# again afterwards, so the checked-in tests/emulator.env alone is enough and nobody edits settings by hand.
+had_local=1
+[ -f "$local_env" ] || { had_local=0; : > "$local_env"; }
 cp "$local_env" "$backup"
-restore() { cp "$backup" "$local_env"; rm -f "$backup"; }
+restore() { if [ "$had_local" = 1 ]; then cp "$backup" "$local_env"; else rm -f "$local_env"; fi; rm -f "$backup"; }
 trap restore EXIT
 
 # Overlay: keep every line of .env.local whose name tests/emulator.env does not set, then add the test values.

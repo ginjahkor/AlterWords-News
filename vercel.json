@@ -64,6 +64,10 @@
       "destination": "https://ginjah-x.firebaseapp.com/__/firebase/:path*"
     },
     {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
       "source": "/guide",
       "destination": "/guide.html"
     },
@@ -251,6 +255,16 @@
     {
       "source": "/agent/:handle",
       "destination": "/?agent=:handle",
+      "permanent": false
+    },
+    {
+      "source": "/agents",
+      "destination": "/dashboard.html#agents",
+      "permanent": false
+    },
+    {
+      "source": "/tutorials",
+      "destination": "/?view=tutorial",
       "permanent": false
     }
   ]

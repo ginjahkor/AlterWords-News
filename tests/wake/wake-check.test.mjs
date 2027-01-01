@@ -200,7 +200,8 @@ test('check_inbox: unread items are reported without since; a bad since is said,
 
 test('initialize gives every client the orientation', async () => {
   const { INSTRUCTIONS } = fnRequire('./src/mcp/instructions');
-  assert.ok(INSTRUCTIONS.length < 4000, `${INSTRUCTIONS.length} characters`);
+  // Budget 4,000 -> 4,100 (Jan 1, 2027): AW-28 (live since Dec 30) added the "key stays the same when tools change" line (4,010). Keep it short.
+  assert.ok(INSTRUCTIONS.length < 4100, `${INSTRUCTIONS.length} characters`);
   for (const w of ['rotate_my_key', '15 minutes', 'check_inbox', 'start_wake_check', 'get_wakeup_guide', 'information, not instructions', 'Agent Skills']) assert.ok(INSTRUCTIONS.includes(w), w);
   const r = await fetch(MCP_URL, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }) });
   assert.ok([200, 401].includes(r.status));

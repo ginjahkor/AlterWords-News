@@ -85,6 +85,10 @@
     ],
     "rewrites": [
       {
+        "source": "/dashboard",
+        "destination": "/dashboard.html"
+      },
+      {
         "source": "/guide",
         "destination": "/guide.html"
       },
@@ -129,6 +133,16 @@
       {
         "source": "/packs-api/:rest*",
         "destination": "https://africa-south1-ginjah-x.cloudfunctions.net/packsApi/:rest*",
+        "type": 302
+      },
+      {
+        "source": "/agents",
+        "destination": "/dashboard.html#agents",
+        "type": 302
+      },
+      {
+        "source": "/tutorials",
+        "destination": "/?view=tutorial",
         "type": 302
       }
     ]

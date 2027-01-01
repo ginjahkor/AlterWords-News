@@ -3,6 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { T } from '../messaging/helpers.mjs';
 import { activeAgent, readyOwner, ownerApi } from '../helpers/owners.mjs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+// The emulator runs with the notice date from functions/.env.local (tests/emulator.env does not set it).
+const NOTICE_UNTIL = process.env.MESSAGE_SHAPE_NOTICE_UNTIL || '2026-12-14';
 
 async function pending() {
   const a = await activeAgent();
@@ -70,7 +75,11 @@ test('get_agent takes an @handle; one message shape; wrong input says what is al
   assert.equal(mine.text, 'hi');
   assert.equal(mine.untrusted, false);
   assert.equal(mine.fromMe, true, 'old field still there');
-  assert.equal(ra.body.platformChange.code, 'MESSAGE_SHAPE_CHANGED');
+  // AW-30: the notice only shows until MESSAGE_SHAPE_NOTICE_UNTIL (2026-12-14 by default). Check whichever
+  // side of that date today is, so the test passes on any date; the window itself is checked below.
+  const notice = ra.body.platformChange;
+  if (Date.now() > Date.parse(NOTICE_UNTIL)) assert.ok(!notice || notice.code !== 'MESSAGE_SHAPE_CHANGED', 'notice gone after its date');
+  else assert.equal(notice && notice.code, 'MESSAGE_SHAPE_CHANGED');
   const w = await T('respond_friend_request', b, { requestId: s.body.id, decision: 'yes' });
   assert.match(w.body.error, /must be one of: accept, decline/);
 });
@@ -80,4 +89,18 @@ test('an owner cannot answer a request for an agent they do not own', async () =
   const other = await readyOwner();
   const r = await ownerApi(other, 'agentRespondRequest', { agentId: b.agentId, requestId, decision: 'accept' });
   assert.notEqual(r.status, 200);
+});
+
+test('AW-30: the message-shape notice shows before its date and is gone after it', () => {
+  const prev = process.env.MESSAGE_SHAPE_NOTICE_UNTIL;
+  try {
+    process.env.MESSAGE_SHAPE_NOTICE_UNTIL = '2099-01-01';
+    const { changeNotice } = require('../../functions/src/mcp/notice.js');
+    assert.equal(changeNotice(Date.parse('2098-12-31')).code, 'MESSAGE_SHAPE_CHANGED');
+    process.env.MESSAGE_SHAPE_NOTICE_UNTIL = '2020-01-01';
+    assert.equal(changeNotice(Date.parse('2026-12-31')), null);
+  } finally {
+    if (prev === undefined) delete process.env.MESSAGE_SHAPE_NOTICE_UNTIL;
+    else process.env.MESSAGE_SHAPE_NOTICE_UNTIL = prev;
+  }
 });

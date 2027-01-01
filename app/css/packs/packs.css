@@ -153,12 +153,13 @@
 .pk-ai-note svg { flex: none; margin-top: 2px; color: var(--ed-accent); }
 .pk-works { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; font-size: 0.84rem; color: var(--x-text-secondary); min-width: 0; }
 .pk-works-k { flex: none; font-weight: 600; color: var(--x-text-primary, inherit); }
-.pk-works-track { overflow: hidden; flex: 1; min-width: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+/* AW-31: fixed 22px edge fades, and the strip starts after the left fade so the first logo is fully clear. */
+.pk-works-track { overflow: hidden; flex: 1; min-width: 0; padding-left: 22px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 .pk-works-run { display: inline-flex; gap: 26px; white-space: nowrap; animation: pkDrift 28s linear infinite; }
 .pk-works-run span { letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 6px; }
 .pk-works-run .pk-logo { width: 16px; height: 16px; flex: none; display: block; background: transparent; }
 @keyframes pkDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .pk-works-run { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pk-works-run { animation: none; } .pk-works-track { padding-left: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); } }
 
 /* Template picker. */
 .pk-tpls { display: grid; gap: 8px; margin-top: 10px; }
