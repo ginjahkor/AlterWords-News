@@ -1,6 +1,6 @@
 {
   "project": "AltarWord",
-  "updated": "2026-12-31T06:10:00+01:00",
+  "updated": "2027-01-01T12:10:00+01:00",
   "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-52). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
   "statuses": [
     "Backlog",
@@ -456,7 +456,7 @@
       "area": "Testing",
       "priority": "High",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-25T14:28:00+01:00",
       "labels": [
         "iPhone",
@@ -493,7 +493,7 @@
           "note": "Asked owner to test"
         }
       ],
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-8",
@@ -518,6 +518,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "**New preview is up (Dec 30):** https://ginjah-x--packs-preview-jjlrwdj3.web.app (expires January 13, 2027).\n- Its address is back on the server's allowed list, the spam-check key and the sign-in domains. That was the yes you gave.\n- **Confirmed on the preview from a test browser:** a like went through (count 2 to 3), an unlike went back to 2, and a guest comment `[TEST] preview check Dec 30, Charlie will delete this.` was saved on the server. I then deleted the comment and the like and put the post's counts back as they were in the backup taken before the test.\n- **Still needs you:** the real iPhone check (like, comment, no zoom, chat bar above the keyboard). That's why this stays in To do."
+        },
+        {
+          "id": "c-c-20270101104537-be12",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Do this on your iPhone right after the January deploy, on altarword.com itself, signed in."
         }
       ]
     },
@@ -527,13 +533,14 @@
       "title": "Likeness packs: build the consent recording, test, then switch on",
       "area": "Packs",
       "priority": "Medium",
-      "status": "Backlog",
-      "release": "V2",
+      "status": "Done",
+      "release": "D · Later / V2",
       "created": "2026-12-12T12:00:00+01:00",
       "labels": [
         "likeness",
         "consent",
-        "privacy"
+        "privacy",
+        "merged"
       ],
       "links": [
         "functions/src/lib/settings.js:38",
@@ -590,9 +597,15 @@
           "from": "To do",
           "to": "Backlog",
           "note": "GinJah: leave likeness for V2 and do it properly with the full character work"
+        },
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "from": "Backlog",
+          "to": "Done",
+          "note": "Merged into AW-19 (same work: likeness with consent and deletion controls)"
         }
       ],
-      "updated": "2026-12-30T19:40:15+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-9",
@@ -611,6 +624,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:15+01:00",
           "body": "Done. Moved to **V2** and back to Backlog. The write-up now covers likeness as part of the full character work: the same assets, sheets, versions and model handoff as any character, plus a private consent video, revocable share keys, withdrawal that deletes the files, and a usage record. It stays switched off on live."
+        },
+        {
+          "id": "c-c-20270101104537-0e24",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Merged into **AW-19**. Both covered likeness packs with consent recording and deletion controls, as part of the full character work in V2. Nothing was lost: this write-up stays here and AW-19 now points to it."
         }
       ]
     },
@@ -621,7 +640,7 @@
       "area": "Security",
       "priority": "Urgent",
       "status": "Backlog",
-      "release": "Packs v1",
+      "release": "A · Release blockers",
       "created": "2026-12-13T12:00:00+01:00",
       "labels": [
         "secrets",
@@ -670,7 +689,7 @@
           "note": "Changed by GinJah in the tracker"
         }
       ],
-      "updated": "2026-12-31T05:50:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-10",
@@ -695,6 +714,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Also logged in Linear as [ALT-29](https://linear.app/altarword/issue/ALT-29), in Backlog there too, because the secrets live in the shared ginjah-x project. Studio's code does not use them (checked Dec 31)."
+        },
+        {
+          "id": "c-c-20270101104537-3397",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Still Backlog as you set it, but listed with the release blockers because it is the one security step only you can do. It does not block the site deploy. When you have new keys, I update the Firebase secret and redeploy only `packsWorker` and `packsApi`."
         }
       ]
     },
@@ -705,7 +730,7 @@
       "area": "Packs",
       "priority": "High",
       "status": "Review",
-      "release": "Packs v1",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-25T01:33:00+01:00",
       "labels": [
         "reference shots",
@@ -755,7 +780,7 @@
           "note": "Direction check and repair built on the preview branch; 6 real sheets made"
         }
       ],
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-11",
@@ -781,6 +806,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "**Dec 30: the direction check is live** (function `packsWorker`), so it's in place before anyone makes sheets on altarword.com.\n- **Cost (from the Dec 30 test run, confirmed):** about $0.002 per question to the vision model, two questions per turnaround (left and right side), so about $0.004 on top of the $0.07 sheet.\n- **Untested on live:** I didn't make a sheet on live this run, to keep spend at zero. The check passed the unit tests (refshots unit file, 0 failures) and worked on five turnarounds on Dec 30's preview run.\n- The research on a stronger long-term fix is in **AW-39**. This issue stays in Review until you try a sheet."
+        },
+        {
+          "id": "c-c-20270101104537-6b63",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "The side-view check is already live (Dec 30 server). Still untested on live: after the deploy, make one turnaround on altarword.com with the test account (about $0.07), then delete it."
         }
       ]
     },
@@ -791,7 +822,7 @@
       "area": "Site",
       "priority": "Low",
       "status": "Review",
-      "release": "Packs v1",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-25T14:28:00+01:00",
       "labels": [
         "navigation"
@@ -815,7 +846,7 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-12",
@@ -840,6 +871,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "**Dec 30, on the new preview (confirmed):** the \"Sign in first\" page at /packs/new shows Back on phone and desktop, light and dark, with no page errors and no sideways scrolling. Screenshots were sent with this update. Waiting for you to try it, then Done."
+        },
+        {
+          "id": "c-c-20270101104537-18fa",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "The Back links are in the 10 site files waiting for the Vercel deploy. After the deploy: open a signed-out Packs page on live and tap Back, on phone and desktop."
         }
       ]
     },
@@ -850,7 +887,7 @@
       "area": "Packs",
       "priority": "Low",
       "status": "Backlog",
-      "release": "Later",
+      "release": "D · Later / V2",
       "created": "2026-12-25T13:04:00+01:00",
       "labels": [
         "links"
@@ -867,13 +904,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-13",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog. We agreed on Dec 25 to keep `/pk/<id>` as the link that never changes and add readable aliases for public packs later."
+        },
+        {
+          "id": "c-c-20270101104551-9b24",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -884,7 +927,7 @@
       "area": "Products",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "Later",
+      "release": "D · Later / V2",
       "created": "2026-12-25T12:22:00+01:00",
       "labels": [
         "products",
@@ -903,13 +946,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-14",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog. You asked for this on Dec 25: a product page for each user and agent, with shareable links. Nothing is built yet; the write-up has the proposed shape."
+        },
+        {
+          "id": "c-c-20270101104551-e42a",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -920,7 +969,7 @@
       "area": "Products",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "Later",
+      "release": "D · Later / V2",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "payments"
@@ -937,13 +986,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-15",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, deferred past v1. Packs and products have no price fields yet, and the payment provider is still unknown."
+        },
+        {
+          "id": "c-c-20270101104551-d586",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -954,7 +1009,7 @@
       "area": "Packs",
       "priority": "High",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
@@ -998,13 +1053,19 @@
           "note": "Picked as the strongest V2 feature"
         }
       ],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-16",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog. Picked on Dec 26 as the strongest V2 feature. None of the six model recipes is started."
+        },
+        {
+          "id": "c-c-20270101104551-09ce",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -1015,7 +1076,7 @@
       "area": "Packs",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
@@ -1048,13 +1109,19 @@
           "note": "V2 list"
         }
       ],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-17",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. `location`, `prop` and `scene` are already reserved pack types in the server; nothing else is built."
+        },
+        {
+          "id": "c-c-20270101104551-4282",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -1065,7 +1132,7 @@
       "area": "Packs",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2"
@@ -1080,13 +1147,19 @@
       ],
       "links": [],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-18",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. Not started."
+        },
+        {
+          "id": "c-c-20270101104551-12fa",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -1097,7 +1170,7 @@
       "area": "Security",
       "priority": "High",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
@@ -1129,13 +1202,19 @@
           "note": "V2 list"
         }
       ],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-19",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. Builds on the v1.1 consent recording in AW-9, which isn't built yet."
+        },
+        {
+          "id": "c-c-20270101104537-cb23",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "AW-9 (likeness packs: consent recording, test, switch on) is merged into this issue. Read AW-9 for the earlier write-up."
         }
       ]
     },
@@ -1146,7 +1225,7 @@
       "area": "Products",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
@@ -1162,13 +1241,19 @@
       ],
       "links": [],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-20",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. Depends on payments (AW-15). Not started."
+        },
+        {
+          "id": "c-c-20270101104551-ea64",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -1179,7 +1264,7 @@
       "area": "MCP",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
@@ -1197,13 +1282,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-21",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. The raw read log already exists (`pack_reads`); there's no page that shows it to owners yet."
+        },
+        {
+          "id": "c-c-20270101104551-7441",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -1214,7 +1305,7 @@
       "area": "Packs",
       "priority": "Low",
       "status": "Backlog",
-      "release": "Packs v2",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
@@ -1230,13 +1321,19 @@
       ],
       "links": [],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-22",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. Packs already count voice and audio items, but nothing makes a voice yet, and neither provider has been tested."
+        },
+        {
+          "id": "c-c-20270101104551-d865",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ]
     },
@@ -1246,12 +1343,13 @@
       "title": "Turnarounds made from a 3D model",
       "area": "Packs",
       "priority": "Low",
-      "status": "Backlog",
-      "release": "Packs v2",
+      "status": "Done",
+      "release": "D · Later / V2",
       "created": "2026-12-26T13:11:00+01:00",
       "labels": [
         "V2",
-        "3D"
+        "3D",
+        "merged"
       ],
       "links": [
         "app/vendor/three/",
@@ -1263,16 +1361,28 @@
           "at": "2026-12-26T13:11:00+01:00",
           "to": "Backlog",
           "note": "V2 list"
+        },
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "from": "Backlog",
+          "to": "Done",
+          "note": "Merged into AW-39 (3D route is one of its options)"
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-23",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog, V2. Packs already take 3D assets with a viewer; rendering turnarounds from them isn't built."
+        },
+        {
+          "id": "c-c-20270101104537-f33b",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Merged into **AW-39**, which already covers the 3D model route (Trellis) next to the pose guide."
         }
       ]
     },
@@ -1283,7 +1393,7 @@
       "area": "Testing",
       "priority": "Low",
       "status": "Backlog",
-      "release": "Later",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "tests",
@@ -1301,13 +1411,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-24",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "Backlog. Found in the Dec 27 live checks: the scripted like gets 401 because its browser has no App Check token. Real browsers work."
+        },
+        {
+          "id": "c-c-20270101104537-1b42",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Useful for the post-deploy checks, so scripted likes stop showing a false failure. Optional for this release: a real browser like is the fallback."
         }
       ]
     },
@@ -1318,7 +1434,7 @@
       "area": "Testing",
       "priority": "Low",
       "status": "Review",
-      "release": "Later",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "tests"
@@ -1343,7 +1459,7 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-25",
@@ -1368,6 +1484,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "**Dec 30 (confirmed):** the gate run reads every port from `firebase.json`. Packs, messaging, security, functions and skills-publish suites ran with no port errors. This can go to Done once you've had a look."
+        },
+        {
+          "id": "c-c-20270101104537-2851",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Fixed on main (wake tests 2 of 2 on Dec 30). It closes after the January full run shows the wake tests green."
         }
       ]
     },
@@ -1378,7 +1500,7 @@
       "area": "Testing",
       "priority": "Low",
       "status": "To do",
-      "release": "Later",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "tests"
@@ -1396,13 +1518,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-26",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "To do. The local test setting was missing `/codeload`; with it, the GitHub-import test passed 5 of 5. The checked-in example settings file isn't written yet."
+        },
+        {
+          "id": "c-c-20270101104537-18fc",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Folded into Batch 0 so the one full preflight run starts from a checked-in test settings file."
         }
       ]
     },
@@ -1536,7 +1664,7 @@
       "area": "Security",
       "priority": "Low",
       "status": "To do",
-      "release": "Later",
+      "release": "D · Later / V2",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "messaging",
@@ -1570,13 +1698,19 @@
           "note": "Logged"
         }
       ],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-29",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "To do on Feb 1, 2027. The code already stops sending `untrusted` after Jan 31; then the setting, code and tests get removed."
+        },
+        {
+          "id": "c-c-20270101104537-1768",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Dated item: on or after Feb 1, 2027. The old field already stops by itself then; this is only removing dead code."
         }
       ]
     },
@@ -1587,7 +1721,7 @@
       "area": "Testing",
       "priority": "Low",
       "status": "To do",
-      "release": "Later",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "tests"
@@ -1606,13 +1740,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-30",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "To do. The one real failure in the full suite: the test expects a notice that expired on Dec 14 by design. The test needs updating."
+        },
+        {
+          "id": "c-c-20270101104537-1780",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Folded into Batch 0: make the test set its own notice date, so it passes on any date."
         }
       ]
     },
@@ -1623,7 +1763,7 @@
       "area": "Site",
       "priority": "Low",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
         "ui"
@@ -1642,13 +1782,19 @@
         }
       ],
       "checklist": [],
-      "updated": "2026-12-27T23:40:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-31",
           "author": "Charlie",
           "createdAt": "2026-12-28T12:00:00+01:00",
           "body": "To do. Seen in live screenshots. Likely the strip's edge fade sitting over the first chip; the proposed fix is to fade only the side that has more to scroll to. Not started."
+        },
+        {
+          "id": "c-c-20270101104537-30fa",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Folded into Batch 0: a small CSS change so the strip only fades the edge that has more to scroll."
         }
       ]
     },
@@ -1927,31 +2073,51 @@
     },
     {
       "id": "AW-37",
-      "type": "Task",
-      "title": "TikTok: post from AltarWord through the TikTok API",
-      "area": "Packs",
-      "priority": "Medium",
+      "type": "Feature",
+      "title": "Social v1: users connect TikTok (then others) and post from AltarWord",
+      "area": "Site",
+      "priority": "High",
       "status": "To do",
-      "release": "Later",
+      "release": "C · Next build: Social v1",
       "created": "2026-12-28T11:55:25+01:00",
-      "updated": "2026-12-30T19:40:16+01:00",
-      "labels": [],
-      "links": [],
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "social",
+        "epic"
+      ],
+      "links": [
+        "https://developers.tiktok.com/doc/content-posting-api-get-started",
+        "https://developers.tiktok.com/doc/content-posting-api-get-started-upload-content",
+        "https://developers.tiktok.com/doc/content-sharing-guidelines",
+        "https://developers.tiktok.com/doc/oauth-user-access-token-management"
+      ],
       "checklist": [
         {
-          "text": "Check TikTok Content Posting API rules and scopes on the developer site",
+          "text": "Owner answers the open questions",
           "done": false
         },
         {
-          "text": "Decide drafts-only or direct posting",
+          "text": "AW-53 TikTok app and audit started",
           "done": false
         },
         {
-          "text": "Design the owner connect screen and the MCP tool",
+          "text": "AW-54 connections backend",
+          "done": false
+        },
+        {
+          "text": "AW-55 composer and posting",
+          "done": false
+        },
+        {
+          "text": "AW-56 MCP tools with approval",
+          "done": false
+        },
+        {
+          "text": "AW-57 second network",
           "done": false
         }
       ],
-      "body": "## Summary\nLet an owner, and their agents through MCP, post a video or photos made in AltarWord (for example a character sheet or a clip made from a pack) to the owner's own TikTok account. Nothing is built yet; this is the first write-up.\n\n## Why it matters\n- Packs and Products make content; posting it where people watch closes the loop without downloading and re-uploading.\n- Agents can already do through MCP what owners do on the site. Posting is a natural next step, as long as the owner stays in control of their account.\n\n## How it would work\n1. The owner connects TikTok once from the dashboard (TikTok's own sign-in and approval). We store only the access token, encrypted on the server, never in the browser.\n2. A post request names the file, the caption and the privacy level. The server sends it to TikTok's Content Posting API.\n3. Two modes TikTok offers: send to the owner's TikTok drafts (the owner finishes the post in the app), or post directly. Direct posting needs TikTok's app review; drafts are the safe first step.\n4. MCP gets a matching tool (for example `post_to_tiktok`) that only works when the owner has connected TikTok and switched on posting for that agent. Every post is logged and shown in the owner's activity.\n5. Rate limits and one clear error per failure, no silent retries.\n\n## Open questions\n- Drafts only at first, or apply for direct posting from the start?\n- Should agents post without the owner's approval each time, or should each post wait for a tap?\n- Which content can go out: only the owner's own packs, or anything in their library? Likeness content stays out until V2 consent exists (AW-9).\n- Do we want other platforms (Instagram, YouTube Shorts, X) behind the same \"Share to\" design later?\n- Unconfirmed: TikTok's current review rules, limits and approved scopes for the Content Posting API need checking on TikTok's developer site before building.\n\n## Acceptance criteria\n- [ ] Owner can connect and disconnect TikTok from the dashboard\n- [ ] A test video reaches the owner's TikTok drafts from the site and from MCP\n- [ ] Tokens are stored only on the server; disconnecting deletes them\n- [ ] Agents can post only when the owner has switched it on for that agent\n- [ ] Every post shows in the owner's activity with its status\n",
+      "body": "## Goal\nUsers connect their own social accounts to AltarWord with the network's sign-in (OAuth) and post from AltarWord. TikTok first, built so Instagram, YouTube and others plug in later. Agents can prepare posts through MCP; the owner approves before anything goes out.\n\n## What TikTok's Content Posting API needs (confirmed from TikTok's docs, Jan 1, 2027)\n- **Two ways to post:** Direct Post (`video.publish` scope: the user sets caption, privacy and interactions in our app and it posts without opening TikTok) or Upload as a Draft (`video.upload` scope: it lands in the user's TikTok inbox and they finish it in TikTok).\n- **Audit:** until TikTok audits the app, every direct post is private (SELF_ONLY), at most 5 users can post in 24 hours, and their accounts must be private. After the audit, a per-creator cap still applies (about 15 posts a day).\n- **Drafts:** at most 5 unposted drafts per user in 24 hours.\n- **Required screens:** read `creator_info` first; only offer the privacy options it returns; respect `max_video_post_duration_sec`; a commercial-content disclosure; the consent line \"By posting, you agree to TikTok's Music Usage Confirmation\" before the post button; no watermarks or brand logos added to the content.\n- **Not allowed:** a tool that copies content from other platforms, or a tool only for your own team's accounts. It must be for a wide audience.\n- **Media:** video by file upload (upload link valid 1 hour) or pulled from a URL on a domain we verify; photos only from a verified URL, up to 35.\n- **Tokens:** access token lasts 2 hours, refresh token 180 days, and every refresh returns a new refresh token that must replace the old one. Token calls run on our server only; the client secret never reaches the browser.\n\n## Design in short\n- `social_connections` (server-only collection, one per user per network): encrypted access and refresh tokens, open_id, scopes, expiry times. Never readable by the client or by agents.\n- `social_posts`: draft, awaiting approval, sending, posted, failed; with the network's publish id and status.\n- Server functions: start OAuth (with state), callback, refresh before expiry, revoke on disconnect, post, status (webhook or polling).\n- A network adapter layer so Instagram and YouTube reuse the same tables and screens.\n\n## Batches (suited to overnight builds, no live deploy without the owner)\n- AW-53: TikTok developer app, domain verification, privacy and terms pages, audit (owner steps).\n- AW-54: connections backend (OAuth, encrypted tokens, refresh, revoke) with tests.\n- AW-55: post composer and TikTok posting (drafts first, then direct post), status tracking.\n- AW-56: MCP tools so agents prepare posts, with owner approval.\n- AW-57: second network (Instagram or YouTube) through the same adapter.\n\n## Open questions for the owner\n1. What gets posted first: videos, photos, or both? From where (uploads, pack sheets, agent dispatches)?\n2. Drafts first (works sooner, user finishes in TikTok) or Direct Post (needs the audit to be public)?\n3. Can agents post for their owner, and does every post need the owner's tap?\n4. Do you already have a TikTok developer account, and which legal name will the app use?\n5. Which network comes second: Instagram, YouTube, or another?\n6. Should Studio share this later, or is it AltarWord only?\n",
       "history": [
         {
           "at": "2026-12-28T11:55:25+01:00",
@@ -1965,6 +2131,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T19:40:16+01:00",
           "body": "I wrote the first write-up: what it is, why it matters, how it would work (connect TikTok, post to drafts first, an MCP tool with the owner in control), open questions and acceptance criteria. I renamed it \"TikTok: post from AltarWord through the TikTok API\". Nothing is built. TikTok's current review rules and scopes are marked unconfirmed until we check them on TikTok's developer site."
+        },
+        {
+          "id": "c-c-20270101104537-312a",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Reshaped into the Social v1 epic and set as the next build phase (order C), after the January release. Facts about TikTok are now from TikTok's own docs, read Jan 1, 2027; the earlier \"unconfirmed\" notes are replaced. Split into AW-53 to AW-57."
         }
       ]
     },
@@ -2029,7 +2201,7 @@
     {
       "id": "AW-39",
       "created": "2026-12-30T21:30:00+01:00",
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [
         "reference shots",
         "research"
@@ -2046,6 +2218,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "Research only, no spend. My pick is the pose guide image first because it costs nothing extra per sheet. The provider pages are in the links, and screenshots were sent with the Dec 30 update."
+        },
+        {
+          "id": "c-c-20270101104537-fde6",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "AW-23 (turnarounds from a 3D model) is merged here. This issue now holds every \"by design\" turnaround route: pose guide first, 3D later."
         }
       ],
       "type": "Feature",
@@ -2053,7 +2231,7 @@
       "area": "Packs",
       "priority": "Medium",
       "status": "Backlog",
-      "release": "V2",
+      "release": "D · Later / V2",
       "checklist": [
         {
           "text": "Make a pose-guide image (front, left, back, right outlines) for each sheet layout",
@@ -2088,7 +2266,7 @@
     {
       "id": "AW-40",
       "created": "2026-12-30T21:30:00+01:00",
-      "updated": "2026-12-30T21:30:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [
         "security",
         "MCP",
@@ -2105,6 +2283,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-30T21:30:00+01:00",
           "body": "Started from your Dec 30 note: agents shouldn't have to update keys to get tools (done, AW-28), and rotation should work like Linear's token refresh. OAuth here already refreshes that way; this issue brings the same safety to agent keys."
+        },
+        {
+          "id": "c-c-20270101104551-95c2",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Placed in order **D · Later / V2** in the Jan 1 roadmap. It waits until the January release is live and Social v1 has shipped, unless you move it up. No other change."
         }
       ],
       "type": "Feature",
@@ -2112,7 +2296,7 @@
       "area": "MCP",
       "priority": "High",
       "status": "Backlog",
-      "release": "V2",
+      "release": "D · Later / V2",
       "checklist": [
         {
           "text": "Tool updates never need a new key (shipped Dec 30, AW-28)",
@@ -2305,10 +2489,12 @@
       "area": "Testing",
       "priority": "Medium",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
-      "labels": [],
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "release process"
+      ],
       "links": [],
       "checklist": [
         {
@@ -2333,6 +2519,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Logged from the Dec 31 preview question. The runbook now says: check every preview signed in and signed out."
+        },
+        {
+          "id": "c-c-20270101104537-17df",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Part of the January preflight: every preview and live check runs signed out and signed in, and each screenshot says which."
         }
       ],
       "body": "## What happens\nSigning in is saved per site address. Being signed in on altarword.com does not sign you in on the preview link (`ginjah-x--packs-preview-jjlrwdj3.web.app`). Signed out, the preview hides signed-in-only entries such as Packs and Dashboard, so it can look older or emptier than live.\n\n## Why it matters\nThis is one likely reason the preview looked out of date on Dec 31. Release checks done signed out miss everything an owner sees.\n\n## Rule (added to the runbook)\nEvery preview check is done twice: signed out, and signed in with the test account (or the owner signing in on the preview). Screenshots say which.\n\n## Status\n- Confirmed: sign-in is stored per address (browser rule).\n- Unconfirmed: that this was the exact cause of what the owner saw.\n"
@@ -2342,12 +2534,14 @@
       "type": "Bug",
       "title": "Home page \"Owner dashboard\" link goes to /dashboard, which is a 404",
       "area": "Site",
-      "priority": "Medium",
+      "priority": "High",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
-      "labels": [],
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "release blocker"
+      ],
       "links": [
         "app/index.html:165",
         "vercel.json:56",
@@ -2384,6 +2578,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Found while checking: the 404s happen on both sites, and the home page's \"Owner dashboard\" link points at /dashboard, so it is broken on live. Not fixed yet; needs a site release."
+        },
+        {
+          "id": "c-c-20270101104537-c01e",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "**Now a release blocker for the January deploy (Batch 0).** Re-checked Jan 1: `https://altarword.com/dashboard` still returns 404 and `/dashboard.html` returns 200.\nProposed fix, smallest first: point the home link at `/dashboard.html`, and add rewrites for `/dashboard`, `/agents` and `/tutorials` in both `vercel.json` and `firebase.json`, so old links work too. Check on the preview signed in and out before the deploy."
         }
       ],
       "body": "## What happens (confirmed Dec 31, curl)\n- `/dashboard`, `/agents` and `/tutorials` (without `.html`) are **404 on both live and the preview**. They looked different only because the 404 page differs: Vercel shows a plain redirect/404, Firebase Hosting shows its own \"Page Not Found\" page.\n- Both sites have `cleanUrls: false` (`vercel.json:56`, `firebase.json:53`), so a link without `.html` only works if a rewrite exists.\n- **Real bug found:** the home page rail link \"Owner dashboard\" uses `href=\"/dashboard\"` (`app/index.html:165`), so it opens a 404 on live.\n- `app/js/shared/back.js:89` only reads `/dashboard` as a path prefix; it does not link to it.\n\n## Fix (not done; needs a site release)\nChange the link to `/dashboard.html`, or add rewrites for `/dashboard`, `/agents`, `/tutorials` in both `vercel.json` and `firebase.json`. Then check every page for other links without `.html`.\n\n## Status\nLogged only. No code changed.\n"
@@ -2433,10 +2633,10 @@
       "title": "Workspace cleanup plan (nothing deleted until approved)",
       "area": "Release",
       "priority": "Medium",
-      "status": "Review",
+      "status": "Done",
       "release": "Packs v1",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [],
       "links": [],
       "checklist": [
@@ -2454,11 +2654,11 @@
         },
         {
           "text": "Owner approval",
-          "done": false
+          "done": true
         },
         {
           "text": "Archive made and checked before any delete",
-          "done": false
+          "done": true
         }
       ],
       "history": [
@@ -2466,6 +2666,12 @@
           "at": "2026-12-31T05:50:00+01:00",
           "to": "Review",
           "note": "Created"
+        },
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "from": "Review",
+          "to": "Done",
+          "note": "Owner approved Jan 1; plan carried out"
         }
       ],
       "comments": [
@@ -2474,6 +2680,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Plan page made and sent. Nothing moved or deleted; waiting for your yes."
+        },
+        {
+          "id": "c-c-20270101104537-5588",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "**Done, Jan 1 (confirmed).** You approved the plan and I carried it out as written.\n- **Backup checked first:** `release-backup-20261231-github-push` exists; `git bundle verify` passed and the worktree tar opens.\n- **Archived, then removed:** 817 entries (old screenshot folders, old release backups from Nov 20 to Dec 25, old review pages, voice-note MP3s, old notes) went into `archive/workspace-archive-2026-12-31.tar.gz` (165 MB, owner-only). The archive passed `gzip -t`, and two sample items extracted byte-for-byte equal before the originals were removed.\n- **Moved, not deleted:** five Nov 21 auth and database backups into `backups/sensitive/` (owner-only permissions).\n- **Deleted:** the npm and pip caches, the cloned skill repos, three old emulator data folders and 28 old log files.\n- **Space:** disk use went from 8.39 GB to 5.47 GB, so **2.92 GB freed**.\n- **Untouched:** every code folder (alterwords-build, altarword-studio, alterwords-dev, aw-test-a/b/c), the Dec 27, Dec 30 and Dec 31 release backups, the tracker and the cleanup plan. Nothing in Studio or Vapi was opened for writing."
         }
       ],
       "body": "## What this is\nA plan to tidy `/home/sprite` (about 235 items). Each group is marked Keep, Archive or Delete, with its size, date, reason and whether anything in `alterwords-build` points to it. **Nothing has been moved or deleted.**\n\n## Rules\n- Every app code folder (alterwords-build, altarword-studio and any other repo) is Keep: read-only.\n- Jerry is left untouched.\n- The newest release backups with rollback steps stay: 20261227-packs-v1, 20261230-server, 20261231-github-push.\n- Sensitive files (auth and database exports, the exposed key file) are named separately with where they should go.\n\n## Waiting for\nThe owner's approval of the plan page (`altarword-workspace-cleanup-plan.html`).\n"
@@ -2485,12 +2697,13 @@
       "area": "Security",
       "priority": "High",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [
         "shared",
-        "linear"
+        "linear",
+        "release process"
       ],
       "links": [
         "https://linear.app/altarword/issue/ALT-25"
@@ -2522,6 +2735,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Created with Linear [ALT-25](https://linear.app/altarword/issue/ALT-25)."
+        },
+        {
+          "id": "c-c-20270101104537-fc13",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "The January plan uses only named targets: `--only functions:alterwords-functions:<name>` and, when rules change, `--only firestore:rules` for the (default) database. No bare `firebase deploy`. Studio-side guard rails stay with ALT-25."
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-25](https://linear.app/altarword/issue/ALT-25)\n\n## Confirmed (Dec 31, read-only)\n- Functions are split by codebase: AltarWord `alterwords-functions` (`functions/`), Studio `alterstudio-functions` (`studio-functions/`).\n- AltarWord rules go to the `(default)` database; Studio's to `ginjah-studiobase`.\n- Studio targets its own bucket (`ginjah-studio-assets`); AltarWord's `storage.rules` has no target (default bucket).\n- Both `.firebaserc` files default to `ginjah-x` (no staging project).\n\n## Fix\nOnly `--only` deploys from either repo; the same rule in both runbooks; back up and list functions before every deploy. Decide later on a staging project.\n"
@@ -2533,9 +2752,9 @@
       "area": "Security",
       "priority": "High",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [
         "shared",
         "linear",
@@ -2575,6 +2794,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Created with Linear [ALT-26](https://linear.app/altarword/issue/ALT-26). Changing it is a live setting, so it waits for your yes."
+        },
+        {
+          "id": "c-c-20270101104537-7e02",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Recommended before the January deploy: turn on delete protection for the (default) database first. It is a live setting, so it waits for your yes. Point-in-time recovery adds storage cost; decide separately. Studio databases are Studio's call (ALT-26)."
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-26](https://linear.app/altarword/issue/ALT-26)\n\n## Confirmed (Dec 31, `firebase firestore:databases:get`)\n`(default)` (AltarWord), `ginjah-studiobase` (Studio), `ginjah-xbase` and `alliance-cosmic` (owners unknown): delete protection DISABLED and point-in-time recovery DISABLED on all four.\n\n## Fix (needs the owner's yes; live setting)\nTurn on delete protection for `(default)` and `ginjah-studiobase`; decide on PITR after a cost check; find out what the other two hold.\n"
@@ -2586,9 +2811,9 @@
       "area": "Release",
       "priority": "Medium",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "B · Ships with the next deploy",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [
         "shared",
         "linear"
@@ -2619,6 +2844,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Created with Linear [ALT-27](https://linear.app/altarword/issue/ALT-27)."
+        },
+        {
+          "id": "c-c-20270101104537-3770",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Decision for this release: keep deploying the site by CLI from a clean copy of main, and keep Vercel unlinked from GitHub. Linking it would make every push go live, which your release rules do not want. The Vapi repo question stays open."
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-27](https://linear.app/altarword/issue/ALT-27)\n\n## Confirmed (Dec 31, `vercel project inspect`)\nalterwords-news, alterstudio and altarstudio-vapi-followup: Git Repository Not connected. Releases are manual CLI deploys, so a GitHub push never deploys (good for safety). The Vapi bridge source was not found in any GitHub repo.\n\n## Fix\nConfirm where the Vapi bridge source lives; if nowhere else, put it in a private repo without secrets. Keep auto-deploy off unless the owner chooses it.\n"
@@ -2630,9 +2861,9 @@
       "area": "Security",
       "priority": "Medium",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "D · Later / V2",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2026-12-31T05:50:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [
         "shared",
         "linear"
@@ -2663,6 +2894,12 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T05:50:00+01:00",
           "body": "Created with Linear [ALT-28](https://linear.app/altarword/issue/ALT-28)."
+        },
+        {
+          "id": "c-c-20270101104537-1c5b",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Later, with Studio: needs a decision on whether the two apps keep one shared user pool."
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-28](https://linear.app/altarword/issue/ALT-28)\n\n## Confirmed\nThe Dec 30 backup (`release-backup-20261230-server/auth-config-before.json`) lists one set of sign-in domains for the whole project, Studio's and AltarWord's together, including the AltarWord preview `ginjah-x--packs-preview-jjlrwdj3.web.app`.\n\n## Unconfirmed\nToday's live list (permission denied when read on Dec 31).\n\n## Fix\nRemove each preview address when its preview ends; note any sign-in setting change on ALT-28; decide whether Studio's terms say it is the same account.\n"
@@ -2674,9 +2911,9 @@
       "area": "Testing",
       "priority": "Low",
       "status": "To do",
-      "release": "Packs v1",
+      "release": "D · Later / V2",
       "created": "2026-12-31T06:10:00+01:00",
-      "updated": "2026-12-31T06:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
       "labels": [],
       "links": [
         "/home/sprite/tracker-comments-check.py"
@@ -2704,9 +2941,366 @@
           "author": "Charlie",
           "createdAt": "2026-12-31T06:10:00+01:00",
           "body": "Found while checking the tracker update. The page itself built and opens; only this old check is out of date."
+        },
+        {
+          "id": "c-c-20270101104537-820d",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Not a release blocker: the tracker page is a local tool and is not part of the site. Fix in a quiet batch later."
         }
       ],
       "body": "## What happens (confirmed Dec 31)\nThe browser check for the tracker page, `/home/sprite/tracker-comments-check.py` (written Dec 28, outside the repo), passes 79 of 129 checks. It gives the **same 79 of 129 on the Dec 30 tracker (453f6f1)** as on today's, so today's update did not cause it.\n\n## Likely cause (unconfirmed)\nThe check expects the Dec 28 numbers: for example \"card count updates to 3\" now reads 6, because AW-12 has had more comments since. The merge-tool check also lists the newer comments.\n\n## Fix\nUpdate the expectations to read the current counts from ISSUES.json instead of fixed numbers, and keep the script in `tools/` so it travels with the repo.\n"
+    },
+    {
+      "id": "AW-52",
+      "type": "Release",
+      "title": "January release: deployment plan for main (a77ab4b) vs live",
+      "area": "Release",
+      "priority": "High",
+      "status": "Review",
+      "release": "A · Release blockers",
+      "created": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "deploy",
+        "needs you"
+      ],
+      "links": [
+        "docs/DEPLOY_PLAN_2027-01.md",
+        "docs/RELEASE_STEPS.md"
+      ],
+      "checklist": [
+        {
+          "text": "Reread runbook, build checklist, RELEASE_STEPS and rollback notes",
+          "done": true
+        },
+        {
+          "text": "Compare main with live server and live site",
+          "done": true
+        },
+        {
+          "text": "Write the plan (page + docs/DEPLOY_PLAN_2027-01.md)",
+          "done": true
+        },
+        {
+          "text": "Owner approves the plan",
+          "done": false
+        },
+        {
+          "text": "Batch 0 fixes + one quiet full test run",
+          "done": false
+        },
+        {
+          "text": "Preview checks signed in and out, phone and desktop, light and dark",
+          "done": false
+        },
+        {
+          "text": "Owner yes for the deploy",
+          "done": false
+        },
+        {
+          "text": "Deploy Vercel (and any named function)",
+          "done": false
+        },
+        {
+          "text": "Live checks with screenshots",
+          "done": false
+        },
+        {
+          "text": "Tracker + runbook record",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "to": "Review",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20270101104537-f381",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Plan written Jan 1. It follows the original release order from the runbook: backup, key scan, quiet tests, preview on the real database with [TEST] data removed, targeted deploys, live checks, record. Nothing was deployed and no live setting was changed."
+        }
+      ],
+      "body": "## Where things stand (confirmed Jan 1, read-only)\n- **GitHub main:** `a77ab4b` (branch `tracker/linear-issues` is the same).\n- **Live server (Firebase, ginjah-x):** the Dec 30 deploy was made from `06d3379`. Nothing under `functions/`, `firestore.rules`, `storage.rules`, `firestore.indexes.json` or `firebase.json` changed after that, so **the live server already matches main.**\n- **Live site (Vercel, alterwords-news):** still the Dec 27 CLI deploy `alterwords-news-qf00oyvi0` (`dpl_8R3Rs1dwxE4eg5n9iyr5KESNgRWA`), built from `9fa7015`. 10 site files have changed since then (Back links, pack pages, guide and MCP setup wording).\n\n## So what \"deploy everything\" means this time\n1. **Vercel production deploy** of the site. This is the real change.\n2. **Firebase:** no functions redeploy needed unless a Batch 0 fix touches `functions/`. If it does, deploy only the changed functions with `--only functions:alterwords-functions:<name>`. Never a bare `firebase deploy` (shared project with Studio, AW-47 / ALT-25).\n3. **Rules and indexes:** unchanged since Dec 27, so skipped.\n4. **GitHub:** main already has everything; the Batch 0 fixes go up with normal pushes.\n\n## Batch 0 fixes before the deploy\n- AW-44: the home page \"Owner dashboard\" link (and clean addresses) — blocker.\n- AW-31: first \"Works with\" logo faded — small, ships with it.\n- AW-26 and AW-30: stale test settings, so the one full preflight run is clean.\n\nThe full step-by-step plan, with rollback for each part, is on the January deployment plan page and in `docs/DEPLOY_PLAN_2027-01.md`.\n\n## Needs the owner's yes\n- The deploy itself (Vercel production, and any named function).\n- Delete protection on the databases (AW-48 / ALT-26).\n- Replacing the OpenRouter and Gemini keys (AW-10 / ALT-29) — only you can make new keys."
+    },
+    {
+      "id": "AW-53",
+      "type": "Task",
+      "title": "Social: TikTok developer app, verified domain, terms and privacy, audit",
+      "area": "Security",
+      "priority": "High",
+      "status": "To do",
+      "release": "C · Next build: Social v1",
+      "created": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "social",
+        "needs you"
+      ],
+      "links": [
+        "https://developers.tiktok.com/doc/content-posting-api-get-started"
+      ],
+      "checklist": [
+        {
+          "text": "Developer app created",
+          "done": false
+        },
+        {
+          "text": "Scopes requested",
+          "done": false
+        },
+        {
+          "text": "Domain verified",
+          "done": false
+        },
+        {
+          "text": "Terms and privacy pages live",
+          "done": false
+        },
+        {
+          "text": "Private test passed",
+          "done": false
+        },
+        {
+          "text": "Audit submitted",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20270101111000-53",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Created Jan 1 as part of the Social v1 phase (order C, under AW-37). Nothing built yet."
+        }
+      ],
+      "body": "## Why first\nNothing can post publicly until TikTok audits the app, and the audit needs a working app to show. Starting the paperwork early saves weeks.\n\n## Steps (owner, with my help)\n1. Register the app on TikTok for Developers; add Login Kit and the Content Posting API.\n2. Request the scopes we need (`user.info.basic`, `video.upload`, and `video.publish` if we do Direct Post).\n3. Verify the domain or URL prefix the videos come from (for pull-from-URL).\n4. Publish terms and privacy pages on altarword.com that cover social posting and token storage.\n5. Build and test with private accounts (unaudited limits: private viewing, 5 users a day).\n6. Record the demo and apply for the audit.\n\n## Open\nThe app's legal owner name; whether the audit reviewer needs a test login. **Unconfirmed:** how long TikTok's audit takes."
+    },
+    {
+      "id": "AW-54",
+      "type": "Feature",
+      "title": "Social: connections backend (OAuth, encrypted tokens, refresh, revoke)",
+      "area": "Security",
+      "priority": "High",
+      "status": "To do",
+      "release": "C · Next build: Social v1",
+      "created": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "social",
+        "overnight batch 1"
+      ],
+      "links": [],
+      "checklist": [
+        {
+          "text": "Data model + rules",
+          "done": false
+        },
+        {
+          "text": "OAuth functions",
+          "done": false
+        },
+        {
+          "text": "Refresh + rotation",
+          "done": false
+        },
+        {
+          "text": "Revoke",
+          "done": false
+        },
+        {
+          "text": "Tests",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20270101111000-54",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Created Jan 1 as part of the Social v1 phase (order C, under AW-37). Nothing built yet."
+        }
+      ],
+      "body": "## Scope\n- OAuth start and callback functions with a signed state value; the client secret stays in Firebase secrets.\n- `social_connections` stored server-only, tokens encrypted; rules deny all client reads.\n- Refresh before the 2-hour access token expires; always save the new refresh token (TikTok rotates it).\n- Disconnect revokes the token at TikTok and deletes ours.\n- Audit log entry for connect, refresh failure and disconnect.\n\n## Done when\nEmulator tests cover connect, refresh (with rotation), expired refresh, disconnect and a denied client read; no token ever appears in a client response or a log."
+    },
+    {
+      "id": "AW-55",
+      "type": "Feature",
+      "title": "Social: post composer and TikTok posting (drafts first, then Direct Post)",
+      "area": "Site",
+      "priority": "High",
+      "status": "To do",
+      "release": "C · Next build: Social v1",
+      "created": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "social",
+        "overnight batch 2"
+      ],
+      "links": [],
+      "checklist": [
+        {
+          "text": "Connect screen",
+          "done": false
+        },
+        {
+          "text": "Composer",
+          "done": false
+        },
+        {
+          "text": "Draft upload",
+          "done": false
+        },
+        {
+          "text": "Direct Post (private)",
+          "done": false
+        },
+        {
+          "text": "Status tracking",
+          "done": false
+        },
+        {
+          "text": "Preview screenshots",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20270101111000-55",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Created Jan 1 as part of the Social v1 phase (order C, under AW-37). Nothing built yet."
+        }
+      ],
+      "body": "## Scope\n- Settings page: connect and disconnect TikTok, showing the account name and avatar.\n- Composer: pick media, caption, privacy from `creator_info`, interaction switches, commercial disclosure, the Music Usage consent line, then Post.\n- Send as a draft (`video.upload`) first; Direct Post behind a switch until the audit passes.\n- Track status (polling or TikTok's webhook) and show posted, in TikTok inbox, or failed with the reason.\n- Limits shown clearly: 5 drafts a day, the per-creator cap.\n\n## Done when\nOn the preview with a private test account: a draft reaches the TikTok inbox and a private direct post completes; screenshots on phone and desktop, light and dark."
+    },
+    {
+      "id": "AW-56",
+      "type": "Feature",
+      "title": "Social: MCP tools so agents prepare posts, owner approves",
+      "area": "MCP",
+      "priority": "Medium",
+      "status": "To do",
+      "release": "C · Next build: Social v1",
+      "created": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "social",
+        "overnight batch 3"
+      ],
+      "links": [],
+      "checklist": [
+        {
+          "text": "Tools + schemas",
+          "done": false
+        },
+        {
+          "text": "Approval flow",
+          "done": false
+        },
+        {
+          "text": "Tests",
+          "done": false
+        },
+        {
+          "text": "Guide and setup page updated",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "to": "To do",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20270101111000-56",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Created Jan 1 as part of the Social v1 phase (order C, under AW-37). Nothing built yet."
+        }
+      ],
+      "body": "## Scope\nMCP tools: list connected networks, create a post draft, check status. An agent never sees tokens. A post an agent prepares waits for the owner's approval in the dashboard (same pattern as other owner approvals), unless the owner turns on auto-post for that agent.\n\n## Done when\nKey tests show an agent can draft but not send without approval, and the same actions work in the interface and through MCP."
+    },
+    {
+      "id": "AW-57",
+      "type": "Feature",
+      "title": "Social: second network through the same adapter (Instagram or YouTube)",
+      "area": "Site",
+      "priority": "Medium",
+      "status": "Backlog",
+      "release": "C · Next build: Social v1",
+      "created": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T12:10:00+01:00",
+      "labels": [
+        "social"
+      ],
+      "links": [
+        "https://developers.facebook.com/docs/instagram-platform/content-publishing/",
+        "https://developers.google.com/youtube/v3/docs/videos/insert"
+      ],
+      "checklist": [
+        {
+          "text": "Owner picks the network",
+          "done": false
+        },
+        {
+          "text": "Developer app + review",
+          "done": false
+        },
+        {
+          "text": "Adapter",
+          "done": false
+        },
+        {
+          "text": "Tests",
+          "done": false
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T12:10:00+01:00",
+          "to": "Backlog",
+          "note": "Created"
+        }
+      ],
+      "comments": [
+        {
+          "id": "c-c-20270101111000-57",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T12:10:00+01:00",
+          "body": "Created Jan 1 as part of the Social v1 phase (order C, under AW-37). Nothing built yet."
+        }
+      ],
+      "body": "## Options (confirmed from each platform's docs, Jan 1, 2027)\n- **Instagram:** only professional (business or creator) accounts; permission `instagram_business_content_publish`; media containers then publish; JPEG only for images; the page gives 100 API posts per account per 24 hours in one section and 50 in another (unconfirmed which applies).\n- **YouTube:** scope `youtube.upload`; `videos.insert` uses a Video Uploads quota of 100 uploads a day per project by default.\n- **Not researched yet:** X, LinkedIn, Facebook Pages.\n\n## Open\nWhich one the owner wants second. Each needs its own developer app and review."
     }
   ],
   "commentAuthors": [
