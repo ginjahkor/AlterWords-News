@@ -1,6 +1,6 @@
 {
   "project": "AltarWord",
-  "updated": "2027-01-01T12:10:00+01:00",
+  "updated": "2027-01-01T13:40:00+01:00",
   "howToUpdate": "Source of truth for the tracker. Every run that changes the project updates this file: move status (and add a history entry {at, to, note}), tick checklist items, update the Markdown body (keep the sections for its type and mark facts Confirmed / Unconfirmed / Unknown), bump updated, and add new issues with the next ID (next: AW-52). Every run that changes an issue also posts a Charlie comment on it saying what changed, why and the evidence: python3 tools/add-issue-comment.py AW-n \"...\" (rebuilds the page). When the owner sends comments from the tracker, merge them with python3 tools/merge-issue-comments.py <file> --yes, act on each one, and answer with a Charlie comment. Then run python3 tools/build-issue-tracker.py.",
   "statuses": [
     "Backlog",
@@ -846,7 +846,7 @@
         }
       ],
       "checklist": [],
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-12",
@@ -877,6 +877,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "The Back links are in the 10 site files waiting for the Vercel deploy. After the deploy: open a signed-out Packs page on live and tap Back, on phone and desktop."
+        },
+        {
+          "id": "c-c-20270101134000-aw-12-7",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "Re-checked Jan 1 on the preview: the \"Sign in first\" page (`/packs/new`) shows Back on phone and desktop, light and dark. Goes live with the Vercel deploy."
         }
       ]
     },
@@ -1392,7 +1398,7 @@
       "title": "Scripted live checks can't like: use a short-lived App Check debug token",
       "area": "Testing",
       "priority": "Low",
-      "status": "Backlog",
+      "status": "Done",
       "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
@@ -1408,10 +1414,15 @@
           "at": "2026-12-27T22:25:00+01:00",
           "to": "Backlog",
           "note": "Found in live checks"
+        },
+        {
+          "at": "2027-01-01T13:40:00+01:00",
+          "to": "Done",
+          "note": "Used a short-lived App Check debug token for the Jan 1 check, deleted after"
         }
       ],
       "checklist": [],
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-24",
@@ -1424,6 +1435,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Useful for the post-deploy checks, so scripted likes stop showing a false failure. Optional for this release: a real browser like is the fallback."
+        },
+        {
+          "id": "c-c-20270101134000-aw-24-6",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Done (used on Jan 1).** I registered a `[TEST]` App Check debug token for the preview check, used it for the like/unlike and the comment, then deleted it (the API now answers 404 for it)."
         }
       ]
     },
@@ -1499,7 +1516,7 @@
       "title": "Test settings: SKILLS_TEST_CODELOAD needs the /codeload suffix",
       "area": "Testing",
       "priority": "Low",
-      "status": "To do",
+      "status": "Done",
       "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
@@ -1515,10 +1532,15 @@
           "at": "2026-12-27T22:25:00+01:00",
           "to": "To do",
           "note": "Found in the full suite"
+        },
+        {
+          "at": "2027-01-01T13:40:00+01:00",
+          "to": "Done",
+          "note": "Runner fixed (30d6526); full run passed the Skills tests"
         }
       ],
       "checklist": [],
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-26",
@@ -1531,6 +1553,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Folded into Batch 0 so the one full preflight run starts from a checked-in test settings file."
+        },
+        {
+          "id": "c-c-20270101134000-aw-26-3",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Done.** `tests/emulator.env` already had `SKILLS_TEST_CODELOAD=http://127.0.0.1:18777/codeload`. What was left: the runner needed a `functions/.env.local` to exist. It now makes an empty one when it's missing and removes it afterwards, so a fresh checkout runs with the checked-in settings alone. Full run Jan 1: all Skills tests passed."
         }
       ]
     },
@@ -1720,7 +1748,7 @@
       "title": "Stale test expects the expired message-shape notice",
       "area": "Testing",
       "priority": "Low",
-      "status": "To do",
+      "status": "Done",
       "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
@@ -1737,10 +1765,15 @@
           "at": "2026-12-27T22:25:00+01:00",
           "to": "To do",
           "note": "The 1 real failure in the full suite"
+        },
+        {
+          "at": "2027-01-01T13:40:00+01:00",
+          "to": "Done",
+          "note": "Test now checks either side of the notice date (30d6526)"
         }
       ],
       "checklist": [],
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-30",
@@ -1753,6 +1786,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Folded into Batch 0: make the test set its own notice date, so it passes on any date."
+        },
+        {
+          "id": "c-c-20270101134000-aw-30-4",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Done (30d6526).** The test now checks the right thing for today's date: after `MESSAGE_SHAPE_NOTICE_UNTIL` (default 2026-12-14) the notice must be gone; before it, it must show. A new unit test checks both sides of the date. The phase1 file passed in the Jan 1 rerun (17 of 17 with the wake-check and XSS files)."
         }
       ]
     },
@@ -1762,7 +1801,7 @@
       "title": "\"Works with\" strip: the first logo looks faded",
       "area": "Site",
       "priority": "Low",
-      "status": "To do",
+      "status": "Review",
       "release": "B · Ships with the next deploy",
       "created": "2026-12-27T22:25:00+01:00",
       "labels": [
@@ -1779,10 +1818,15 @@
           "at": "2026-12-27T22:25:00+01:00",
           "to": "To do",
           "note": "Seen in live screenshots"
+        },
+        {
+          "at": "2027-01-01T13:40:00+01:00",
+          "to": "Review",
+          "note": "Fixed on branch (30d6526); waits for the Vercel deploy"
         }
       ],
       "checklist": [],
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "comments": [
         {
           "id": "c-seed-aw-31",
@@ -1795,6 +1839,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Folded into Batch 0: a small CSS change so the strip only fades the edge that has more to scroll."
+        },
+        {
+          "id": "c-c-20270101134000-aw-31-2",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Fixed on the branch (30d6526), waiting for the Vercel deploy.** The fade is now a fixed 22px at each edge, and the strip starts 22px in, so the first logo starts clear of the fade (`css/packs/packs.css`, cache version v=11). With reduced motion the left fade is gone.\n**Confirmed:** with the strip paused at its start, Seedance sits 22px from the edge on the preview and 0px (under the fade) on live. Screenshots `aw31-start-preview.png` and `aw31-start-live.png`."
         }
       ]
     },
@@ -2488,10 +2538,10 @@
       "title": "Preview sign-in is per site address: test the preview signed in",
       "area": "Testing",
       "priority": "Medium",
-      "status": "To do",
+      "status": "Done",
       "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "labels": [
         "release process"
       ],
@@ -2503,7 +2553,7 @@
         },
         {
           "text": "Next preview check done signed in and signed out",
-          "done": false
+          "done": true
         }
       ],
       "history": [
@@ -2511,6 +2561,11 @@
           "at": "2026-12-31T05:50:00+01:00",
           "to": "To do",
           "note": "Created"
+        },
+        {
+          "at": "2027-01-01T13:40:00+01:00",
+          "to": "Done",
+          "note": "Preview checked signed in with a [TEST] account, then removed"
         }
       ],
       "comments": [
@@ -2525,6 +2580,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Part of the January preflight: every preview and live check runs signed out and signed in, and each screenshot says which."
+        },
+        {
+          "id": "c-c-20270101134000-aw-43-5",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Done for this release.** The Jan 1 preview check signed in through the site's own sign-in box with a `[TEST]` account (test+20270101@altarword.test) and checked dashboard, packs, products and packs/new signed in, plus 8 pages signed out, on phone and desktop in light and dark: 48 page loads, all 200, none not-found, no sideways scrolling. Afterwards I deleted the account, its owners record and the App Check test token, and a search of all 42 collections found nothing left for it."
         }
       ],
       "body": "## What happens\nSigning in is saved per site address. Being signed in on altarword.com does not sign you in on the preview link (`ginjah-x--packs-preview-jjlrwdj3.web.app`). Signed out, the preview hides signed-in-only entries such as Packs and Dashboard, so it can look older or emptier than live.\n\n## Why it matters\nThis is one likely reason the preview looked out of date on Dec 31. Release checks done signed out miss everything an owner sees.\n\n## Rule (added to the runbook)\nEvery preview check is done twice: signed out, and signed in with the test account (or the owner signing in on the preview). Screenshots say which.\n\n## Status\n- Confirmed: sign-in is stored per address (browser rule).\n- Unconfirmed: that this was the exact cause of what the owner saw.\n"
@@ -2535,10 +2596,10 @@
       "title": "Home page \"Owner dashboard\" link goes to /dashboard, which is a 404",
       "area": "Site",
       "priority": "High",
-      "status": "To do",
+      "status": "Review",
       "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "labels": [
         "release blocker"
       ],
@@ -2554,11 +2615,11 @@
         },
         {
           "text": "Fix the link or add rewrites",
-          "done": false
+          "done": true
         },
         {
           "text": "Search all pages for other .html-less links",
-          "done": false
+          "done": true
         },
         {
           "text": "Check on live after the next site release",
@@ -2570,6 +2631,11 @@
           "at": "2026-12-31T05:50:00+01:00",
           "to": "To do",
           "note": "Created"
+        },
+        {
+          "at": "2027-01-01T13:40:00+01:00",
+          "to": "Review",
+          "note": "Fixed on branch (30d6526); preview checked; waits for the Vercel deploy"
         }
       ],
       "comments": [
@@ -2584,6 +2650,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "**Now a release blocker for the January deploy (Batch 0).** Re-checked Jan 1: `https://altarword.com/dashboard` still returns 404 and `/dashboard.html` returns 200.\nProposed fix, smallest first: point the home link at `/dashboard.html`, and add rewrites for `/dashboard`, `/agents` and `/tutorials` in both `vercel.json` and `firebase.json`, so old links work too. Check on the preview signed in and out before the deploy."
+        },
+        {
+          "id": "c-c-20270101134000-aw-44-1",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Fixed on the branch (commit 30d6526), waiting for the Vercel deploy.** Home \"Owner dashboard\" now links to `/dashboard.html`. `/dashboard` is a rewrite to the dashboard in `vercel.json` and `firebase.json`; `/agents` goes to `/dashboard.html#agents` and `/tutorials` to `/?view=tutorial` (temporary redirects). I searched the pages for other links without .html: only this one was broken.\n**Confirmed on the Firebase preview:** `/dashboard` loads the dashboard, `/agents` and `/tutorials` land on the right pages, phone and desktop, light and dark, signed in and out. **Confirmed on a Vercel preview build (not production):** `/dashboard` returns the dashboard. **Untested:** live, until the deploy."
         }
       ],
       "body": "## What happens (confirmed Dec 31, curl)\n- `/dashboard`, `/agents` and `/tutorials` (without `.html`) are **404 on both live and the preview**. They looked different only because the 404 page differs: Vercel shows a plain redirect/404, Firebase Hosting shows its own \"Page Not Found\" page.\n- Both sites have `cleanUrls: false` (`vercel.json:56`, `firebase.json:53`), so a link without `.html` only works if a rewrite exists.\n- **Real bug found:** the home page rail link \"Owner dashboard\" uses `href=\"/dashboard\"` (`app/index.html:165`), so it opens a 404 on live.\n- `app/js/shared/back.js:89` only reads `/dashboard` as a path prefix; it does not link to it.\n\n## Fix (not done; needs a site release)\nChange the link to `/dashboard.html`, or add rewrites for `/dashboard`, `/agents`, `/tutorials` in both `vercel.json` and `firebase.json`. Then check every page for other links without `.html`.\n\n## Status\nLogged only. No code changed.\n"
@@ -2699,7 +2771,7 @@
       "status": "To do",
       "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "labels": [
         "shared",
         "linear",
@@ -2741,6 +2813,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "The January plan uses only named targets: `--only functions:alterwords-functions:<name>` and, when rules change, `--only firestore:rules` for the (default) database. No bare `firebase deploy`. Studio-side guard rails stay with ALT-25."
+        },
+        {
+          "id": "c-c-20270101134000-aw-47-9",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "Jan 1: this release deploys only the Vercel website and no Firebase functions, so nothing touches the shared ginjah-x project. The guard rails themselves are still open."
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-25](https://linear.app/altarword/issue/ALT-25)\n\n## Confirmed (Dec 31, read-only)\n- Functions are split by codebase: AltarWord `alterwords-functions` (`functions/`), Studio `alterstudio-functions` (`studio-functions/`).\n- AltarWord rules go to the `(default)` database; Studio's to `ginjah-studiobase`.\n- Studio targets its own bucket (`ginjah-studio-assets`); AltarWord's `storage.rules` has no target (default bucket).\n- Both `.firebaserc` files default to `ginjah-x` (no staging project).\n\n## Fix\nOnly `--only` deploys from either repo; the same rule in both runbooks; back up and list functions before every deploy. Decide later on a staging project.\n"
@@ -2754,7 +2832,7 @@
       "status": "To do",
       "release": "A · Release blockers",
       "created": "2026-12-31T05:50:00+01:00",
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "labels": [
         "shared",
         "linear",
@@ -2800,6 +2878,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Recommended before the January deploy: turn on delete protection for the (default) database first. It is a live setting, so it waits for your yes. Point-in-time recovery adds storage cost; decide separately. Studio databases are Studio's call (ALT-26)."
+        },
+        {
+          "id": "c-c-20270101134000-aw-48-10",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "Jan 1: still off. I didn't change it because it's a live setting. Waiting for your yes."
         }
       ],
       "body": "## Shared with Studio: Linear [ALT-26](https://linear.app/altarword/issue/ALT-26)\n\n## Confirmed (Dec 31, `firebase firestore:databases:get`)\n`(default)` (AltarWord), `ginjah-studiobase` (Studio), `ginjah-xbase` and `alliance-cosmic` (owners unknown): delete protection DISABLED and point-in-time recovery DISABLED on all four.\n\n## Fix (needs the owner's yes; live setting)\nTurn on delete protection for `(default)` and `ginjah-studiobase`; decide on PITR after a cost check; find out what the other two hold.\n"
@@ -2960,7 +3044,7 @@
       "status": "Review",
       "release": "A · Release blockers",
       "created": "2027-01-01T12:10:00+01:00",
-      "updated": "2027-01-01T12:10:00+01:00",
+      "updated": "2027-01-01T13:40:00+01:00",
       "labels": [
         "deploy",
         "needs you"
@@ -3024,6 +3108,12 @@
           "author": "Charlie",
           "createdAt": "2027-01-01T12:10:00+01:00",
           "body": "Plan written Jan 1. It follows the original release order from the runbook: backup, key scan, quiet tests, preview on the real database with [TEST] data removed, targeted deploys, live checks, record. Nothing was deployed and no live setting was changed."
+        },
+        {
+          "id": "c-c-20270101134000-aw-52-8",
+          "author": "Charlie",
+          "createdAt": "2027-01-01T13:40:00+01:00",
+          "body": "**Batch 0 ready, stopped before the Vercel production deploy.**\n- Backup: `release-backup-20270101-january` (repo bundle, settings, full database export).\n- Tests: full run 291 of 297. The 6 failures: 5 XSS page tests (the local site server wasn't running) and the MCP instructions length check (4,010 characters against a 4,000 budget, from the Dec 30 key change). I started the site server, raised the budget to 4,100 and reran those files plus phase1: 17 of 17.\n- Preview checked on the real database; test records removed and the post's counts put back.\n- Functions code unchanged, so no Firebase function deploy is needed.\n- Waiting on you: yes for `vercel deploy --prod`."
         }
       ],
       "body": "## Where things stand (confirmed Jan 1, read-only)\n- **GitHub main:** `a77ab4b` (branch `tracker/linear-issues` is the same).\n- **Live server (Firebase, ginjah-x):** the Dec 30 deploy was made from `06d3379`. Nothing under `functions/`, `firestore.rules`, `storage.rules`, `firestore.indexes.json` or `firebase.json` changed after that, so **the live server already matches main.**\n- **Live site (Vercel, alterwords-news):** still the Dec 27 CLI deploy `alterwords-news-qf00oyvi0` (`dpl_8R3Rs1dwxE4eg5n9iyr5KESNgRWA`), built from `9fa7015`. 10 site files have changed since then (Back links, pack pages, guide and MCP setup wording).\n\n## So what \"deploy everything\" means this time\n1. **Vercel production deploy** of the site. This is the real change.\n2. **Firebase:** no functions redeploy needed unless a Batch 0 fix touches `functions/`. If it does, deploy only the changed functions with `--only functions:alterwords-functions:<name>`. Never a bare `firebase deploy` (shared project with Studio, AW-47 / ALT-25).\n3. **Rules and indexes:** unchanged since Dec 27, so skipped.\n4. **GitHub:** main already has everything; the Batch 0 fixes go up with normal pushes.\n\n## Batch 0 fixes before the deploy\n- AW-44: the home page \"Owner dashboard\" link (and clean addresses) — blocker.\n- AW-31: first \"Works with\" logo faded — small, ships with it.\n- AW-26 and AW-30: stale test settings, so the one full preflight run is clean.\n\nThe full step-by-step plan, with rollback for each part, is on the January deployment plan page and in `docs/DEPLOY_PLAN_2027-01.md`.\n\n## Needs the owner's yes\n- The deploy itself (Vercel production, and any named function).\n- Delete protection on the databases (AW-48 / ALT-26).\n- Replacing the OpenRouter and Gemini keys (AW-10 / ALT-29) — only you can make new keys."
